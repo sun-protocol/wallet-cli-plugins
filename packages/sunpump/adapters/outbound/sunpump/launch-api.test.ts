@@ -5,9 +5,9 @@ import { describe, expect, it } from "vitest";
 import { SunPumpLaunchApi } from "./launch-api.js";
 import type { NetworkDescriptor } from "@tron-walletcli/plugin-sdk/domain";
 import { CliError, followUp } from "@tron-walletcli/plugin-sdk/domain";
-import { cliMessage } from "@tron-walletcli/plugin-sdk/cli";
 import { expiredCheck, expiringCheck } from "@tron-walletcli/plugin-sdk/testing";
 import { DeadlineExpiredError } from "@tron-walletcli/plugin-sdk/application";
+import { rendered } from "../../../../../test/support/messages.js";
 
 const NO_CHECK = requestDispatchCheck(new CommandDeadline(0));
 
@@ -237,7 +237,7 @@ describe("failures", () => {
     });
     expect((error as CliError).message).toMatch(/accepted the launch and returned no token/);
     expect((error as CliError).parts).toContainEqual(followUp("sunpump-token-search", "T"));
-    expect(cliMessage((error as CliError).userMessage).textMessage).toBe(
+    expect(rendered((error as CliError).userMessage).textMessage).toBe(
       'SunPump accepted the launch and returned no token; run `sunpump token-search "T"` before launching again',
     );
   });
@@ -264,7 +264,7 @@ describe("failures", () => {
       details: { name: "WqaR111008", symbol: "WQ111008" },
     });
     expect((error as CliError).message).toMatch(/did not answer in time/);
-    expect(cliMessage((error as CliError).userMessage).message).toMatch(
+    expect(rendered((error as CliError).userMessage).message).toMatch(
       /sunpump token-search "WQ111008"/,
     );
   });

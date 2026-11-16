@@ -4,6 +4,8 @@ import { addressFieldsFor, allRefines, Schemas } from "@tron-walletcli/plugin-sd
 import { CliError } from "@tron-walletcli/plugin-sdk/domain";
 import { cliMessage, exitCodeOf } from "@tron-walletcli/plugin-sdk/cli";
 import { resolveV4Pool } from "../../../domain/v4-pool.js";
+import { spellFollowUps } from "../../../../../shared/adapters/inbound/messages.js";
+import { SUNSWAP_FOLLOW_UPS } from "../follow-ups.js";
 import { liquidityProtocolOf, parseLiquidityProtocol } from "../../../domain/protocol.js";
 import type {
   PluginChainSpec as ChainSpec,
@@ -222,7 +224,9 @@ function flagFrom(error: unknown): string | undefined {
 }
 
 function messageOf(error: unknown): string {
-  if (error instanceof CliError) return cliMessage(error.userMessage).message;
+  if (error instanceof CliError) {
+    return cliMessage(spellFollowUps(error.userMessage, SUNSWAP_FOLLOW_UPS)).message;
+  }
   return error instanceof Error ? error.message : String(error);
 }
 

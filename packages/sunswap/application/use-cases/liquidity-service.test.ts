@@ -17,8 +17,8 @@ import {
 } from "@tron-walletcli/plugin-sdk/domain";
 import { baseUnitAmount, sunAmount } from "@tron-walletcli/plugin-sdk/domain";
 import type { CliError } from "@tron-walletcli/plugin-sdk/domain";
-import { errorEnvelope } from "@tron-walletcli/plugin-sdk/testing";
 import { CommandDeadline } from "@tron-walletcli/plugin-sdk/testing";
+import { rendered } from "../../../../test/support/messages.js";
 
 const NO_DEADLINE = new CommandDeadline(0);
 
@@ -1833,7 +1833,7 @@ describe("SunSwapLiquidityService.addLiquidity — V4 mint", () => {
     await expect(result).rejects.toThrow(/hooks none/);
     await expect(result).rejects.toThrow(POOL_ID);
     const error = (await result.catch((e: unknown) => e)) as CliError;
-    expect(errorEnvelope(error).message).toMatch(
+    expect(rendered(error.userMessage).message).toMatch(
       /Check --tick-spacing first: .* implied by --fee, .* 'sunswap pool-list --protocol V4' publishes .*; --create-pool with --sqrt-price makes this one$/,
     );
   });
@@ -1925,7 +1925,9 @@ describe("Ledger report regressions — V3 ordering and approval progress", () =
       .catch((e: unknown) => e)) as CliError;
     expect(error).toMatchObject({ code: "invalid_value", details: { requiredAmount: "amount1" } });
     expect(error.parts).toContainEqual(inputRef("amount1"));
-    expect(errorEnvelope(error).message).toMatch(/^this range takes only \S+; give --amount1$/);
+    expect(rendered(error.userMessage).message).toMatch(
+      /^this range takes only \S+; give --amount1$/,
+    );
   });
   it("retains an approval ID when the allowance re-read fails", async () => {
     const h = makeHarness();

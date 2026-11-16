@@ -8,10 +8,10 @@ import type { TxPipeline } from "@tron-walletcli/plugin-sdk/testing";
 import type { SunSwapTokenResolver } from "../services/sunswap-token-resolver.js";
 import { SunSwapCollectFeesService } from "./collect-fees-service.js";
 import { ChainError } from "@tron-walletcli/plugin-sdk/domain";
-import { cliMessage } from "@tron-walletcli/plugin-sdk/cli";
 import { errorEnvelope } from "@tron-walletcli/plugin-sdk/testing";
 import { CommandDeadline } from "@tron-walletcli/plugin-sdk/testing";
 import type { WallClock } from "@tron-walletcli/plugin-sdk/application";
+import { rendered } from "../../../../test/support/messages.js";
 
 const NO_DEADLINE = new CommandDeadline(0);
 
@@ -656,7 +656,7 @@ describe("collect-fees — V4", () => {
       .mocked(scope.warn)
       .mock.calls.map(([w]) => w)
       .find((w) => typeof w === "object" && "code" in w) as CodedWarning;
-    expect(cliMessage(warning.message).message).toMatch(
+    expect(rendered(warning.message).message).toMatch(
       /; 'sunswap position-list' reports the unclaimed value: node unreachable$/,
     );
   });
