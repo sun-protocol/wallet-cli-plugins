@@ -27,6 +27,7 @@ packages/<name>/
   adapters/outbound/    SunSwap / SunPump APIs and contracts
 shared/                 source bundled into both packages
 docs/commands/          command reference
+docs/machine-interface.md  what the plugins add to the wallet-cli machine contract
 test/e2e/               end-to-end suite against a wallet-cli build
 ```
 
