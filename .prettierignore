@@ -2,3 +2,6 @@ node_modules/
 packages/*/dist/
 **/__fixtures__/
 package-lock.json
+
+# hand-authored prose: tables and wrapping are deliberate, Prettier reflows them
+*.md
