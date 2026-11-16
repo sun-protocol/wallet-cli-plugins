@@ -35,30 +35,6 @@ describe("liquidity receipt amount provenance", () => {
   }
 });
 
-import { SunPumpTradeFormatters } from "../../../../sunpump/adapters/inbound/render/sunpump-trade.js";
-it.each(["sunpump-buy", "sunpump-sell"])(
-  "labels %s output as quoted after confirmation",
-  (kind) => {
-    const text = SunPumpTradeFormatters.sunpumpTrade(
-      {
-        kind,
-        stage: "confirmed",
-        tokenAddress: "token",
-        tokenSymbol: "TKN",
-        tokenDecimals: 6,
-        trxIn: "1000000",
-        tokensIn: "1000000",
-        tokensOutExpected: "2000000",
-        trxOutExpected: "2000000",
-        platformFee: "1000",
-      },
-      ctx,
-    );
-    expect(text).toContain("Received (est)");
-    expect(text).not.toMatch(/(?:Bought|Sold) .* for /);
-  },
-);
-
 it("renders V4 actual settlement even when a hook changes principal plus fees", () => {
   const text = SunSwapRemoveLiquidityFormatters.sunswapRemoveLiquidity(
     {
@@ -107,32 +83,6 @@ it("shows the exact initial price and its range in a V4 creation preview", () =>
   expect(text).toContain("[-396420, -384420]");
 });
 
-it.each(["sunpump-buy", "sunpump-sell"])(
-  "renders verified %s output instead of the quote",
-  (kind) => {
-    const text = SunPumpTradeFormatters.sunpumpTrade(
-      {
-        kind,
-        stage: "confirmed",
-        tokenAddress: "token",
-        tokenSymbol: "TKN",
-        tokenDecimals: 6,
-        trxIn: "1000000",
-        tokensIn: "1000000",
-        tokensOutExpected: "999000000",
-        trxOutExpected: "999000000",
-        tokensOut: "1230000",
-        trxOut: "1230000",
-        platformFee: "10000",
-      },
-      ctx,
-    );
-    expect(text).toContain("Received");
-    expect(text).not.toContain("Received (est)");
-    expect(text).toContain("1.23");
-    expect(text).not.toContain("999");
-  },
-);
 it("renders a Permit2-only fee gap and initial human price without an approval warning", () => {
   const text = SunSwapLiquidityFormatters.sunswapLiquidity(
     {

@@ -48,8 +48,32 @@ npm ci
 npm run build        # packages/<name>/dist/index.mjs, and stamps the plugin API numbers into package.json
 npm run typecheck
 npm test             # unit tests, run against the real plugin API from the SDK's testing entry
+npm run depcruise    # import rules (below)
 npm run test:e2e     # builds, installs both plugins into a temporary home and runs the CLI
 ```
+
+`@tron-walletcli/plugin-sdk/testing` inlines a second copy of the wallet-cli core, so only tests may use it:
+
+- the unit project in `vitest.config.ts` resolves it under the `wallet-cli-testing` export condition;
+- `npm run build` fails when a module of a plugin's import graph imports it
+  (`scripts/no-testing-entry.mjs`);
+- inside wallet-cli it throws when it is loaded.
+
+`npm run depcruise` checks the imports of `packages/` and `shared/` with `.dependency-cruiser.cjs`. It has
+no baseline: any violation fails.
+
+| Rule | What it refuses |
+|---|---|
+| `sdk-adapters-only` | a `@sun-protocol/sun-sdk-*` import outside `adapters/outbound/` |
+| `no-runtime-import` | `@sun-protocol/sun-sdk-runtime`, except in the read-only runtime wrapper `packages/sunswap/adapters/outbound/sunswap/sdk-runtime.ts` |
+| `domain-imports-nothing-outward` | `domain/` importing `application/`, `adapters/` or a package's `index.ts` |
+| `application-imports-domain-only` | `application/` importing `adapters/` or a package's `index.ts` |
+| `inbound-not-outbound`, `outbound-not-inbound` | inbound and outbound adapters importing each other |
+| `no-cross-package` | one package importing the other; shared code lives in `shared/` |
+| `no-circular` | circular imports |
+
+The layer rules apply to each `packages/<name>/` and to `shared/`, and they skip test files. The SDK rules
+apply to test files too.
 
 `npm run test:e2e` runs the wallet-cli build named by `WALLET_CLI` (default
 `../wallet-cli/ts/dist/index.js`; build it with `npm run build` in `../wallet-cli/ts`).

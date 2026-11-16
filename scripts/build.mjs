@@ -3,6 +3,7 @@
 import { execFileSync } from "node:child_process";
 import { copyFileSync, rmSync } from "node:fs";
 import { build } from "esbuild";
+import { noTestingEntry } from "./no-testing-entry.mjs";
 
 const STAMP = "node_modules/@tron-walletcli/plugin-sdk/bin/stamp.mjs";
 const PLUGINS = process.argv.length > 2 ? process.argv.slice(2) : ["sunswap", "sunpump"];
@@ -19,6 +20,7 @@ for (const name of PLUGINS) {
     target: "node22",
     logLevel: "warning",
     legalComments: "none",
+    plugins: [noTestingEntry],
     // CommonJS dependencies call require() for Node built-ins.
     banner: {
       js: 'import { createRequire as __pluginRequire } from "node:module"; const require = __pluginRequire(import.meta.url);',
