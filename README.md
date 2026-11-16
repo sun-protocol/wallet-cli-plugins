@@ -75,6 +75,10 @@ no baseline: any violation fails.
 The layer rules apply to each `packages/<name>/` and to `shared/`, and they skip test files. The SDK rules
 apply to test files too.
 
+The sun-sdk placement and runtime-wrapper rules are complete; the layer rules cover the main directions only.
+The per-layer plugin SDK entries, outbound adapters importing `application/` beyond ports and contracts,
+ports and contracts staying innermost, and imports from `shared/` into a package are checked in review.
+
 `npm run test:e2e` runs the wallet-cli build named by `WALLET_CLI` (default
 `../wallet-cli/ts/dist/index.js`; build it with `npm run build` in `../wallet-cli/ts`).
 
