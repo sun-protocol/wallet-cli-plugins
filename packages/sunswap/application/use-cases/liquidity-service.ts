@@ -1,6 +1,6 @@
 import type { PluginSigningService, PluginTronCalls } from "@tron-walletcli/plugin-sdk/application";
 import { requestDispatchCheck } from "@tron-walletcli/plugin-sdk/application";
-import { systemWallClock, type WallClock } from "@tron-walletcli/plugin-sdk/application";
+import type { WallClock } from "@tron-walletcli/plugin-sdk/application";
 import type { ExecutionDeadline } from "@tron-walletcli/plugin-sdk/application";
 import { initialPrice } from "../../domain/initial-price.js";
 import { resolveTronAccount } from "@tron-walletcli/plugin-sdk/application";
@@ -225,7 +225,7 @@ export class SunSwapLiquidityService {
     private readonly tokens: SunSwapTokenResolver,
     private readonly permits: Permit2Port,
     private readonly signing: PluginSigningService,
-    private readonly now: WallClock = systemWallClock,
+    private readonly now: WallClock,
   ) {
     this.tx = new LiquidityTransactions(liquidity, calls, signing);
   }

@@ -135,18 +135,21 @@ function services() {
       resolver,
       noV4Permits,
       pluginSigning({ assertCanSign: pipeline.assertCanSign, ...(noV4Signers as object) }),
+      () => Date.now(),
     ),
     remove: new SunSwapRemoveLiquidityService(
       shared,
       tronCalls(gateways, pipeline),
       pipeline,
       resolver,
+      () => Date.now(),
     ),
     collect: new SunSwapCollectFeesService(
       shared,
       tronCalls(gateways, pipeline),
       pipeline,
       resolver,
+      () => Date.now(),
     ),
   };
 }

@@ -159,6 +159,7 @@ function makeHarness(
     tronCalls({ get: () => gateway } as unknown as ChainGatewayProvider, pipeline),
     pipeline,
     tokens,
+    () => Date.now(),
   );
   return { service, scope, gateway, pipeline, port, assertCanSign };
 }

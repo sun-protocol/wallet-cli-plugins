@@ -181,6 +181,7 @@ function makeHarness(
     tokens,
     permits as never,
     pluginSigning({ assertCanSign, ...(signers as object) }),
+    () => Date.now(),
   );
   return { service, scope, gateway, pipeline, port, estimated, assertCanSign, callValues };
 }

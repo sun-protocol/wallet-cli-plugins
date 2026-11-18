@@ -1,7 +1,6 @@
 import { tronCalls } from "../../../test/support/host.js";
 import { describe, expect, it, vi } from "vitest";
 import { LiquidityTransactions } from "./liquidity-transactions.js";
-import { systemWallClock } from "@tron-walletcli/plugin-sdk/application";
 import { ChainError, errorMessage, ExecutionError } from "@tron-walletcli/plugin-sdk/domain";
 import type { TransactionScope } from "@tron-walletcli/plugin-sdk/application";
 import type { AccountRef, NetworkDescriptor, TxOutcome } from "@tron-walletcli/plugin-sdk/domain";
@@ -57,7 +56,7 @@ function harness() {
   };
   const tx = new LiquidityTransactions(
     port as never,
-    tronCalls({ get: () => ({}) }, { runTron: run }, systemWallClock),
+    tronCalls({ get: () => ({}) }, { runTron: run }, () => Date.now()),
     { assertCanSign: () => {} },
   );
   return { tx, run, port };

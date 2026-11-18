@@ -297,6 +297,7 @@ function makeHarness(
       assertCanSign: (pipeline as unknown as { assertCanSign: () => void }).assertCanSign,
       ...(signers as object),
     }),
+    () => Date.now(),
   );
   return {
     deadline: NO_DEADLINE,

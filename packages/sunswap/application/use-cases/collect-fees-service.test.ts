@@ -73,7 +73,11 @@ interface PipelineParams {
   estimate: (tx: unknown) => Promise<Record<string, unknown>>;
 }
 
-function makeHarness(port: LiquidityPort = makePort(), confirmed = true, clock?: WallClock) {
+function makeHarness(
+  port: LiquidityPort = makePort(),
+  confirmed = true,
+  clock: WallClock = () => Date.now(),
+) {
   const gateway = {
     triggerSmartContract: vi.fn(async (_f, _t, method) => ({ txID: `built:${method}` })),
     estimateResources: vi.fn(async () => ({ feeModel: "tron-resource" as const, energy: 1000 })),
