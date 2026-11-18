@@ -1,9 +1,5 @@
 // Host services built from the core classes and a test's fakes, as wallet-cli builds them.
-import type {
-  PluginSigningService,
-  PluginTronCalls,
-  WallClock,
-} from "@tron-walletcli/plugin-sdk/application";
+import type { PluginSigningService, PluginTronCalls } from "@tron-walletcli/plugin-sdk/application";
 import {
   PluginSigning,
   SigningService,
@@ -13,7 +9,7 @@ import {
 export function tronCalls(
   gateways: unknown,
   pipeline: unknown,
-  now: WallClock = () => Date.now(),
+  now: () => number = () => Date.now(),
 ): PluginTronCalls {
   return new TronContractCalls(gateways as never, pipeline as never, now);
 }

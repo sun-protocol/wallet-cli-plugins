@@ -1,6 +1,7 @@
 import { z } from "@tron-walletcli/plugin-sdk/cli";
 import type { RefinementCtx } from "zod";
-import { addressFieldsFor, allRefines, Schemas } from "@tron-walletcli/plugin-sdk/cli";
+import { addressFieldsFor, Schemas } from "@tron-walletcli/plugin-sdk/cli";
+import { allRefines } from "../../../../../shared/adapters/inbound/commands/shared.js";
 import { CliError } from "@tron-walletcli/plugin-sdk/domain";
 import { cliMessage, exitCodeOf } from "@tron-walletcli/plugin-sdk/cli";
 import { resolveV4Pool } from "../../../domain/v4-pool.js";

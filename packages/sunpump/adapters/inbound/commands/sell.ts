@@ -1,5 +1,5 @@
 import { z } from "@tron-walletcli/plugin-sdk/cli";
-import { addressFieldsFor, allRefines, Schemas } from "@tron-walletcli/plugin-sdk/cli";
+import { addressFieldsFor, Schemas } from "@tron-walletcli/plugin-sdk/cli";
 import { slippageField } from "../../../../../shared/adapters/inbound/commands/slippage.js";
 import type {
   PluginChainSpec as ChainSpec,
@@ -9,6 +9,7 @@ import type { SunPumpCurveTradeService } from "../../../application/use-cases/cu
 import { TextFormatters } from "../render/index.js";
 import { LEDGER_TRON_SETTINGS_NOTE, unsignedTxModeExclusive } from "@tron-walletcli/plugin-sdk/cli";
 import {
+  allRefines,
   CURVE_TRADE_NOTES,
   curveTradeFields,
   refuseQuoteWithSendingFlags,

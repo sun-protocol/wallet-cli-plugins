@@ -10,7 +10,7 @@ import { SunSwapCollectFeesService } from "./collect-fees-service.js";
 import { ChainError } from "@tron-walletcli/plugin-sdk/domain";
 import { errorEnvelope } from "@tron-walletcli/plugin-sdk/testing";
 import { CommandDeadline } from "@tron-walletcli/plugin-sdk/testing";
-import type { WallClock } from "@tron-walletcli/plugin-sdk/application";
+import type { Clock } from "../contracts/clock.js";
 import { rendered } from "../../../../test/support/messages.js";
 
 const NO_DEADLINE = new CommandDeadline(0);
@@ -76,7 +76,7 @@ interface PipelineParams {
 function makeHarness(
   port: LiquidityPort = makePort(),
   confirmed = true,
-  clock: WallClock = () => Date.now(),
+  clock: Clock = () => Date.now(),
 ) {
   const gateway = {
     triggerSmartContract: vi.fn(async (_f, _t, method) => ({ txID: `built:${method}` })),

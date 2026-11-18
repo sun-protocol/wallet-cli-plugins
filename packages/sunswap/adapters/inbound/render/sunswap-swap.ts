@@ -3,7 +3,7 @@ import { formatAmount, formatInt, shorten } from "@tron-walletcli/plugin-sdk/cli
 import { fail, ok, pending, receipt, table, warn } from "@tron-walletcli/plugin-sdk/cli";
 import { FAMILY_RENDER, renderFamily, renderSymbol } from "@tron-walletcli/plugin-sdk/cli";
 import { formatFee } from "@tron-walletcli/plugin-sdk/cli";
-import { fromTokenBook, TOKEN_BOOK_MARK } from "@tron-walletcli/plugin-sdk/cli";
+import { fromTokenBook, TOKEN_BOOK_MARK } from "./token-book.js";
 import { NATIVE_TRX_ADDRESS } from "../../../../../shared/domain/tokens.js";
 import { FAMILIES } from "@tron-walletcli/plugin-sdk/domain";
 

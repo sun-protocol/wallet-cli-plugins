@@ -38,6 +38,15 @@ const FLOOR_FLAGS = [
   ["minOut", "a minimum"],
 ] as const;
 
+// Runs each refinement in order; every one reports its own issues.
+export function allRefines<T>(
+  ...refines: Array<(value: T, ctx: RefinementCtx) => void>
+): (value: T, ctx: RefinementCtx) => void {
+  return (value, ctx) => {
+    for (const refine of refines) refine(value, ctx);
+  };
+}
+
 // Quotes enforce no floor; global wait flags are rejected by the command spec.
 export function refuseQuoteWithSendingFlags(
   value: Record<string, unknown>,

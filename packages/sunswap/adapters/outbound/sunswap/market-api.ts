@@ -22,7 +22,7 @@ import {
   UsageError,
 } from "@tron-walletcli/plugin-sdk/domain";
 import { expandScientificNotation } from "../../../../../shared/domain/amount.js";
-import { serviceFetch } from "@tron-walletcli/plugin-sdk/http";
+import { serviceFetch } from "../../../../../shared/adapters/outbound/http/service-fetch.js";
 import { epochMsToUtcMinute, mapPool, mapPosition, mapToken } from "./market-api.mapper.js";
 import {
   poolCountSchema,

@@ -1,4 +1,4 @@
-import { withTokenBookNotes } from "@tron-walletcli/plugin-sdk/cli";
+import { withTokenBookNotes } from "./token-book.js";
 import { SunSwapFormatters } from "./sunswap.js";
 import { SunSwapLiquidityFormatters } from "./sunswap-liquidity.js";
 import { SunSwapRemoveLiquidityFormatters } from "./sunswap-remove-liquidity.js";

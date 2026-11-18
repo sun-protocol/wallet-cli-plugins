@@ -3,7 +3,7 @@ import { requestDispatchCheck } from "@tron-walletcli/plugin-sdk/application";
 import { describe, expect, it } from "vitest";
 import { SunSwapRouterApi } from "./router-api.js";
 import type { NetworkDescriptor } from "@tron-walletcli/plugin-sdk/domain";
-import { tronHexAddress } from "@tron-walletcli/plugin-sdk/domain";
+import { tronHexAddress } from "@tron-walletcli/plugin-sdk/testing";
 import { expiringCheck } from "@tron-walletcli/plugin-sdk/testing";
 
 const NO_CHECK = requestDispatchCheck(new CommandDeadline(0));

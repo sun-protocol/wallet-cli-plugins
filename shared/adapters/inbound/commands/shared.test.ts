@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { z } from "@tron-walletcli/plugin-sdk/cli";
-import { curveTradeFields, refuseQuoteWithSendingFlags } from "./shared.js";
+import { allRefines, curveTradeFields, refuseQuoteWithSendingFlags } from "./shared.js";
 
 const schema = z.object(curveTradeFields).superRefine(refuseQuoteWithSendingFlags);
 
@@ -54,5 +54,22 @@ describe("the two floors", () => {
   it("are each accepted alone outside a quote", () => {
     expect(issues({ slippage: "0.05" })).toEqual([]);
     expect(issues({ minOut: "1" })).toEqual([]);
+  });
+});
+
+describe("allRefines", () => {
+  it("runs every refinement in order", () => {
+    const seen: string[] = [];
+    const schema = z.object({ a: z.string() }).superRefine(
+      allRefines(
+        () => seen.push("first"),
+        (_value, ctx) => {
+          seen.push("second");
+          ctx.addIssue({ code: "custom", path: ["a"], message: "refused" });
+        },
+      ),
+    );
+    expect(schema.safeParse({ a: "x" }).success).toBe(false);
+    expect(seen).toEqual(["first", "second"]);
   });
 });

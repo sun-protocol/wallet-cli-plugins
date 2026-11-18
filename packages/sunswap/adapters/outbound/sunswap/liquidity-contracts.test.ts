@@ -892,7 +892,7 @@ describe("V2 transaction return amounts", () => {
 
 import { keccak_256 } from "@noble/hashes/sha3.js";
 import { bytesToHex, utf8ToBytes } from "@noble/hashes/utils.js";
-import { tronHexAddress } from "@tron-walletcli/plugin-sdk/domain";
+import { tronHexAddress } from "@tron-walletcli/plugin-sdk/testing";
 
 const NO_CHECK = requestDispatchCheck(new CommandDeadline(0));
 describe("V3 deposited amounts", () => {

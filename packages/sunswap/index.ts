@@ -88,7 +88,7 @@ const sunswap: PluginDefinition = {
       tokens,
       planner,
       services.signing,
-      () => services.clock.now(),
+      () => Date.now(),
     );
     const swap = new SunSwapSwapService(
       launchpad,
@@ -100,14 +100,14 @@ const sunswap: PluginDefinition = {
       planner,
       planner,
       services.signing,
-      () => services.clock.now(),
+      () => Date.now(),
     );
     const collectFees = new SunSwapCollectFeesService(
       liquidity,
       services.tronCalls,
       services.signing,
       tokens,
-      () => services.clock.now(),
+      () => Date.now(),
     );
     const positionInfo = new SunSwapPositionInfoService(liquidity, market);
     const removeLiquidity = new SunSwapRemoveLiquidityService(
@@ -115,7 +115,7 @@ const sunswap: PluginDefinition = {
       services.tronCalls,
       services.signing,
       tokens,
-      () => services.clock.now(),
+      () => Date.now(),
     );
     host.errorCodes(SUNSWAP_ERROR_CODES);
     host.capabilities(SUNSWAP_CAPABILITIES);

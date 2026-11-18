@@ -11,7 +11,7 @@ import type {
 import type { NetworkDescriptor } from "@tron-walletcli/plugin-sdk/domain";
 import { ChainError, CliError, UsageError } from "@tron-walletcli/plugin-sdk/domain";
 import { sameAddress } from "@tron-walletcli/plugin-sdk/domain";
-import { serviceFetch } from "@tron-walletcli/plugin-sdk/http";
+import { serviceFetch } from "../../../../../shared/adapters/outbound/http/service-fetch.js";
 
 interface WireRoute {
   readonly amountInRaw?: unknown;

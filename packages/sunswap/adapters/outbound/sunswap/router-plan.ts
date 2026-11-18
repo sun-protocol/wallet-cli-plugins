@@ -23,7 +23,7 @@ import {
 } from "@tron-walletcli/plugin-sdk/domain";
 import { normalizeTypedData } from "@tron-walletcli/plugin-sdk/domain";
 import { readOnlySdkRuntime, sdkNetworkName } from "./sdk-runtime.js";
-import { createTimedFetch } from "@tron-walletcli/plugin-sdk/http";
+import { createTimedFetch } from "./timed-fetch.js";
 import { FAMILIES } from "@tron-walletcli/plugin-sdk/domain";
 
 const MATERIALIZATION = "universal-router-swap";

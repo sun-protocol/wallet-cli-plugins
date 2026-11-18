@@ -10,7 +10,7 @@ import {
   TransportError,
   UsageError,
 } from "@tron-walletcli/plugin-sdk/domain";
-import { serviceFetch } from "@tron-walletcli/plugin-sdk/http";
+import { serviceFetch } from "../../../../../shared/adapters/outbound/http/service-fetch.js";
 
 const BODY_EXCERPT_LIMIT = 200;
 

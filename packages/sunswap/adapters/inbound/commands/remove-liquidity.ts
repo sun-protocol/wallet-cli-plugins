@@ -1,6 +1,7 @@
 import { z } from "@tron-walletcli/plugin-sdk/cli";
 import type { RefinementCtx } from "zod";
-import { addressFieldsFor, allRefines, Schemas } from "@tron-walletcli/plugin-sdk/cli";
+import { addressFieldsFor, Schemas } from "@tron-walletcli/plugin-sdk/cli";
+import { allRefines } from "../../../../../shared/adapters/inbound/commands/shared.js";
 import type {
   PluginChainSpec as ChainSpec,
   PluginFamilyBinding as FamilyBinding,
