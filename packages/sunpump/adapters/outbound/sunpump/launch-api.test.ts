@@ -240,6 +240,17 @@ describe("failures", () => {
     );
   });
 
+  it("prints the search hint unescaped for a symbol with line separators", async () => {
+    const symbol = "A\u0085B\u2028C\u2029D";
+    const { fetchImpl } = transport(ok({}));
+    const error = await api(fetchImpl)
+      .launchToken(MAINNET, { name: "T", symbol, description: "d" }, NO_CHECK)
+      .catch((e: unknown) => e as CliError);
+    const hint = `SunPump accepted the launch and returned no token; run \`sunpump token-search "${symbol}"\` before launching again`;
+    expect((error as CliError).message).toBe(hint);
+    expect((error as CliError).textMessage).toBe(hint);
+  });
+
   it("reports a timeout as an unknown outcome, not as a retryable timeout", async () => {
     let sent = 0;
     const fetchImpl = ((_input: unknown, init?: RequestInit) => {

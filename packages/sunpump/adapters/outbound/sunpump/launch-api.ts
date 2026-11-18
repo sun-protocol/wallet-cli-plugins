@@ -7,7 +7,7 @@ import type {
   SunPumpTokenLaunchRequest,
 } from "../../../application/ports/token-launch.js";
 import type { SunPumpTokenRecord } from "../../../application/ports/market-data.js";
-import { ChainError, CliError, errorMessage, UsageError } from "@tron-walletcli/plugin-sdk/domain";
+import { ChainError, CliError, UsageError } from "@tron-walletcli/plugin-sdk/domain";
 import { isTokenRow, mapToken } from "./market-api.mapper.js";
 import { rawTokenSchema, type RawToken } from "./market-api.schema.js";
 import { parseSunPumpShape, sunpumpRequest, type SunPumpApiDeps } from "./api-transport.js";
@@ -78,7 +78,8 @@ function failureOf(error: unknown): Record<string, unknown> {
   return { failure: error.code, ...(typeof status === "number" ? { httpStatus: status } : {}) };
 }
 
-// Search by symbol because SunPump chooses the owner.
+// Search by symbol because SunPump chooses the owner. The hint is finished text: text output does
+// not escape the symbol inside the command.
 function outcomeUnknown(
   reason: string,
   request: SunPumpTokenLaunchRequest,
@@ -86,7 +87,7 @@ function outcomeUnknown(
 ): ChainError {
   return new ChainError(
     "launch_outcome_unknown",
-    errorMessage`${reason}; run \`sunpump token-search ${JSON.stringify(request.symbol)}\` before launching again`,
+    `${reason}; run \`sunpump token-search ${JSON.stringify(request.symbol)}\` before launching again`,
     { name: request.name, symbol: request.symbol, ...extra, outcome: "unknown" },
   );
 }
