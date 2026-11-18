@@ -4,7 +4,7 @@ import type { NetworkDescriptor } from "@tron-walletcli/plugin-sdk/domain";
 import type { TransactionScope } from "@tron-walletcli/plugin-sdk/application";
 import type { LiquidityPort, TokenFacts } from "../../../../shared/application/ports/liquidity.js";
 import type { MarketDataPort } from "../ports/market-data.js";
-import { ChainError, errorMessage, inputRef, UsageError } from "@tron-walletcli/plugin-sdk/domain";
+import { ChainError, UsageError } from "@tron-walletcli/plugin-sdk/domain";
 import { redactErrorMessage } from "@tron-walletcli/plugin-sdk/domain";
 import { hasSunSwapMarket } from "../../../../shared/domain/network.js";
 import { NATIVE_TRX_ADDRESS } from "../../../../shared/domain/tokens.js";
@@ -82,13 +82,13 @@ export class SunSwapPositionInfoService {
     if (protocol !== "V3" && protocol !== "V4") {
       throw new UsageError(
         "invalid_value",
-        errorMessage`${inputRef("protocol")} must be V3 or V4; a V2, V1, V1_5 or CURVE position is not an NFT and has no id to look up`,
+        "--protocol must be V3 or V4; a V2, V1, V1_5 or CURVE position is not an NFT and has no id to look up",
       );
     }
     if (!/^\d+$/.test(query.positionId.trim())) {
       throw new UsageError(
         "invalid_value",
-        errorMessage`${inputRef("positionId")} must be a non-negative whole number: it is an NFT id, not an address`,
+        "--position-id must be a non-negative whole number: it is an NFT id, not an address",
       );
     }
     const tokenId = query.positionId.trim();

@@ -151,9 +151,9 @@ describe("the not-found hint", () => {
     expect(cliText(caller)).not.toContain("token add");
   });
 
-  it("names the inputs by field outside the CLI", () => {
+  it("names the options and the command as the CLI spells them", () => {
     expect(() => resolver().resolve(NETWORK, "UNKNOWN", { caller: "liquidity" })).toThrow(
-      "unknown token symbol UNKNOWN on tron; pass its contract address with token0/token1, or add it with 'token-add'",
+      "unknown token symbol UNKNOWN on tron; pass its contract address with --token0/--token1, or add it with 'wallet-cli token add'",
     );
   });
 });

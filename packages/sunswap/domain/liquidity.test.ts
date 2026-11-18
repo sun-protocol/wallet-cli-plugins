@@ -41,7 +41,7 @@ describe("resolveDeadline", () => {
 
   it("refuses a deadline already past", () => {
     expect(() => resolveDeadline(Math.floor(now / 1000) - 1, now)).toThrow(
-      /^deadline is already in the past/,
+      /^--deadline is already in the past/,
     );
   });
 
@@ -62,7 +62,7 @@ describe("selectAmounts", () => {
   });
 
   it("refuses when neither side was given", () => {
-    expect(() => selectAmounts(undefined, undefined)).toThrow(/requires amount0 or amount1/);
+    expect(() => selectAmounts(undefined, undefined)).toThrow(/requires --amount0 or --amount1/);
   });
 });
 

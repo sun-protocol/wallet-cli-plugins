@@ -49,13 +49,7 @@ import {
   withTokenBook,
   type SunSwapTokenResolver,
 } from "../services/sunswap-token-resolver.js";
-import {
-  ChainError,
-  errorMessage,
-  followUp,
-  inputRef,
-  UsageError,
-} from "@tron-walletcli/plugin-sdk/domain";
+import { ChainError, errorMessage, UsageError } from "@tron-walletcli/plugin-sdk/domain";
 import { readPosition } from "./position-read.js";
 import {
   toBaseUnits,
@@ -319,7 +313,7 @@ export class SunSwapLiquidityService {
       // Building requires embedded permit signatures unless standing grants already suffice.
       throw new UsageError(
         "invalid_option",
-        errorMessage`${inputRef("buildOnly")} is not available for this V4 deposit: it carries Permit2 grants inside the call, so it cannot be built before they are signed. ${inputRef("dryRun")} validates it, and a deposit whose Permit2 grants already cover the amounts has nothing to sign and does build`,
+        "--build-only is not available for this V4 deposit: it carries Permit2 grants inside the call, so it cannot be built before they are signed. --dry-run validates it, and a deposit whose Permit2 grants already cover the amounts has nothing to sign and does build",
       );
     }
 
@@ -383,7 +377,7 @@ export class SunSwapLiquidityService {
           // initializePool tolerates an existing pool; recheck to avoid using a stale creation price.
           throw new ChainError(
             "pool_already_exists",
-            errorMessage`V4 pool ${pool.poolId} was initialized while preparing this deposit; run again without ${inputRef("createPool")} and ${inputRef("sqrtPrice")} to size it at its current price`,
+            errorMessage`V4 pool ${pool.poolId} was initialized while preparing this deposit; run again without --create-pool and --sqrt-price to size it at its current price`,
           );
         }
 
@@ -560,13 +554,13 @@ export class SunSwapLiquidityService {
     ) {
       throw new ChainError(
         "pool_already_exists",
-        errorMessage`a V4 pool already exists with currency0 ${target.token0}, currency1 ${target.token1}, fee ${target.fee}, tick spacing ${target.tickSpacing} and hooks ${describeHooks(target.hooks)} (pool id ${poolId}). Deposit into it without ${inputRef("createPool")} and ${inputRef("sqrtPrice")}`,
+        errorMessage`a V4 pool already exists with currency0 ${target.token0}, currency1 ${target.token1}, fee ${target.fee}, tick spacing ${target.tickSpacing} and hooks ${describeHooks(target.hooks)} (pool id ${poolId}). Deposit into it without --create-pool and --sqrt-price`,
       );
     }
     if (target.kind === "existing" && !pool.exists) {
       throw new ChainError(
         "pool_not_found",
-        errorMessage`no V4 pool exists with currency0 ${target.token0}, currency1 ${target.token1}, fee ${target.fee}, tick spacing ${target.tickSpacing} and hooks ${describeHooks(target.hooks)} — that key hashes to pool id ${poolId}, which nothing has initialised. Check ${inputRef("tickSpacing")} first: it is part of the pool's identity and is not implied by ${inputRef("fee")}, so a pool at this fee tier may well exist at a different spacing. '${followUp("sunswap-pool-list-v4")}' publishes each pool's tickSpacing and hooks; ${inputRef("createPool")} with ${inputRef("sqrtPrice")} makes this one`,
+        errorMessage`no V4 pool exists with currency0 ${target.token0}, currency1 ${target.token1}, fee ${target.fee}, tick spacing ${target.tickSpacing} and hooks ${describeHooks(target.hooks)} — that key hashes to pool id ${poolId}, which nothing has initialised. Check --tick-spacing first: it is part of the pool's identity and is not implied by --fee, so a pool at this fee tier may well exist at a different spacing. 'sunswap pool-list --protocol V4' publishes each pool's tickSpacing and hooks; --create-pool with --sqrt-price makes this one`,
       );
     }
 
@@ -624,25 +618,25 @@ export class SunSwapLiquidityService {
     if (input.recipient !== undefined) {
       throw new UsageError(
         "invalid_option",
-        errorMessage`${inputRef("recipient")} is not accepted with ${inputRef("positionId")} on V4; the position already has a holder`,
+        "--recipient is not accepted with --position-id on V4; the position already has a holder",
       );
     }
     if (input.tickLower !== undefined || input.tickUpper !== undefined) {
       throw new UsageError(
         "invalid_option",
-        errorMessage`${inputRef("tickLower")} and ${inputRef("tickUpper")} are not accepted with ${inputRef("positionId")}; a position's range is fixed at birth`,
+        "--tick-lower and --tick-upper are not accepted with --position-id; a position's range is fixed at birth",
       );
     }
     if (input.createPool === true) {
       throw new UsageError(
         "invalid_option",
-        errorMessage`${inputRef("createPool")} is not accepted with ${inputRef("positionId")}; the position names its own pool`,
+        "--create-pool is not accepted with --position-id; the position names its own pool",
       );
     }
     if (input.token0 === undefined || input.token1 === undefined) {
       throw new UsageError(
         "missing_option",
-        errorMessage`V4 requires ${inputRef("token0")} and ${inputRef("token1")} as well as ${inputRef("positionId")}; the pair is checked against the pair the position holds`,
+        "V4 requires --token0 and --token1 as well as --position-id; the pair is checked against the pair the position holds",
       );
     }
 
@@ -651,7 +645,7 @@ export class SunSwapLiquidityService {
     if (input.fee !== undefined && input.fee !== position.fee) {
       throw new UsageError(
         "invalid_value",
-        errorMessage`${inputRef("fee")} ${input.fee} does not match position ${position.tokenId}, which is in a ${position.fee} tier pool`,
+        errorMessage`--fee ${input.fee} does not match position ${position.tokenId}, which is in a ${position.fee} tier pool`,
       );
     }
 
@@ -834,7 +828,7 @@ export class SunSwapLiquidityService {
     if (!matches) {
       throw new UsageError(
         "invalid_value",
-        errorMessage`${inputRef("token0")} ${given[0]} and ${inputRef("token1")} ${given[1]} do not match position ${position.tokenId}'s currency order; use ${inputRef("token0")} ${held[0]} ${inputRef("token1")} ${held[1]} and set ${inputRef("amount0")} / ${inputRef("amount1")} for the corresponding assets`,
+        errorMessage`--token0 ${given[0]} and --token1 ${given[1]} do not match position ${position.tokenId}'s currency order; use --token0 ${held[0]} --token1 ${held[1]} and set --amount0 / --amount1 for the corresponding assets`,
       );
     }
   }
@@ -877,17 +871,17 @@ export class SunSwapLiquidityService {
   }
 
   #v4Range(input: AddLiquidityInput, spacing: number): { tickLower: number; tickUpper: number } {
-    for (const [field, tick] of [
-      ["tickLower", input.tickLower],
-      ["tickUpper", input.tickUpper],
+    for (const [option, tick] of [
+      ["--tick-lower", input.tickLower],
+      ["--tick-upper", input.tickUpper],
     ] as const) {
       if (tick === undefined) {
         throw new UsageError(
           "missing_option",
-          errorMessage`${inputRef(field)} is required when the other is given: half a range is not a range`,
+          errorMessage`${option} is required when the other is given: half a range is not a range`,
         );
       }
-      assertAligned(tick, spacing, field);
+      assertAligned(tick, spacing, option);
     }
     assertRange(input.tickLower!, input.tickUpper!);
     return { tickLower: input.tickLower!, tickUpper: input.tickUpper! };
@@ -1274,7 +1268,7 @@ export class SunSwapLiquidityService {
         const token = flag === "amount0" ? scenario.token0 : scenario.token1;
         throw new UsageError(
           "invalid_value",
-          errorMessage`this range takes only ${token.symbol}; give ${inputRef(flag)}`,
+          errorMessage`this range takes only ${token.symbol}; give --${flag}`,
           { requiredAmount: flag },
         );
       }
@@ -1391,7 +1385,7 @@ export class SunSwapLiquidityService {
     if (input.token0 === undefined || input.token1 === undefined) {
       throw new UsageError(
         "missing_option",
-        errorMessage`a new V3 position requires ${inputRef("token0")} and ${inputRef("token1")}; use ${inputRef("positionId")} to add to an existing one`,
+        "a new V3 position requires --token0 and --token1; use --position-id to add to an existing one",
       );
     }
     // V3 resolves TRX to WTRX and spends the wrapped token.
@@ -1404,10 +1398,7 @@ export class SunSwapLiquidityService {
       this.tokens.resolve(network, input.token1, RESOLVED),
     );
     if (address0 === address1) {
-      throw new ChainError(
-        "same_token",
-        errorMessage`${inputRef("token0")} and ${inputRef("token1")} are the same token`,
-      );
+      throw new ChainError("same_token", "--token0 and --token1 are the same token");
     }
     const [token0, token1] = await Promise.all([
       this.#facts(deadline, network, address0),
@@ -1445,11 +1436,11 @@ export class SunSwapLiquidityService {
       if (input.tickLower === undefined || input.tickUpper === undefined) {
         throw new UsageError(
           "missing_option",
-          errorMessage`${inputRef("tickLower")} and ${inputRef("tickUpper")} must be given together`,
+          "--tick-lower and --tick-upper must be given together",
         );
       }
-      assertAligned(input.tickLower, spacing, "tickLower");
-      assertAligned(input.tickUpper, spacing, "tickUpper");
+      assertAligned(input.tickLower, spacing, "--tick-lower");
+      assertAligned(input.tickUpper, spacing, "--tick-upper");
       assertRange(input.tickLower, input.tickUpper);
       return { tickLower: input.tickLower, tickUpper: input.tickUpper };
     }
@@ -1466,17 +1457,17 @@ export class SunSwapLiquidityService {
     if (input.amount0 === undefined && input.amount1 === undefined) {
       throw new UsageError(
         "missing_option",
-        errorMessage`this command requires ${inputRef("amount0")} or ${inputRef("amount1")}; give one and the other is derived from the range, or give both`,
+        "this command requires --amount0 or --amount1; give one and the other is derived from the range, or give both",
       );
     }
     return {
-      ...(input.amount0 === undefined ? {} : { amount0: base(input.amount0, token0, "amount0") }),
-      ...(input.amount1 === undefined ? {} : { amount1: base(input.amount1, token1, "amount1") }),
+      ...(input.amount0 === undefined ? {} : { amount0: base(input.amount0, token0, "--amount0") }),
+      ...(input.amount1 === undefined ? {} : { amount1: base(input.amount1, token1, "--amount1") }),
     };
   }
 
   #v3Minimum(explicit: string | undefined, facts: TokenFacts): BaseUnits {
-    return explicit === undefined ? baseUnitAmount("0") : base(explicit, facts, "min");
+    return explicit === undefined ? baseUnitAmount("0") : base(explicit, facts, "--min");
   }
 
   // V3 permits funding another owner's position; reject mistyped ids locally.
@@ -1566,10 +1557,7 @@ export class SunSwapLiquidityService {
     const address0 = this.tokens.resolve(network, input.token0, RESOLVED);
     const address1 = this.tokens.resolve(network, input.token1, RESOLVED);
     if (address0 === address1) {
-      throw new ChainError(
-        "same_token",
-        errorMessage`${inputRef("token0")} and ${inputRef("token1")} are the same token`,
-      );
+      throw new ChainError("same_token", "--token0 and --token1 are the same token");
     }
     const [token0, token1] = await Promise.all([
       this.#facts(commandDeadline, network, address0),
@@ -1641,8 +1629,8 @@ export class SunSwapLiquidityService {
     pair: V2PairState,
   ): { amount0: BaseUnits; amount1: BaseUnits } {
     const selection = selectAmounts(
-      input.amount0 === undefined ? undefined : base(input.amount0, token0, "amount0"),
-      input.amount1 === undefined ? undefined : base(input.amount1, token1, "amount1"),
+      input.amount0 === undefined ? undefined : base(input.amount0, token0, "--amount0"),
+      input.amount1 === undefined ? undefined : base(input.amount1, token1, "--amount1"),
     );
     if (selection.kind === "both") {
       return {
@@ -1654,7 +1642,7 @@ export class SunSwapLiquidityService {
     if (!pair.exists || pair.totalSupply === "0") {
       throw new ChainError(
         "pool_not_found",
-        errorMessage`this pool does not exist yet, so there is no ratio to derive the other side from; give both ${inputRef("amount0")} and ${inputRef("amount1")}`,
+        "this pool does not exist yet, so there is no ratio to derive the other side from; give both --amount0 and --amount1",
       );
     }
     if (selection.kind === "amount0") {
@@ -1673,7 +1661,7 @@ export class SunSwapLiquidityService {
     if (explicit === undefined) {
       return baseUnitAmount(applyMinimumShare(amount, DEFAULT_V2_MIN_BASIS_POINTS));
     }
-    return base(explicit, facts, "min");
+    return base(explicit, facts, "--min");
   }
 
   async #facts(
@@ -1731,8 +1719,8 @@ function keyOf(pool: V4PoolState): V4DepositRequest["pool"] {
   };
 }
 
-function base(human: string, facts: TokenFacts, field: string): BaseUnits {
-  return baseUnitAmount(toBaseUnits(human, facts.decimals, facts.symbol, inputRef(field)));
+function base(human: string, facts: TokenFacts, option: string): BaseUnits {
+  return baseUnitAmount(toBaseUnits(human, facts.decimals, facts.symbol, option));
 }
 
 function sideFacts(side: PlannedSide): TokenFacts {

@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { AbiCoder, Interface } from "ethers";
 import { TickMath } from "@sun-protocol/sun-sdk-sunswap-v3";
 import { SunSwapLiquidityContracts } from "./liquidity-contracts.js";
-import { CliError, inputRef } from "@tron-walletcli/plugin-sdk/domain";
+import { CliError } from "@tron-walletcli/plugin-sdk/domain";
 import { DeadlineExpiredError } from "@tron-walletcli/plugin-sdk/application";
 import { errorEnvelope } from "@tron-walletcli/plugin-sdk/testing";
 import { parseTronTxInfo } from "@tron-walletcli/plugin-sdk/testing";
@@ -960,7 +960,6 @@ describe("initial V4 price to tick", () => {
     "rejects invalid initial price %s before approval",
     (price) => {
       const error = thrown(() => contracts.tickAtSqrtPrice(price));
-      expect(error.parts).toContainEqual(inputRef("sqrtPrice"));
       expect(errorEnvelope(error).message).toBe(
         `--sqrt-price must be an integer from ${TickMath.MIN_SQRT_RATIO.toString()} (inclusive) to ${TickMath.MAX_SQRT_RATIO.toString()} (exclusive)`,
       );

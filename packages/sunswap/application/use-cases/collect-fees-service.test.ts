@@ -11,7 +11,6 @@ import { ChainError } from "@tron-walletcli/plugin-sdk/domain";
 import { errorEnvelope } from "@tron-walletcli/plugin-sdk/testing";
 import { CommandDeadline } from "@tron-walletcli/plugin-sdk/testing";
 import type { Clock } from "../contracts/clock.js";
-import { rendered } from "../../../../test/support/messages.js";
 
 const NO_DEADLINE = new CommandDeadline(0);
 
@@ -660,7 +659,7 @@ describe("collect-fees — V4", () => {
       .mocked(scope.warn)
       .mock.calls.map(([w]) => w)
       .find((w) => typeof w === "object" && "code" in w) as CodedWarning;
-    expect(rendered(warning.message).message).toMatch(
+    expect(warning.message.message).toMatch(
       /; 'sunswap position-list' reports the unclaimed value: node unreachable$/,
     );
   });

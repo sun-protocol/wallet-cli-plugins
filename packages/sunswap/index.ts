@@ -18,7 +18,6 @@ import { SunSwapPositionInfoService } from "./application/use-cases/position-inf
 import { SunSwapRemoveLiquidityService } from "./application/use-cases/remove-liquidity-service.js";
 import { SUNSWAP_CAPABILITIES } from "./application/capabilities.js";
 import { SUNSWAP_ERROR_CODES } from "./domain/errors.js";
-import { SUNSWAP_FOLLOW_UPS } from "./adapters/inbound/follow-ups.js";
 import {
   sunswapAddLiquiditySpec,
   sunswapAddLiquidityTronBinding,
@@ -119,7 +118,6 @@ const sunswap: PluginDefinition = {
     );
     host.errorCodes(SUNSWAP_ERROR_CODES);
     host.capabilities(SUNSWAP_CAPABILITIES);
-    host.followUps(SUNSWAP_FOLLOW_UPS);
     const commands = [
       [sunswapAddLiquiditySpec, sunswapAddLiquidityTronBinding(addLiquidity)],
       [sunswapRemoveLiquiditySpec, sunswapRemoveLiquidityTronBinding(removeLiquidity)],

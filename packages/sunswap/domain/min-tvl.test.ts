@@ -27,7 +27,7 @@ describe("parseMinTvl", () => {
     expect(() => parseMinTvl(value)).toThrow(
       expect.objectContaining({
         code: "invalid_value",
-        message: expect.stringMatching(/^minTvl must be/),
+        message: expect.stringMatching(/^--min-tvl must be/),
       }),
     );
   });

@@ -1,5 +1,5 @@
 // Unknown or lowercase scopes return empty API results; validate and normalize locally.
-import { errorMessage, inputRef, UsageError } from "@tron-walletcli/plugin-sdk/domain";
+import { errorMessage, UsageError } from "@tron-walletcli/plugin-sdk/domain";
 
 export const SUNSWAP_PROTOCOLS = ["ALL", "V1", "V1_5", "V2", "V3", "V4", "CURVE"] as const;
 
@@ -21,7 +21,7 @@ export function normaliseProtocol(
   if (!permitted.includes(upper as SunSwapProtocol)) {
     throw new UsageError(
       "invalid_value",
-      errorMessage`${inputRef("protocol")} must be one of ${permitted.join(", ")}`,
+      errorMessage`--protocol must be one of ${permitted.join(", ")}`,
     );
   }
   return upper as SunSwapProtocol;

@@ -1,4 +1,4 @@
-import { errorMessage, inputRef, UsageError } from "@tron-walletcli/plugin-sdk/domain";
+import { errorMessage, UsageError } from "@tron-walletcli/plugin-sdk/domain";
 
 export const SUNPUMP_ORDER_BY = {
   created: "tokenCreatedInstant",
@@ -19,14 +19,11 @@ export function sunpumpSortParam(orderBy: string, sort: string): string {
   if (field === undefined) {
     throw new UsageError(
       "invalid_value",
-      errorMessage`${inputRef("orderBy")} must be one of ${SUNPUMP_ORDER_BY_NAMES.join(", ")}`,
+      errorMessage`--order-by must be one of ${SUNPUMP_ORDER_BY_NAMES.join(", ")}`,
     );
   }
   if (sort !== "asc" && sort !== "desc") {
-    throw new UsageError(
-      "invalid_value",
-      errorMessage`${inputRef("sort")} must be one of asc, desc`,
-    );
+    throw new UsageError("invalid_value", "--sort must be one of asc, desc");
   }
   return `${field}:${sort.toUpperCase()}`;
 }

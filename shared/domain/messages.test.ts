@@ -7,7 +7,7 @@ import { parseMinTvl } from "../../packages/sunswap/domain/min-tvl.js";
 import { normaliseProtocol } from "../../packages/sunswap/domain/protocol.js";
 import { poolSortField } from "../../packages/sunswap/domain/sort.js";
 
-// The core spells the input references of these messages as flags.
+// These messages name their options as the CLI prints them.
 describe("CLI wording of the plugins' inner-layer messages", () => {
   function cliText(action: () => unknown): string {
     try {

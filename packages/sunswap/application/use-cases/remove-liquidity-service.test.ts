@@ -717,9 +717,9 @@ describe("remove-liquidity V4 — the cross-checks", () => {
       });
       await expect(result).rejects.toMatchObject({
         code: "invalid_value",
-        message: expect.stringContaining(`token0 ${USDT} token1 ${WTRX}`),
+        message: expect.stringContaining(`--token0 ${USDT} --token1 ${WTRX}`),
       });
-      await expect(result).rejects.toThrow("min0 / min1");
+      await expect(result).rejects.toThrow("--min0 / --min1");
       expect(port.v4AmountsForLiquidity).not.toHaveBeenCalled();
       expect(port.v4RemovePayload).not.toHaveBeenCalled();
       expect(pipeline.runTron).not.toHaveBeenCalled();

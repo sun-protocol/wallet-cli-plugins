@@ -3,7 +3,6 @@ import { CommandDeadline } from "@tron-walletcli/plugin-sdk/testing";
 import { describe, expect, it } from "vitest";
 import { SunSwapMarketQueryService } from "./market-query-service.js";
 import type { CodedWarning } from "@tron-walletcli/plugin-sdk/application";
-import { cliMessage } from "@tron-walletcli/plugin-sdk/cli";
 import { errorEnvelope } from "@tron-walletcli/plugin-sdk/testing";
 import type { MarketDataPort, PriceRecord } from "../ports/market-data.js";
 import type { PluginTokens as TokenRepository } from "@tron-walletcli/plugin-sdk/application";
@@ -128,7 +127,7 @@ describe("symbol resolution", () => {
         offset: 0,
         token: "WIN",
       }),
-    ).rejects.toThrow("unknown token symbol WIN on tron; pass its contract address with token");
+    ).rejects.toThrow("unknown token symbol WIN on tron; pass its contract address with --token");
   });
 
   it("names the network the way a person types it", async () => {
@@ -688,7 +687,7 @@ describe("pool-list --min-tvl", () => {
     expect(warnings).toEqual([
       { code: "sunswap_scan_truncated", message: expect.objectContaining({}) },
     ]);
-    expect(cliMessage((warnings[0] as CodedWarning).message).message).toBe(
+    expect((warnings[0] as CodedWarning).message.message).toBe(
       "only the first 1000 pools of this ordering could be scanned, and more than 1000 pools meet --min-tvl, so this list may be incomplete",
     );
     expect(queries).toHaveLength(20);
@@ -711,7 +710,7 @@ describe("pool-list --min-tvl", () => {
       const { list, queries } = scanService(ladder);
       await expect(list({ minTvl })).rejects.toMatchObject({
         code: "invalid_value",
-        message: expect.stringMatching(/^minTvl must be/),
+        message: expect.stringMatching(/^--min-tvl must be/),
       });
       expect(queries).toHaveLength(0);
     },

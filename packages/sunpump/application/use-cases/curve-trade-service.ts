@@ -1,4 +1,3 @@
-import { SUNPUMP_SWAP_ON_SUNSWAP } from "../follow-ups.js";
 import type { PluginSigningService, PluginTronCalls } from "@tron-walletcli/plugin-sdk/application";
 import { requestDispatchCheck } from "@tron-walletcli/plugin-sdk/application";
 import type { ExecutionDeadline } from "@tron-walletcli/plugin-sdk/application";
@@ -25,7 +24,7 @@ import {
   type ApprovalPlan,
 } from "../../../../shared/application/use-cases/liquidity-transactions.js";
 import { UNLIMITED_ALLOWANCE } from "@tron-walletcli/plugin-sdk/domain";
-import { ChainError, errorMessage, followUp, inputRef } from "@tron-walletcli/plugin-sdk/domain";
+import { ChainError, errorMessage } from "@tron-walletcli/plugin-sdk/domain";
 import {
   toBaseUnits,
   type Sun,
@@ -86,7 +85,7 @@ export class SunPumpCurveTradeService {
     if (!input.quote) resolveTronAccount(scope);
     const facts = await this.#tradeableToken(scope.deadline, network, input.token);
     const trxSun = sunAmount(
-      toBaseUnits(input.amount, FAMILIES.tron.nativeDecimals, "TRX", inputRef("trx")),
+      toBaseUnits(input.amount, FAMILIES.tron.nativeDecimals, "TRX", "--trx"),
     );
     const quoted = await this.launchpad.quoteBuy(
       network,
@@ -137,7 +136,7 @@ export class SunPumpCurveTradeService {
     if (!input.quote) resolveTronAccount(scope);
     const facts = await this.#tradeableToken(scope.deadline, network, input.token);
     const tokensIn = baseUnitAmount(
-      toBaseUnits(input.amount, facts.decimals, facts.symbol, inputRef("amount")),
+      toBaseUnits(input.amount, facts.decimals, facts.symbol, "--amount"),
     );
     // Sale proceeds are net; add the fee only to calculate the gross fee rate.
     const quoted = await quoteCurveSale(scope.deadline, this.launchpad, network, facts, tokensIn);
@@ -343,7 +342,7 @@ function assertTradeable(state: LaunchpadState, token: string): void {
   }
   throw new ChainError(
     "launchpad_trading_closed",
-    errorMessage`${token} has launched and left the bonding curve; trade it with \`${followUp(SUNPUMP_SWAP_ON_SUNSWAP)}\` instead`,
+    errorMessage`${token} has launched and left the bonding curve; trade it with \`sunswap swap\` instead`,
   );
 }
 

@@ -25,13 +25,7 @@ import {
   transactionRequiresSigner,
 } from "@tron-walletcli/plugin-sdk/application";
 import { warnOnPostCheck } from "@tron-walletcli/plugin-sdk/application";
-import {
-  ChainError,
-  errorMessage,
-  followUp,
-  inputRef,
-  UsageError,
-} from "@tron-walletcli/plugin-sdk/domain";
+import { ChainError, errorMessage, UsageError } from "@tron-walletcli/plugin-sdk/domain";
 import { readPosition } from "./position-read.js";
 import { redactErrorMessage } from "@tron-walletcli/plugin-sdk/domain";
 import { resolveDeadline } from "../../domain/liquidity.js";
@@ -358,20 +352,20 @@ export class SunSwapCollectFeesService {
     if (input.recipient !== undefined) {
       throw new UsageError(
         "invalid_option",
-        errorMessage`${inputRef("recipient")} is not accepted on V4; the fees always go to the signing account`,
+        "--recipient is not accepted on V4; the fees always go to the signing account",
       );
     }
     const named = (input.token0 === undefined ? 0 : 1) + (input.token1 === undefined ? 0 : 1);
     if (named === 1) {
       throw new UsageError(
         "missing_option",
-        errorMessage`${inputRef("token0")} and ${inputRef("token1")} must be given together on V4, or both left out and read from the position`,
+        "--token0 and --token1 must be given together on V4, or both left out and read from the position",
       );
     }
     if (input.fee !== undefined && named === 0) {
       throw new UsageError(
         "missing_option",
-        errorMessage`${inputRef("fee")} is accepted on V4 only alongside ${inputRef("token0")} and ${inputRef("token1")}; on its own it checks nothing`,
+        "--fee is accepted on V4 only alongside --token0 and --token1; on its own it checks nothing",
       );
     }
 
@@ -382,7 +376,7 @@ export class SunSwapCollectFeesService {
       if (input.fee !== undefined && input.fee !== position.fee) {
         throw new UsageError(
           "invalid_value",
-          errorMessage`${inputRef("fee")} ${input.fee} does not match position ${position.tokenId}, which is in a ${position.fee} tier pool`,
+          errorMessage`--fee ${input.fee} does not match position ${position.tokenId}, which is in a ${position.fee} tier pool`,
         );
       }
     }
@@ -461,7 +455,7 @@ export class SunSwapCollectFeesService {
     } catch (error) {
       scope.warn({
         code: "sunswap_v4_owed_fees_unavailable",
-        message: errorMessage`the fees owed to position ${position.tokenId} could not be read, so this receipt reports no amount; '${followUp("sunswap-position-list")}' reports the unclaimed value: ${redactErrorMessage(
+        message: errorMessage`the fees owed to position ${position.tokenId} could not be read, so this receipt reports no amount; 'sunswap position-list' reports the unclaimed value: ${redactErrorMessage(
           error instanceof Error ? error.message : String(error),
         )}`,
       });
@@ -470,7 +464,7 @@ export class SunSwapCollectFeesService {
     if (owed === undefined) {
       scope.warn({
         code: "sunswap_v4_owed_fees_undecodable",
-        message: errorMessage`the LP fee helper answered for position ${position.tokenId} in a shape this could not decode, so this receipt reports no amount rather than a zero; '${followUp("sunswap-position-list")}' reports the unclaimed value`,
+        message: errorMessage`the LP fee helper answered for position ${position.tokenId} in a shape this could not decode, so this receipt reports no amount rather than a zero; 'sunswap position-list' reports the unclaimed value`,
       });
     }
     return owed;
@@ -494,7 +488,7 @@ export class SunSwapCollectFeesService {
     if (!matches) {
       throw new UsageError(
         "invalid_value",
-        errorMessage`${inputRef("token0")} ${given[0]} and ${inputRef("token1")} ${given[1]} are not the pair position ${position.tokenId} holds, which is ${held[0]} and ${held[1]}`,
+        errorMessage`--token0 ${given[0]} and --token1 ${given[1]} are not the pair position ${position.tokenId} holds, which is ${held[0]} and ${held[1]}`,
       );
     }
   }

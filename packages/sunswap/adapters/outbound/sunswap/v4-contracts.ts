@@ -39,7 +39,7 @@ import type { PluginGateways as ChainGatewayProvider } from "@tron-walletcli/plu
 import type { PluginTronGateway as TronGateway } from "@tron-walletcli/plugin-sdk/application";
 import type { NetworkDescriptor } from "@tron-walletcli/plugin-sdk/domain";
 import { isTronNetwork } from "@tron-walletcli/plugin-sdk/domain";
-import { ChainError, errorMessage, inputRef, UsageError } from "@tron-walletcli/plugin-sdk/domain";
+import { ChainError, errorMessage, UsageError } from "@tron-walletcli/plugin-sdk/domain";
 import { tronAddressFromHash20 } from "@tron-walletcli/plugin-sdk/domain";
 import { FAMILIES } from "@tron-walletcli/plugin-sdk/domain";
 import { normalisePoolId } from "../../../domain/protocol.js";
@@ -482,7 +482,7 @@ function assertTokenId(tokenId: string): string {
   if (!/^\d+$/.test(text)) {
     throw new UsageError(
       "invalid_value",
-      errorMessage`${inputRef("positionId")} must be a whole number; ${tokenId} is not one`,
+      errorMessage`--position-id must be a whole number; ${tokenId} is not one`,
     );
   }
   return text;

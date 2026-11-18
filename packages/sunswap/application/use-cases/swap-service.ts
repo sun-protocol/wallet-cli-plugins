@@ -35,7 +35,6 @@ import { DEFAULT_FEE_LIMIT_SUN } from "@tron-walletcli/plugin-sdk/domain";
 import {
   ChainError,
   errorMessage,
-  inputRef,
   UsageError,
   WalletError,
 } from "@tron-walletcli/plugin-sdk/domain";
@@ -208,7 +207,7 @@ export class SunSwapSwapService {
       // This refusal is account-independent and must precede account resolution.
       throw new UsageError(
         "invalid_option",
-        errorMessage`${inputRef("buildOnly")} is not available for a router swap that spends a token: the transaction embeds a Permit2 signature, so it cannot be built before that signature exists. ${inputRef("dryRun")} validates it, and a swap that spends TRX has no permit and does build`,
+        "--build-only is not available for a router swap that spends a token: the transaction embeds a Permit2 signature, so it cannot be built before that signature exists. --dry-run validates it, and a swap that spends TRX has no permit and does build",
       );
     }
     if (transactionRequiresSigner(input)) this.routerTx.assertCanSign(scope);
@@ -879,7 +878,7 @@ function assertQuoteMeetsFloor(expected: string, minimum: string): void {
   if (BigInt(expected) >= BigInt(minimum)) return;
   throw new ChainError(
     "slippage_exceeded",
-    errorMessage`the quoted output ${expected} is below ${inputRef("minOut")} ${minimum}, in the output token's base units`,
+    errorMessage`the quoted output ${expected} is below --min-out ${minimum}, in the output token's base units`,
     { amountOutExpected: expected, amountOutMinimum: minimum },
   );
 }

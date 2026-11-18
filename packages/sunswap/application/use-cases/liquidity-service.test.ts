@@ -13,12 +13,10 @@ import {
   UsageError,
   errorMessage,
   classifyError,
-  inputRef,
 } from "@tron-walletcli/plugin-sdk/domain";
 import { baseUnitAmount, sunAmount } from "@tron-walletcli/plugin-sdk/domain";
 import type { CliError } from "@tron-walletcli/plugin-sdk/domain";
 import { CommandDeadline } from "@tron-walletcli/plugin-sdk/testing";
-import { rendered } from "../../../../test/support/messages.js";
 
 const NO_DEADLINE = new CommandDeadline(0);
 
@@ -1254,9 +1252,9 @@ describe("SunSwapLiquidityService.addLiquidity — V4 increase", () => {
       );
       await expect(result).rejects.toMatchObject({
         code: "invalid_value",
-        message: expect.stringContaining(`token0 ${USDT} token1 ${WTRX}`),
+        message: expect.stringContaining(`--token0 ${USDT} --token1 ${WTRX}`),
       });
-      await expect(result).rejects.toThrow("amount0 / amount1");
+      await expect(result).rejects.toThrow("--amount0 / --amount1");
       expect(port.v4Amounts).not.toHaveBeenCalled();
       expect(port.v4IncreasePayload).not.toHaveBeenCalled();
       expect(pipeline.runTron).not.toHaveBeenCalled();
@@ -1820,7 +1818,7 @@ describe("SunSwapLiquidityService.addLiquidity — V4 mint", () => {
     });
     await expect(result).rejects.toMatchObject({ code: "pool_already_exists" });
     await expect(result).rejects.toThrow(POOL_ID);
-    await expect(result).rejects.toThrow(/without createPool/);
+    await expect(result).rejects.toThrow(/without --create-pool/);
   });
 
   it("says a pool does not exist, and names the flag most likely to be wrong", async () => {
@@ -1829,12 +1827,12 @@ describe("SunSwapLiquidityService.addLiquidity — V4 mint", () => {
     } as Partial<LiquidityPort>);
     const { result } = run({ ...BASE_V4, dryRun: true }, port);
     await expect(result).rejects.toMatchObject({ code: "pool_not_found" });
-    await expect(result).rejects.toThrow(/Check tickSpacing first/);
+    await expect(result).rejects.toThrow(/Check --tick-spacing first/);
     await expect(result).rejects.toThrow(/tick spacing 12/);
     await expect(result).rejects.toThrow(/hooks none/);
     await expect(result).rejects.toThrow(POOL_ID);
     const error = (await result.catch((e: unknown) => e)) as CliError;
-    expect(rendered(error.userMessage).message).toMatch(
+    expect(error.userMessage.message).toMatch(
       /Check --tick-spacing first: .* implied by --fee, .* 'sunswap pool-list --protocol V4' publishes .*; --create-pool with --sqrt-price makes this one$/,
     );
   });
@@ -1909,7 +1907,7 @@ describe("Ledger report regressions — V3 ordering and approval progress", () =
       v3Amounts: vi.fn(() => {
         throw new UsageError(
           "invalid_value",
-          errorMessage`the price is below this range, so the position takes only token0; give ${inputRef("amount0")}`,
+          errorMessage`the price is below this range, so the position takes only token0; give --amount0`,
           { requiredAmount: "amount0" },
         );
       }),
@@ -1925,10 +1923,7 @@ describe("Ledger report regressions — V3 ordering and approval progress", () =
       })
       .catch((e: unknown) => e)) as CliError;
     expect(error).toMatchObject({ code: "invalid_value", details: { requiredAmount: "amount1" } });
-    expect(error.parts).toContainEqual(inputRef("amount1"));
-    expect(rendered(error.userMessage).message).toMatch(
-      /^this range takes only \S+; give --amount1$/,
-    );
+    expect(error.userMessage.message).toMatch(/^this range takes only \S+; give --amount1$/);
   });
   it("retains an approval ID when the allowance re-read fails", async () => {
     const h = makeHarness();
@@ -1983,7 +1978,9 @@ describe("add-liquidity — symbols from the account's token book", () => {
       service.addLiquidity(scope, NETWORK, { ...BASE, token0: "MYUSD", dryRun: true }),
     ).rejects.toMatchObject({
       code: "unsupported_token",
-      message: expect.stringContaining("with token0/token1, or add it with 'token-add'"),
+      message: expect.stringContaining(
+        "with --token0/--token1, or add it with 'wallet-cli token add'",
+      ),
     });
   });
 });

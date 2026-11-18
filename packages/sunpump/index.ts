@@ -12,7 +12,6 @@ import { SunPumpTokenLaunchService } from "./application/use-cases/token-launch-
 import { SunPumpCurveTradeService } from "./application/use-cases/curve-trade-service.js";
 import { SUNPUMP_CAPABILITIES } from "./application/capabilities.js";
 import { SUNPUMP_ERROR_CODES } from "./domain/errors.js";
-import { SUNPUMP_FOLLOW_UPS } from "./adapters/inbound/follow-ups.js";
 import { sunpumpBuySpec, sunpumpBuyTronBinding } from "./adapters/inbound/commands/buy.js";
 import {
   sunpumpTokenListSpec,
@@ -55,7 +54,6 @@ const sunpump: PluginDefinition = {
     );
     host.errorCodes(SUNPUMP_ERROR_CODES);
     host.capabilities(SUNPUMP_CAPABILITIES);
-    host.followUps(SUNPUMP_FOLLOW_UPS);
     const commands = [
       [sunpumpBuySpec, sunpumpBuyTronBinding(curve)],
       [sunpumpTokenListSpec, sunpumpTokenListTronBinding(market)],

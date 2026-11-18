@@ -1,5 +1,5 @@
 // Amounts are base-unit integers; bigint avoids rounding money through floats.
-import { errorMessage, inputRef, UsageError } from "@tron-walletcli/plugin-sdk/domain";
+import { UsageError } from "@tron-walletcli/plugin-sdk/domain";
 
 export const DEFAULT_V2_MIN_BASIS_POINTS = 9500n;
 
@@ -36,16 +36,10 @@ export function resolveDeadline(explicitEpochSeconds: number | undefined, now: n
     return Math.floor(now / 1000) + DEFAULT_DEADLINE_MINUTES * 60;
   }
   if (!Number.isInteger(explicitEpochSeconds)) {
-    throw new UsageError(
-      "invalid_value",
-      errorMessage`${inputRef("deadline")} must be a whole number of seconds`,
-    );
+    throw new UsageError("invalid_value", "--deadline must be a whole number of seconds");
   }
   if (explicitEpochSeconds * 1000 <= now) {
-    throw new UsageError(
-      "invalid_value",
-      errorMessage`${inputRef("deadline")} is already in the past`,
-    );
+    throw new UsageError("invalid_value", "--deadline is already in the past");
   }
   return explicitEpochSeconds;
 }
@@ -66,7 +60,7 @@ export function selectAmounts(
   if (amount1 !== undefined) return { kind: "amount1", amount1 };
   throw new UsageError(
     "missing_option",
-    errorMessage`this command requires ${inputRef("amount0")} or ${inputRef("amount1")}; give one and the other is derived from the pool, or give both for exact amounts`,
+    "this command requires --amount0 or --amount1; give one and the other is derived from the pool, or give both for exact amounts",
   );
 }
 

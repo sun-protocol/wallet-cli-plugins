@@ -3,10 +3,8 @@ import type { RefinementCtx } from "zod";
 import { addressFieldsFor, Schemas } from "@tron-walletcli/plugin-sdk/cli";
 import { allRefines } from "../../../../../shared/adapters/inbound/commands/shared.js";
 import { CliError } from "@tron-walletcli/plugin-sdk/domain";
-import { cliMessage, exitCodeOf } from "@tron-walletcli/plugin-sdk/cli";
+import { exitCodeOf } from "@tron-walletcli/plugin-sdk/cli";
 import { resolveV4Pool } from "../../../domain/v4-pool.js";
-import { spellFollowUps } from "../../../../../shared/adapters/inbound/messages.js";
-import { SUNSWAP_FOLLOW_UPS } from "../follow-ups.js";
 import { liquidityProtocolOf, parseLiquidityProtocol } from "../../../domain/protocol.js";
 import type {
   PluginChainSpec as ChainSpec,
@@ -216,18 +214,14 @@ function refuseV4IncreaseFlags(value: Record<string, unknown>, ctx: RefinementCt
   }
 }
 
+// The field of the first option the refusal names, such as sqrtPrice for --sqrt-price.
 function flagFrom(error: unknown): string | undefined {
   if (!(error instanceof CliError)) return undefined;
-  for (const part of error.parts) {
-    if (typeof part === "object" && "input" in part) return part.input;
-  }
-  return undefined;
+  const option = /--([a-z0-9-]+)/.exec(error.message)?.[1];
+  return option?.replace(/-([a-z0-9])/g, (_, char: string) => char.toUpperCase());
 }
 
 function messageOf(error: unknown): string {
-  if (error instanceof CliError) {
-    return cliMessage(spellFollowUps(error.userMessage, SUNSWAP_FOLLOW_UPS)).message;
-  }
   return error instanceof Error ? error.message : String(error);
 }
 

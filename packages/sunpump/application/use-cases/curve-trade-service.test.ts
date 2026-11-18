@@ -144,7 +144,7 @@ describe("the curve state gate", () => {
       service.sell(scope, NETWORK, { token: TOKEN, amount: "1000", quote: true }),
     ).rejects.toMatchObject({
       code: "launchpad_trading_closed",
-      message: expect.stringContaining("sunswap-swap"),
+      message: expect.stringContaining("`sunswap swap`"),
     });
   });
 

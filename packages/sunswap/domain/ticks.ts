@@ -1,4 +1,4 @@
-import { errorMessage, inputRef, UsageError } from "@tron-walletcli/plugin-sdk/domain";
+import { errorMessage, UsageError } from "@tron-walletcli/plugin-sdk/domain";
 
 // Fee in millionths (3000 = 0.3%) to tick spacing.
 export const V3_FEE_TIERS = {
@@ -24,7 +24,7 @@ export function tickSpacing(fee: number): number {
   if (spacing === undefined) {
     throw new UsageError(
       "invalid_value",
-      errorMessage`${inputRef("fee")} must be one of ${Object.keys(V3_FEE_TIERS).join(", ")}`,
+      errorMessage`--fee must be one of ${Object.keys(V3_FEE_TIERS).join(", ")}`,
     );
   }
   return spacing;
@@ -44,24 +44,21 @@ export function clampAligned(tick: number, spacing: number): number {
   return tick;
 }
 
-// Reject user boundaries instead of rounding them and changing the position; field names the input.
-export function assertAligned(tick: number, spacing: number, field: string): void {
+// Reject user boundaries instead of rounding them and changing the position; option names the input.
+export function assertAligned(tick: number, spacing: number, option: string): void {
   if (!Number.isInteger(tick)) {
-    throw new UsageError(
-      "invalid_value",
-      errorMessage`${inputRef(field)} must be an integer tick index`,
-    );
+    throw new UsageError("invalid_value", errorMessage`${option} must be an integer tick index`);
   }
   if (tick < MIN_TICK || tick > MAX_TICK) {
     throw new UsageError(
       "invalid_value",
-      errorMessage`${inputRef(field)} must be between ${MIN_TICK} and ${MAX_TICK}`,
+      errorMessage`${option} must be between ${MIN_TICK} and ${MAX_TICK}`,
     );
   }
   if (tick % spacing !== 0) {
     throw new UsageError(
       "invalid_value",
-      errorMessage`${inputRef(field)} must be a multiple of the tick spacing for this fee tier (${spacing})`,
+      errorMessage`${option} must be a multiple of the tick spacing for this fee tier (${spacing})`,
     );
   }
 }
@@ -80,9 +77,6 @@ export function defaultTickRange(
 
 export function assertRange(tickLower: number, tickUpper: number): void {
   if (tickLower >= tickUpper) {
-    throw new UsageError(
-      "invalid_value",
-      errorMessage`${inputRef("tickLower")} must be below ${inputRef("tickUpper")}`,
-    );
+    throw new UsageError("invalid_value", "--tick-lower must be below --tick-upper");
   }
 }
