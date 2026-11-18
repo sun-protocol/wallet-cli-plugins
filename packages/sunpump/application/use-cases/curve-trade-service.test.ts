@@ -513,7 +513,7 @@ describe("confirmed output and early account validation", () => {
       h.service.buy(h.scope, NETWORK, { token: TOKEN, amount: "1" }),
     ).rejects.toMatchObject({
       code: "family_mismatch",
-      message: expect.stringContaining("using account,"),
+      message: expect.stringContaining("using --account,"),
     });
     expect(h.port.tokenState).not.toHaveBeenCalled();
   });

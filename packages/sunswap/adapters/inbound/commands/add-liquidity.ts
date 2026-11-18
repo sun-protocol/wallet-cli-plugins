@@ -2,9 +2,7 @@ import { z } from "@tron-walletcli/plugin-sdk/cli";
 import type { RefinementCtx } from "zod";
 import { addressFieldsFor, Schemas } from "@tron-walletcli/plugin-sdk/cli";
 import { allRefines } from "../../../../../shared/adapters/inbound/commands/shared.js";
-import { CliError } from "@tron-walletcli/plugin-sdk/domain";
-import { exitCodeOf } from "@tron-walletcli/plugin-sdk/cli";
-import { resolveV4Pool } from "../../../domain/v4-pool.js";
+import { resolveV4Pool, V4PoolInputError } from "../../../domain/v4-pool.js";
 import { liquidityProtocolOf, parseLiquidityProtocol } from "../../../domain/protocol.js";
 import type {
   PluginChainSpec as ChainSpec,
@@ -171,19 +169,18 @@ function refuseV4Flags(value: Record<string, unknown>, ctx: RefinementCtx): void
       ...(value.hooks === undefined ? {} : { hooks: String(value.hooks) }),
     });
   } catch (error) {
-    // Rethrow exit-1 domain errors: schema issues preserve only usage codes.
+    // Rethrow other errors, such as exit-1 same_token: schema issues preserve only usage codes.
     // Keep any earlier validation refusal first.
-    if (error instanceof CliError && exitCodeOf(error) === 1) {
+    if (!(error instanceof V4PoolInputError)) {
       if (ctx.issues.length === 0) throw error;
       return;
     }
-    const code = (error as { code?: string }).code;
     ctx.addIssue({
       code: "custom",
-      path: [flagFrom(error) ?? "token0"],
+      path: [error.field],
       // Keep whole messages: removing a leading flag can break compound subjects.
-      message: messageOf(error),
-      params: { errorCode: code ?? "invalid_value" },
+      message: error.message,
+      params: { errorCode: error.code },
     });
   }
 }
@@ -212,17 +209,6 @@ function refuseV4IncreaseFlags(value: Record<string, unknown>, ctx: RefinementCt
       });
     }
   }
-}
-
-// The field of the first option the refusal names, such as sqrtPrice for --sqrt-price.
-function flagFrom(error: unknown): string | undefined {
-  if (!(error instanceof CliError)) return undefined;
-  const option = /--([a-z0-9-]+)/.exec(error.message)?.[1];
-  return option?.replace(/-([a-z0-9])/g, (_, char: string) => char.toUpperCase());
-}
-
-function messageOf(error: unknown): string {
-  return error instanceof Error ? error.message : String(error);
 }
 
 function refuseFlagsOutsideScenario(value: Record<string, unknown>, ctx: RefinementCtx): void {

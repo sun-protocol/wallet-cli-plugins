@@ -5,6 +5,8 @@ import {
   hasHooks,
   resolveV4Pool,
   V4_NO_HOOKS,
+  V4PoolInputError,
+  type V4PoolTargetInput,
 } from "./v4-pool.js";
 import { NATIVE_TRX_ADDRESS } from "../../../shared/domain/tokens.js";
 
@@ -212,5 +214,32 @@ describe("the pair must be in the order V4 requires", () => {
       expect(() => assertSortedPair(low, high)).not.toThrow();
       expect(() => assertSortedPair(high, low)).toThrow(/the wrong way round/);
     }
+  });
+});
+
+describe("every pool-key usage refusal names its input", () => {
+  const JST = "TCFLL5dx5ZJdKnWuesXxi1VPwjLVmWZZy9";
+  const key = { token0: NATIVE_TRX_ADDRESS, token1: USDT, fee: 500, tickSpacing: 10 };
+  const create = { ...key, createPool: true, sqrtPrice: "79228162514264337593543950336" };
+
+  it.each<[string, V4PoolTargetInput, keyof V4PoolTargetInput]>([
+    ["--sqrt-price without --create-pool", { ...key, sqrtPrice: "1" }, "sqrtPrice"],
+    ["--create-pool without --sqrt-price", { ...create, sqrtPrice: undefined }, "sqrtPrice"],
+    ["an invalid --sqrt-price", { ...create, sqrtPrice: "abc" }, "sqrtPrice"],
+    ["a missing --token0", { ...key, token0: undefined }, "token0"],
+    ["a missing --token1", { ...key, token1: undefined }, "token1"],
+    ["a missing --fee", { ...key, fee: undefined }, "fee"],
+    ["a missing --tick-spacing", { ...key, tickSpacing: undefined }, "tickSpacing"],
+    ["native TRX as --token1", { ...key, token0: USDT, token1: NATIVE_TRX_ADDRESS }, "token1"],
+    ["a reversed pair", { ...key, token0: USDT, token1: JST }, "token0"],
+  ])("%s", (_name, input, field) => {
+    let error: unknown;
+    try {
+      resolveV4Pool(input);
+    } catch (caught) {
+      error = caught;
+    }
+    expect(error).toBeInstanceOf(V4PoolInputError);
+    expect((error as V4PoolInputError).field).toBe(field);
   });
 });
