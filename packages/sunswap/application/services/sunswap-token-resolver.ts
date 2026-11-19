@@ -6,7 +6,7 @@ import type {
   NetworkId,
 } from "@tron-walletcli/plugin-sdk/domain";
 import type { AccountScope } from "@tron-walletcli/plugin-sdk/application";
-import type { PluginTokens as TokenRepository } from "@tron-walletcli/plugin-sdk/application";
+import type { Tokens as TokenRepository } from "@tron-walletcli/plugin-sdk/application";
 import { errorMessage, UsageError, WalletError } from "@tron-walletcli/plugin-sdk/domain";
 import { TronAddress } from "@tron-walletcli/plugin-sdk/domain";
 import { builtinSunSwapToken } from "../../../../shared/domain/tokens.js";

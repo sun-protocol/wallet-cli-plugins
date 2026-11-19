@@ -12,8 +12,8 @@ import type { TokenFacts } from "../ports/liquidity.js";
 import type { ApprovalCapablePort, ApprovalDomain } from "../contracts/approval.js";
 import type {
   ContractCallPayload,
-  PluginSigningService,
-  PluginTronCalls,
+  SigningService,
+  TronCalls,
   TronCallOptions,
 } from "@tron-walletcli/plugin-sdk/application";
 import { outcomeData, type ResolvedTransactionMode } from "@tron-walletcli/plugin-sdk/application";
@@ -55,8 +55,8 @@ const FEE_NOT_YET_ESTIMABLE: TronFeeReport = {
 export class LiquidityTransactions<D extends ApprovalDomain = ApprovalDomain> {
   constructor(
     private readonly liquidity: ApprovalCapablePort & { readonly approvalDomain: D },
-    private readonly calls: PluginTronCalls,
-    private readonly signing: Pick<PluginSigningService, "assertCanSign">,
+    private readonly calls: TronCalls,
+    private readonly signing: Pick<SigningService, "assertCanSign">,
   ) {}
 
   assertCanSign(scope: TransactionScope): void {

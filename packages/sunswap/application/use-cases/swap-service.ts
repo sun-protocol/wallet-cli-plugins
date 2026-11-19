@@ -1,4 +1,4 @@
-import type { PluginSigningService, PluginTronCalls } from "@tron-walletcli/plugin-sdk/application";
+import type { SigningService, TronCalls } from "@tron-walletcli/plugin-sdk/application";
 import { endedByDeadline, requestDispatchCheck } from "@tron-walletcli/plugin-sdk/application";
 import type { Clock } from "../contracts/clock.js";
 import type { ExecutionDeadline } from "@tron-walletcli/plugin-sdk/application";
@@ -15,7 +15,7 @@ import type {
 import type { RouterPort, RouterRoute } from "../ports/router.js";
 import type { LiquidityPort } from "../../../../shared/application/ports/liquidity.js";
 import { bestRoute } from "../../domain/route-choice.js";
-import type { PluginGateways as ChainGatewayProvider } from "@tron-walletcli/plugin-sdk/application";
+import type { Gateways as ChainGatewayProvider } from "@tron-walletcli/plugin-sdk/application";
 import {
   outcomeData,
   transactionMode,
@@ -98,13 +98,13 @@ export class SunSwapSwapService {
   constructor(
     private readonly launchpad: LaunchpadPort,
     private readonly gateways: ChainGatewayProvider,
-    calls: PluginTronCalls,
+    calls: TronCalls,
     private readonly tokens: SunSwapTokenResolver,
     private readonly router: RouterPort,
     private readonly liquidity: LiquidityPort,
     private readonly routerExec: RouterExecutionPort,
     private readonly permits: Permit2Port,
-    private readonly signing: PluginSigningService,
+    private readonly signing: SigningService,
     private readonly now: Clock,
   ) {
     this.tx = new LiquidityTransactions(launchpad, calls, signing);

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { NetworkDescriptor, TokenEntry } from "@tron-walletcli/plugin-sdk/domain";
-import type { PluginTokens as TokenRepository } from "@tron-walletcli/plugin-sdk/application";
+import type { Tokens as TokenRepository } from "@tron-walletcli/plugin-sdk/application";
 import type { AccountScope } from "@tron-walletcli/plugin-sdk/application";
 import { CliError, WalletError } from "@tron-walletcli/plugin-sdk/domain";
 import { errorEnvelope } from "@tron-walletcli/plugin-sdk/testing";

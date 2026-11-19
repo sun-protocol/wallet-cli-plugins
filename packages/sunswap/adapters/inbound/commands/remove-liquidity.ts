@@ -2,7 +2,7 @@ import { z } from "@tron-walletcli/plugin-sdk/cli";
 import type { RefinementCtx } from "zod";
 import { addressFieldsFor, Schemas } from "@tron-walletcli/plugin-sdk/cli";
 import { allRefines } from "../../../../../shared/adapters/inbound/commands/shared.js";
-import type { PluginFamilyHandler } from "@tron-walletcli/plugin-sdk/cli";
+import type { FamilyHandler } from "@tron-walletcli/plugin-sdk/cli";
 import type { SunCommand } from "../../../../../shared/adapters/inbound/command.js";
 import type { SunSwapRemoveLiquidityService } from "../../../application/use-cases/remove-liquidity-service.js";
 import { TextFormatters } from "../render/index.js";
@@ -234,7 +234,7 @@ export const sunswapRemoveLiquidityCommand: SunCommand = {
 
 export const sunswapRemoveLiquidityTronHandler = (
   service: SunSwapRemoveLiquidityService,
-): PluginFamilyHandler => ({
+): FamilyHandler => ({
   run: async (ctx, net, input) =>
     service.removeLiquidity(ctx, net, {
       protocol: String(input.protocol).toUpperCase(),

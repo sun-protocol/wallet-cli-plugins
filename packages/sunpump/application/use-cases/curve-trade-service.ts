@@ -1,4 +1,4 @@
-import type { PluginSigningService, PluginTronCalls } from "@tron-walletcli/plugin-sdk/application";
+import type { SigningService, TronCalls } from "@tron-walletcli/plugin-sdk/application";
 import { requestDispatchCheck } from "@tron-walletcli/plugin-sdk/application";
 import type { ExecutionDeadline } from "@tron-walletcli/plugin-sdk/application";
 import { activeTronAccount, resolveTronAccount } from "@tron-walletcli/plugin-sdk/application";
@@ -13,7 +13,7 @@ import type {
   LaunchpadPort,
   LaunchpadTokenFacts,
 } from "../../../../shared/application/ports/launchpad.js";
-import type { PluginGateways as ChainGatewayProvider } from "@tron-walletcli/plugin-sdk/application";
+import type { Gateways as ChainGatewayProvider } from "@tron-walletcli/plugin-sdk/application";
 import {
   outcomeData,
   transactionMode,
@@ -71,8 +71,8 @@ export class SunPumpCurveTradeService {
   constructor(
     private readonly launchpad: LaunchpadPort,
     private readonly gateways: ChainGatewayProvider,
-    calls: PluginTronCalls,
-    signing: Pick<PluginSigningService, "assertCanSign">,
+    calls: TronCalls,
+    signing: Pick<SigningService, "assertCanSign">,
   ) {
     this.tx = new LiquidityTransactions(launchpad, calls, signing);
   }

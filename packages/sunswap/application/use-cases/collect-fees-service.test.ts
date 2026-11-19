@@ -2,7 +2,7 @@ import { tronCalls } from "../../../../test/support/host.js";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { NetworkDescriptor } from "@tron-walletcli/plugin-sdk/domain";
 import type { CodedWarning, TransactionScope } from "@tron-walletcli/plugin-sdk/application";
-import type { PluginGateways as ChainGatewayProvider } from "@tron-walletcli/plugin-sdk/application";
+import type { Gateways as ChainGatewayProvider } from "@tron-walletcli/plugin-sdk/application";
 import type { LiquidityPort } from "../../../../shared/application/ports/liquidity.js";
 import type { TxPipeline } from "@tron-walletcli/plugin-sdk/testing";
 import type { SunSwapTokenResolver } from "../services/sunswap-token-resolver.js";

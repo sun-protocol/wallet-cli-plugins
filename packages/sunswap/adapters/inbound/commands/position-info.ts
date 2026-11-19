@@ -1,5 +1,5 @@
 import { z } from "@tron-walletcli/plugin-sdk/cli";
-import type { PluginFamilyHandler } from "@tron-walletcli/plugin-sdk/cli";
+import type { FamilyHandler } from "@tron-walletcli/plugin-sdk/cli";
 import type { SunCommand } from "../../../../../shared/adapters/inbound/command.js";
 import type { SunSwapPositionInfoService } from "../../../application/use-cases/position-info-service.js";
 import { TextFormatters } from "../render/index.js";
@@ -57,7 +57,7 @@ export const sunswapPositionInfoCommand: SunCommand = {
 
 export const sunswapPositionInfoTronHandler = (
   service: SunSwapPositionInfoService,
-): PluginFamilyHandler => ({
+): FamilyHandler => ({
   run: async (ctx, net, input) =>
     service.positionInfo(ctx.deadline, ctx, net, {
       protocol: input.protocol,

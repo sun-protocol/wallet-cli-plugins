@@ -1,4 +1,4 @@
-import type { PluginHost } from "@tron-walletcli/plugin-sdk";
+import type { Host } from "@tron-walletcli/plugin-sdk";
 import { validated } from "../../shared/adapters/inbound/validated.js";
 import { SunPumpLaunchpadContracts } from "../../shared/adapters/outbound/sunpump/launchpad-contracts.js";
 import { SunPumpMarketApi } from "./adapters/outbound/sunpump/market-api.js";
@@ -27,7 +27,7 @@ import {
   sunpumpLaunchTronHandler,
 } from "./adapters/inbound/commands/launch.js";
 
-export function register(host: PluginHost): void {
+export function register(host: Host): void {
   const { services } = host;
   const market = new SunPumpMarketQueryService(new SunPumpMarketApi());
   const launch = new SunPumpTokenLaunchService(new SunPumpLaunchApi(services.broadcastGuard));

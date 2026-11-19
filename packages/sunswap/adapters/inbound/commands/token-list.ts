@@ -1,5 +1,5 @@
 import { z } from "@tron-walletcli/plugin-sdk/cli";
-import type { PluginFamilyHandler } from "@tron-walletcli/plugin-sdk/cli";
+import type { FamilyHandler } from "@tron-walletcli/plugin-sdk/cli";
 import type { SunCommand } from "../../../../../shared/adapters/inbound/command.js";
 import type { SunSwapMarketQueryService } from "../../../application/use-cases/market-query-service.js";
 import { TextFormatters } from "../render/index.js";
@@ -36,9 +36,7 @@ export const sunswapTokenListCommand: SunCommand = {
   formatText: TextFormatters.sunswapTokenList,
 };
 
-export const sunswapTokenListTronHandler = (
-  service: SunSwapMarketQueryService,
-): PluginFamilyHandler => ({
+export const sunswapTokenListTronHandler = (service: SunSwapMarketQueryService): FamilyHandler => ({
   run: async (ctx, net, input) =>
     service.tokenList(ctx.deadline, net, {
       protocol: input.protocol,

@@ -2,7 +2,7 @@ import { z } from "@tron-walletcli/plugin-sdk/cli";
 import type { RefinementCtx } from "zod";
 import { Schemas } from "@tron-walletcli/plugin-sdk/cli";
 import { slippageField } from "../../../../../shared/adapters/inbound/commands/slippage.js";
-import type { PluginFamilyHandler } from "@tron-walletcli/plugin-sdk/cli";
+import type { FamilyHandler } from "@tron-walletcli/plugin-sdk/cli";
 import type { SunCommand } from "../../../../../shared/adapters/inbound/command.js";
 import type { SunSwapSwapService } from "../../../application/use-cases/swap-service.js";
 import { TextFormatters } from "../render/index.js";
@@ -111,7 +111,7 @@ export const sunswapSwapCommand: SunCommand = {
   formatText: TextFormatters.sunswapSwap,
 };
 
-export const sunswapSwapTronHandler = (service: SunSwapSwapService): PluginFamilyHandler => ({
+export const sunswapSwapTronHandler = (service: SunSwapSwapService): FamilyHandler => ({
   run: async (ctx, net, input) => {
     return service.swap(ctx, net, {
       tokenIn: input.tokenIn,

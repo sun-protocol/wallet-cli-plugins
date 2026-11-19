@@ -4,7 +4,7 @@ import { addressFieldsFor, Schemas } from "@tron-walletcli/plugin-sdk/cli";
 import { allRefines } from "../../../../../shared/adapters/inbound/commands/shared.js";
 import { resolveV4Pool, V4PoolInputError } from "../../../domain/v4-pool.js";
 import { liquidityProtocolOf, parseLiquidityProtocol } from "../../../domain/protocol.js";
-import type { PluginFamilyHandler } from "@tron-walletcli/plugin-sdk/cli";
+import type { FamilyHandler } from "@tron-walletcli/plugin-sdk/cli";
 import type { SunCommand } from "../../../../../shared/adapters/inbound/command.js";
 import type { SunSwapLiquidityService } from "../../../application/use-cases/liquidity-service.js";
 import { TextFormatters } from "../render/index.js";
@@ -347,7 +347,7 @@ export const sunswapAddLiquidityCommand: SunCommand = {
 
 export const sunswapAddLiquidityTronHandler = (
   service: SunSwapLiquidityService,
-): PluginFamilyHandler => ({
+): FamilyHandler => ({
   run: async (ctx, net, input) =>
     service.addLiquidity(ctx, net, {
       protocol: parseLiquidityProtocol(input.protocol),

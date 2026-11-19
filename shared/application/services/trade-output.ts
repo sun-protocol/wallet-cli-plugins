@@ -1,7 +1,7 @@
 import {
   requestDispatchCheck,
   warnOnPostCheck,
-  type PluginGateways,
+  type Gateways,
   type TransactionScope,
 } from "@tron-walletcli/plugin-sdk/application";
 import type { NetworkDescriptor, TxOutcome } from "@tron-walletcli/plugin-sdk/domain";
@@ -10,7 +10,7 @@ import type { NetworkDescriptor, TxOutcome } from "@tron-walletcli/plugin-sdk/do
 export async function tradeOutput(
   scope: TransactionScope,
   network: NetworkDescriptor,
-  gateways: PluginGateways,
+  gateways: Gateways,
   outcome: TxOutcome,
   token: string,
   recipient: string,

@@ -7,7 +7,7 @@ import {
   LaunchpadTokenState,
   MAX_UINT256,
 } from "@sun-protocol/sun-sdk-launchpad";
-import type { PluginGateways as ChainGatewayProvider } from "@tron-walletcli/plugin-sdk/application";
+import type { Gateways as ChainGatewayProvider } from "@tron-walletcli/plugin-sdk/application";
 import type { NetworkDescriptor } from "@tron-walletcli/plugin-sdk/domain";
 import { LAUNCHPAD_STATE } from "../../../domain/curve.js";
 import { SunPumpLaunchpadContracts } from "./launchpad-contracts.js";

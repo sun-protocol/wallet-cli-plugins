@@ -2,14 +2,10 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import type { z } from "@tron-walletcli/plugin-sdk/cli";
 import { sunpumpLaunchCommand, sunpumpLaunchTronHandler } from "./launch.js";
-import {
-  addPluginCommand,
-  chainInputSchema,
-  CommandRegistry,
-} from "@tron-walletcli/plugin-sdk/testing";
+import { addCommand, chainInputSchema, CommandRegistry } from "@tron-walletcli/plugin-sdk/testing";
 import type { SunPumpTokenLaunchService } from "../../../application/use-cases/token-launch-service.js";
 import type { NetworkDescriptor } from "@tron-walletcli/plugin-sdk/domain";
-import type { PluginCommandContext } from "@tron-walletcli/plugin-sdk/cli";
+import type { CommandContext } from "@tron-walletcli/plugin-sdk/cli";
 
 interface SafeParse {
   success: boolean;
@@ -18,7 +14,7 @@ interface SafeParse {
 }
 
 const registry = new CommandRegistry();
-addPluginCommand(registry, {
+addCommand(registry, {
   ...sunpumpLaunchCommand,
   families: { tron: sunpumpLaunchTronHandler({} as SunPumpTokenLaunchService) },
 });
@@ -131,7 +127,7 @@ describe("what the command declares", () => {
 
 describe("reading the logo file", () => {
   const net = { id: "tron:728126428", family: "tron" } as NetworkDescriptor;
-  const ctx = {} as PluginCommandContext;
+  const ctx = {} as CommandContext;
 
   function handlerCapturing() {
     const calls: Record<string, unknown>[] = [];

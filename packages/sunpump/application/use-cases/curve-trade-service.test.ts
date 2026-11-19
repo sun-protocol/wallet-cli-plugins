@@ -8,7 +8,7 @@ import {
 import { describe, expect, it, vi } from "vitest";
 import type { NetworkDescriptor } from "@tron-walletcli/plugin-sdk/domain";
 import type { TransactionScope } from "@tron-walletcli/plugin-sdk/application";
-import type { PluginGateways as ChainGatewayProvider } from "@tron-walletcli/plugin-sdk/application";
+import type { Gateways as ChainGatewayProvider } from "@tron-walletcli/plugin-sdk/application";
 import type { LaunchpadPort } from "../../../../shared/application/ports/launchpad.js";
 import type { TxPipeline } from "@tron-walletcli/plugin-sdk/testing";
 import { LAUNCHPAD_STATE } from "../../../../shared/domain/curve.js";

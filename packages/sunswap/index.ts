@@ -1,4 +1,4 @@
-import type { PluginHost } from "@tron-walletcli/plugin-sdk";
+import type { Host } from "@tron-walletcli/plugin-sdk";
 import { validated } from "../../shared/adapters/inbound/validated.js";
 import { SunPumpLaunchpadContracts } from "../../shared/adapters/outbound/sunpump/launchpad-contracts.js";
 import { SunSwapMarketApi } from "./adapters/outbound/sunswap/market-api.js";
@@ -53,7 +53,7 @@ import {
 } from "./adapters/inbound/commands/token-search.js";
 import { sunswapPriceCommand, sunswapPriceTronHandler } from "./adapters/inbound/commands/price.js";
 
-export function register(host: PluginHost): void {
+export function register(host: Host): void {
   const { services } = host;
   const market = new SunSwapMarketApi();
   const liquidity = new SunSwapLiquidityContracts(services.gateways);

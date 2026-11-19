@@ -1,6 +1,6 @@
 import { z } from "@tron-walletcli/plugin-sdk/cli";
 import { allRefines } from "../../../../../shared/adapters/inbound/commands/shared.js";
-import type { PluginFamilyHandler } from "@tron-walletcli/plugin-sdk/cli";
+import type { FamilyHandler } from "@tron-walletcli/plugin-sdk/cli";
 import type { SunCommand } from "../../../../../shared/adapters/inbound/command.js";
 import type { SunPumpMarketQueryService } from "../../../application/use-cases/market-query-service.js";
 import { TextFormatters } from "../render/index.js";
@@ -61,7 +61,7 @@ export const sunpumpTokenSearchCommand: SunCommand = {
 
 export const sunpumpTokenSearchTronHandler = (
   service: SunPumpMarketQueryService,
-): PluginFamilyHandler => ({
+): FamilyHandler => ({
   run: async (ctx, net, input) =>
     service.tokenSearch(ctx.deadline, net, {
       keyword: input.keyword,

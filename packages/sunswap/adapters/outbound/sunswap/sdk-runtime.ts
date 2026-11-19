@@ -7,7 +7,7 @@ import {
   type WalletAdapter,
 } from "@sun-protocol/sun-sdk-runtime";
 import { utils as tronUtils } from "tronweb";
-import type { PluginGateways as ChainGatewayProvider } from "@tron-walletcli/plugin-sdk/application";
+import type { Gateways as ChainGatewayProvider } from "@tron-walletcli/plugin-sdk/application";
 import type { NetworkDescriptor } from "@tron-walletcli/plugin-sdk/domain";
 import { ChainError, UsageError } from "@tron-walletcli/plugin-sdk/domain";
 import { tronAddressFromHash20 } from "@tron-walletcli/plugin-sdk/domain";

@@ -44,7 +44,7 @@ import type {
   V4PoolState,
   V4Position,
 } from "../../../../../shared/application/ports/liquidity.js";
-import type { PluginGateways as ChainGatewayProvider } from "@tron-walletcli/plugin-sdk/application";
+import type { Gateways as ChainGatewayProvider } from "@tron-walletcli/plugin-sdk/application";
 import { SunSwapV4Contracts } from "./v4-contracts.js";
 import { sdkNetworkName } from "./sdk-runtime.js";
 import type { NetworkDescriptor } from "@tron-walletcli/plugin-sdk/domain";

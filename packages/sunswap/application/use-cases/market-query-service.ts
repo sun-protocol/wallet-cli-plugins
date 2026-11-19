@@ -11,7 +11,7 @@ import type {
   PriceRecord,
   TokenRecord,
 } from "../ports/market-data.js";
-import type { PluginTokens as TokenRepository } from "@tron-walletcli/plugin-sdk/application";
+import type { Tokens as TokenRepository } from "@tron-walletcli/plugin-sdk/application";
 import { SunSwapTokenResolver } from "../services/sunswap-token-resolver.js";
 import { errorMessage, UsageError } from "@tron-walletcli/plugin-sdk/domain";
 import { TronAddress } from "@tron-walletcli/plugin-sdk/domain";

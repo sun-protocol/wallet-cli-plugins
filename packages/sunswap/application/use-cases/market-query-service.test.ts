@@ -5,7 +5,7 @@ import { SunSwapMarketQueryService } from "./market-query-service.js";
 import type { CodedWarning } from "@tron-walletcli/plugin-sdk/application";
 import { errorEnvelope } from "@tron-walletcli/plugin-sdk/testing";
 import type { MarketDataPort, PriceRecord } from "../ports/market-data.js";
-import type { PluginTokens as TokenRepository } from "@tron-walletcli/plugin-sdk/application";
+import type { Tokens as TokenRepository } from "@tron-walletcli/plugin-sdk/application";
 import type { NetworkDescriptor, TokenEntry } from "@tron-walletcli/plugin-sdk/domain";
 
 const NO_DEADLINE = new CommandDeadline(0);

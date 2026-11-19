@@ -12,7 +12,7 @@ import { readPosition } from "../../../application/use-cases/position-read.js";
 
 const sqrtAt = (tick: number): string => TickMath.getSqrtRatioAtTick(tick).toString();
 const TICK_SQRT = sqrtAt(-85);
-import type { PluginGateways as ChainGatewayProvider } from "@tron-walletcli/plugin-sdk/application";
+import type { Gateways as ChainGatewayProvider } from "@tron-walletcli/plugin-sdk/application";
 import type { NetworkDescriptor } from "@tron-walletcli/plugin-sdk/domain";
 import { baseUnitAmount } from "@tron-walletcli/plugin-sdk/domain";
 

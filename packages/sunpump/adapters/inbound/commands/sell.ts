@@ -1,7 +1,7 @@
 import { z } from "@tron-walletcli/plugin-sdk/cli";
 import { addressFieldsFor, Schemas } from "@tron-walletcli/plugin-sdk/cli";
 import { slippageField } from "../../../../../shared/adapters/inbound/commands/slippage.js";
-import type { PluginFamilyHandler } from "@tron-walletcli/plugin-sdk/cli";
+import type { FamilyHandler } from "@tron-walletcli/plugin-sdk/cli";
 import type { SunCommand } from "../../../../../shared/adapters/inbound/command.js";
 import type { SunPumpCurveTradeService } from "../../../application/use-cases/curve-trade-service.js";
 import { TextFormatters } from "../render/index.js";
@@ -59,7 +59,7 @@ export const sunpumpSellCommand: SunCommand = {
   formatText: TextFormatters.sunpumpTrade,
 };
 
-export const sunpumpSellTronHandler = (service: SunPumpCurveTradeService): PluginFamilyHandler => ({
+export const sunpumpSellTronHandler = (service: SunPumpCurveTradeService): FamilyHandler => ({
   run: async (ctx, net, input) =>
     service.sell(ctx, net, {
       token: input.token,

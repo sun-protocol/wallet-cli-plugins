@@ -1,7 +1,7 @@
 import { z } from "@tron-walletcli/plugin-sdk/cli";
 import type { RefinementCtx } from "zod";
 import { readFile } from "node:fs/promises";
-import type { PluginFamilyHandler } from "@tron-walletcli/plugin-sdk/cli";
+import type { FamilyHandler } from "@tron-walletcli/plugin-sdk/cli";
 import type { SunCommand } from "../../../../../shared/adapters/inbound/command.js";
 import type {
   SunPumpLaunchImage,
@@ -74,9 +74,7 @@ export const sunpumpLaunchCommand: SunCommand = {
   formatText: TextFormatters.sunpumpLaunch,
 };
 
-export const sunpumpLaunchTronHandler = (
-  service: SunPumpTokenLaunchService,
-): PluginFamilyHandler => ({
+export const sunpumpLaunchTronHandler = (service: SunPumpTokenLaunchService): FamilyHandler => ({
   run: async (ctx, net, input) =>
     service.launch(ctx.deadline, net, {
       name: input.name,

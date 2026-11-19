@@ -1,5 +1,5 @@
 import { z } from "@tron-walletcli/plugin-sdk/cli";
-import type { PluginFamilyHandler } from "@tron-walletcli/plugin-sdk/cli";
+import type { FamilyHandler } from "@tron-walletcli/plugin-sdk/cli";
 import type { SunCommand } from "../../../../../shared/adapters/inbound/command.js";
 import type { SunSwapMarketQueryService } from "../../../application/use-cases/market-query-service.js";
 import { TextFormatters } from "../render/index.js";
@@ -46,9 +46,7 @@ export const sunswapPriceCommand: SunCommand = {
 };
 
 // Route warnings through ctx.warn so they reach envelope metadata.
-export const sunswapPriceTronHandler = (
-  service: SunSwapMarketQueryService,
-): PluginFamilyHandler => ({
+export const sunswapPriceTronHandler = (service: SunSwapMarketQueryService): FamilyHandler => ({
   run: async (ctx, net, input) => {
     const view = await service.prices(ctx.deadline, net, {
       ...(input.token === undefined ? {} : { token: input.token }),

@@ -13,7 +13,7 @@ import type {
 } from "../../../application/ports/router-execution.js";
 import type { Permit2Grant, Permit2Plan, Permit2Port } from "../../../application/ports/permit2.js";
 import type { ContractParameter } from "@tron-walletcli/plugin-sdk/application";
-import type { PluginGateways as ChainGatewayProvider } from "@tron-walletcli/plugin-sdk/application";
+import type { Gateways as ChainGatewayProvider } from "@tron-walletcli/plugin-sdk/application";
 import type { NetworkDescriptor, TypedDataPayload } from "@tron-walletcli/plugin-sdk/domain";
 import {
   ChainError,

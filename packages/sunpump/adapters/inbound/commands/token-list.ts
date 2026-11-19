@@ -1,7 +1,7 @@
 import { z } from "@tron-walletcli/plugin-sdk/cli";
 import { addressFieldsFor } from "@tron-walletcli/plugin-sdk/cli";
 import { allRefines } from "../../../../../shared/adapters/inbound/commands/shared.js";
-import type { PluginFamilyHandler } from "@tron-walletcli/plugin-sdk/cli";
+import type { FamilyHandler } from "@tron-walletcli/plugin-sdk/cli";
 import type { SunCommand } from "../../../../../shared/adapters/inbound/command.js";
 import type { RefinementCtx } from "zod";
 import type { SunPumpMarketQueryService } from "../../../application/use-cases/market-query-service.js";
@@ -73,9 +73,7 @@ export const sunpumpTokenListCommand: SunCommand = {
   formatText: TextFormatters.sunpumpTokenList,
 };
 
-export const sunpumpTokenListTronHandler = (
-  service: SunPumpMarketQueryService,
-): PluginFamilyHandler => ({
+export const sunpumpTokenListTronHandler = (service: SunPumpMarketQueryService): FamilyHandler => ({
   run: async (ctx, net, input) =>
     service.tokenList(ctx.deadline, net, {
       orderBy: input.orderBy,

@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import { utils as tronUtils } from "tronweb";
 import type { NetworkDescriptor, TypedDataPayload } from "@tron-walletcli/plugin-sdk/domain";
 import type { TransactionScope } from "@tron-walletcli/plugin-sdk/application";
-import type { PluginGateways as ChainGatewayProvider } from "@tron-walletcli/plugin-sdk/application";
+import type { Gateways as ChainGatewayProvider } from "@tron-walletcli/plugin-sdk/application";
 import type { LaunchpadPort } from "../../../../shared/application/ports/launchpad.js";
 import type { TxPipeline } from "@tron-walletcli/plugin-sdk/testing";
 import type { SunSwapTokenResolver } from "../services/sunswap-token-resolver.js";

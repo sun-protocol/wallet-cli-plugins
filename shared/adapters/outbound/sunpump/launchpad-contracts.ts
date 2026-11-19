@@ -31,7 +31,7 @@ import type {
   SellRequest,
 } from "../../../application/ports/launchpad.js";
 import type { ContractCallPayload } from "@tron-walletcli/plugin-sdk/application";
-import type { PluginGateways as ChainGatewayProvider } from "@tron-walletcli/plugin-sdk/application";
+import type { Gateways as ChainGatewayProvider } from "@tron-walletcli/plugin-sdk/application";
 import type { NetworkDescriptor } from "@tron-walletcli/plugin-sdk/domain";
 import { ChainError, UsageError } from "@tron-walletcli/plugin-sdk/domain";
 import type { LaunchpadState } from "../../../domain/curve.js";
