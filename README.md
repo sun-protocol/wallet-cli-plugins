@@ -8,8 +8,8 @@ Two [wallet-cli](../wallet-cli) plugins:
 | `packages/sunpump` (`@tron-walletcli/plugin-sunpump`) | `sunpump` | `wallet-cli sunpump ...`: bonding-curve trades, token lookups, launches |
 
 Each package bundles to one `dist/index.mjs` that inlines its dependencies (sun-sdk, tronweb, lossless-json,
-noble) and the plugin SDK root. It imports the four SDK runtime entries (`@tron-walletcli/plugin-sdk/domain`,
-`/application`, `/cli`, `/http`) by name, and wallet-cli answers those imports. `shared/` holds the source
+noble), and nothing from the SDK root, which holds types only. It imports the four SDK runtime entries
+(`@tron-walletcli/plugin-sdk/domain`, `/application`, `/cli`, `/http`) by name, and wallet-cli answers those imports. `shared/` holds the source
 both packages use: the SunPump launchpad port and adapter, the curve maths, the approval sequence, the
 slippage check, the token constants and the `sunswap`/`sunpump` network settings. It is bundled into each
 package, so the plugins do not depend on each other at run time:
@@ -21,7 +21,7 @@ Contract addresses and SDK defaults come from sun-sdk only.
 
 ```
 packages/<name>/
-  index.ts              plugin definition: builds the services and registers commands, codes
+  index.ts              exports register(host): builds the services and registers commands, codes
                         and capabilities
   domain/               values and rules, including the plugin's error codes
   application/          use cases, ports and capability predicates
@@ -47,9 +47,9 @@ test/e2e/               end-to-end suite against a wallet-cli build
 
 ```bash
 npm ci
-npm run build        # packages/<name>/dist/index.mjs, and stamps the plugin API numbers into package.json
+npm run build        # packages/<name>/dist/index.mjs, then stamps the SDK version into package.json
 npm run typecheck
-npm test             # unit tests, run against the real plugin API from the SDK's testing entry
+npm test             # unit tests, run against the real plugin SDK from its testing entry
 npm run depcruise    # import rules (below)
 npm run test:e2e     # builds, installs both plugins into a temporary home and runs the CLI
 ```
@@ -92,6 +92,9 @@ wallet-cli plugin install ./packages/sunswap
 wallet-cli plugin install ./packages/sunpump
 wallet-cli plugin list
 ```
+
+A published plugin is installed by its npm package name, for example
+`wallet-cli plugin install @tron-walletcli/plugin-sunswap`.
 
 ## Network settings
 

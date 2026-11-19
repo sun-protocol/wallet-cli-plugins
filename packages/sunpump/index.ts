@@ -1,8 +1,4 @@
-import {
-  PLUGIN_API_REVISION,
-  PLUGIN_API_VERSION,
-  type PluginDefinition,
-} from "@tron-walletcli/plugin-sdk";
+import type { PluginHost } from "@tron-walletcli/plugin-sdk";
 import { validated } from "../../shared/adapters/inbound/validated.js";
 import { SunPumpLaunchpadContracts } from "../../shared/adapters/outbound/sunpump/launchpad-contracts.js";
 import { SunPumpMarketApi } from "./adapters/outbound/sunpump/market-api.js";
@@ -28,42 +24,25 @@ import {
 import { sunpumpSellSpec, sunpumpSellTronBinding } from "./adapters/inbound/commands/sell.js";
 import { sunpumpLaunchSpec, sunpumpLaunchTronBinding } from "./adapters/inbound/commands/launch.js";
 
-const sunpump: PluginDefinition = {
-  name: "sunpump",
-  version: "1.0.0",
-  apiVersion: PLUGIN_API_VERSION,
-  apiRevision: PLUGIN_API_REVISION,
-  groups: [
-    {
-      name: "sunpump",
-      summary: "Create and trade tokens on the SunPump bonding curve",
-      description:
-        "Buy and sell SunPump tokens on their bonding curve, before they launch onto SunSwap.",
-      families: ["tron"],
-    },
-  ],
-  register(host) {
-    const { services } = host;
-    const market = new SunPumpMarketQueryService(new SunPumpMarketApi());
-    const launch = new SunPumpTokenLaunchService(new SunPumpLaunchApi(services.broadcastGuard));
-    const curve = new SunPumpCurveTradeService(
-      new SunPumpLaunchpadContracts(services.gateways),
-      services.gateways,
-      services.tronCalls,
-      services.signing,
-    );
-    host.errorCodes(SUNPUMP_ERROR_CODES);
-    host.capabilities(SUNPUMP_CAPABILITIES);
-    const commands = [
-      [sunpumpBuySpec, sunpumpBuyTronBinding(curve)],
-      [sunpumpTokenListSpec, sunpumpTokenListTronBinding(market)],
-      [sunpumpTokenInfoSpec, sunpumpTokenInfoTronBinding(market)],
-      [sunpumpTokenSearchSpec, sunpumpTokenSearchTronBinding(market)],
-      [sunpumpSellSpec, sunpumpSellTronBinding(curve)],
-      [sunpumpLaunchSpec, sunpumpLaunchTronBinding(launch)],
-    ] as const;
-    for (const [spec, binding] of commands) host.chainCommand(spec, "tron", validated(binding));
-  },
-};
-
-export default sunpump;
+export function register(host: PluginHost): void {
+  const { services } = host;
+  const market = new SunPumpMarketQueryService(new SunPumpMarketApi());
+  const launch = new SunPumpTokenLaunchService(new SunPumpLaunchApi(services.broadcastGuard));
+  const curve = new SunPumpCurveTradeService(
+    new SunPumpLaunchpadContracts(services.gateways),
+    services.gateways,
+    services.tronCalls,
+    services.signing,
+  );
+  host.errorCodes(SUNPUMP_ERROR_CODES);
+  host.capabilities(SUNPUMP_CAPABILITIES);
+  const commands = [
+    [sunpumpBuySpec, sunpumpBuyTronBinding(curve)],
+    [sunpumpTokenListSpec, sunpumpTokenListTronBinding(market)],
+    [sunpumpTokenInfoSpec, sunpumpTokenInfoTronBinding(market)],
+    [sunpumpTokenSearchSpec, sunpumpTokenSearchTronBinding(market)],
+    [sunpumpSellSpec, sunpumpSellTronBinding(curve)],
+    [sunpumpLaunchSpec, sunpumpLaunchTronBinding(launch)],
+  ] as const;
+  for (const [spec, binding] of commands) host.chainCommand(spec, "tron", validated(binding));
+}

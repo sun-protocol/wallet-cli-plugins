@@ -1,8 +1,4 @@
-import {
-  PLUGIN_API_REVISION,
-  PLUGIN_API_VERSION,
-  type PluginDefinition,
-} from "@tron-walletcli/plugin-sdk";
+import type { PluginHost } from "@tron-walletcli/plugin-sdk";
 import { validated } from "../../shared/adapters/inbound/validated.js";
 import { SunPumpLaunchpadContracts } from "../../shared/adapters/outbound/sunpump/launchpad-contracts.js";
 import { SunSwapMarketApi } from "./adapters/outbound/sunswap/market-api.js";
@@ -57,82 +53,65 @@ import {
 } from "./adapters/inbound/commands/token-search.js";
 import { sunswapPriceSpec, sunswapPriceTronBinding } from "./adapters/inbound/commands/price.js";
 
-const sunswap: PluginDefinition = {
-  name: "sunswap",
-  version: "1.0.0",
-  apiVersion: PLUGIN_API_VERSION,
-  apiRevision: PLUGIN_API_REVISION,
-  groups: [
-    {
-      name: "sunswap",
-      summary: "Swap, manage liquidity, and look up pools, positions and prices on SunSwap",
-      description:
-        "Add, remove and collect fees on SunSwap liquidity, and look up pools, positions and prices.",
-      families: ["tron"],
-    },
-  ],
-  register(host) {
-    const { services } = host;
-    const market = new SunSwapMarketApi();
-    const liquidity = new SunSwapLiquidityContracts(services.gateways);
-    const launchpad = new SunPumpLaunchpadContracts(services.gateways);
-    // One planner serves as both the router executor and the Permit2 port.
-    const planner = new SunSwapRouterPlanner(services.gateways);
-    const aliases = services.networks.aliases();
-    const tokens = new SunSwapTokenResolver(services.tokens, aliases);
-    const query = new SunSwapMarketQueryService(market, services.tokens, aliases, tokens);
-    const addLiquidity = new SunSwapLiquidityService(
-      liquidity,
-      services.tronCalls,
-      tokens,
-      planner,
-      services.signing,
-      () => Date.now(),
-    );
-    const swap = new SunSwapSwapService(
-      launchpad,
-      services.gateways,
-      services.tronCalls,
-      tokens,
-      new SunSwapRouterApi(),
-      liquidity,
-      planner,
-      planner,
-      services.signing,
-      () => Date.now(),
-    );
-    const collectFees = new SunSwapCollectFeesService(
-      liquidity,
-      services.tronCalls,
-      services.signing,
-      tokens,
-      () => Date.now(),
-    );
-    const positionInfo = new SunSwapPositionInfoService(liquidity, market);
-    const removeLiquidity = new SunSwapRemoveLiquidityService(
-      liquidity,
-      services.tronCalls,
-      services.signing,
-      tokens,
-      () => Date.now(),
-    );
-    host.errorCodes(SUNSWAP_ERROR_CODES);
-    host.capabilities(SUNSWAP_CAPABILITIES);
-    const commands = [
-      [sunswapAddLiquiditySpec, sunswapAddLiquidityTronBinding(addLiquidity)],
-      [sunswapRemoveLiquiditySpec, sunswapRemoveLiquidityTronBinding(removeLiquidity)],
-      [sunswapCollectFeesSpec, sunswapCollectFeesTronBinding(collectFees)],
-      [sunswapSwapSpec, sunswapSwapTronBinding(swap)],
-      [sunswapPositionListSpec, sunswapPositionListTronBinding(query)],
-      [sunswapPositionInfoSpec, sunswapPositionInfoTronBinding(positionInfo)],
-      [sunswapPoolListSpec, sunswapPoolListTronBinding(query)],
-      [sunswapPoolSearchSpec, sunswapPoolSearchTronBinding(query)],
-      [sunswapTokenListSpec, sunswapTokenListTronBinding(query)],
-      [sunswapTokenSearchSpec, sunswapTokenSearchTronBinding(query)],
-      [sunswapPriceSpec, sunswapPriceTronBinding(query)],
-    ] as const;
-    for (const [spec, binding] of commands) host.chainCommand(spec, "tron", validated(binding));
-  },
-};
-
-export default sunswap;
+export function register(host: PluginHost): void {
+  const { services } = host;
+  const market = new SunSwapMarketApi();
+  const liquidity = new SunSwapLiquidityContracts(services.gateways);
+  const launchpad = new SunPumpLaunchpadContracts(services.gateways);
+  // One planner serves as both the router executor and the Permit2 port.
+  const planner = new SunSwapRouterPlanner(services.gateways);
+  const aliases = services.networks.aliases();
+  const tokens = new SunSwapTokenResolver(services.tokens, aliases);
+  const query = new SunSwapMarketQueryService(market, services.tokens, aliases, tokens);
+  const addLiquidity = new SunSwapLiquidityService(
+    liquidity,
+    services.tronCalls,
+    tokens,
+    planner,
+    services.signing,
+    () => Date.now(),
+  );
+  const swap = new SunSwapSwapService(
+    launchpad,
+    services.gateways,
+    services.tronCalls,
+    tokens,
+    new SunSwapRouterApi(),
+    liquidity,
+    planner,
+    planner,
+    services.signing,
+    () => Date.now(),
+  );
+  const collectFees = new SunSwapCollectFeesService(
+    liquidity,
+    services.tronCalls,
+    services.signing,
+    tokens,
+    () => Date.now(),
+  );
+  const positionInfo = new SunSwapPositionInfoService(liquidity, market);
+  const removeLiquidity = new SunSwapRemoveLiquidityService(
+    liquidity,
+    services.tronCalls,
+    services.signing,
+    tokens,
+    () => Date.now(),
+  );
+  host.errorCodes(SUNSWAP_ERROR_CODES);
+  host.capabilities(SUNSWAP_CAPABILITIES);
+  const commands = [
+    [sunswapAddLiquiditySpec, sunswapAddLiquidityTronBinding(addLiquidity)],
+    [sunswapRemoveLiquiditySpec, sunswapRemoveLiquidityTronBinding(removeLiquidity)],
+    [sunswapCollectFeesSpec, sunswapCollectFeesTronBinding(collectFees)],
+    [sunswapSwapSpec, sunswapSwapTronBinding(swap)],
+    [sunswapPositionListSpec, sunswapPositionListTronBinding(query)],
+    [sunswapPositionInfoSpec, sunswapPositionInfoTronBinding(positionInfo)],
+    [sunswapPoolListSpec, sunswapPoolListTronBinding(query)],
+    [sunswapPoolSearchSpec, sunswapPoolSearchTronBinding(query)],
+    [sunswapTokenListSpec, sunswapTokenListTronBinding(query)],
+    [sunswapTokenSearchSpec, sunswapTokenSearchTronBinding(query)],
+    [sunswapPriceSpec, sunswapPriceTronBinding(query)],
+  ] as const;
+  for (const [spec, binding] of commands) host.chainCommand(spec, "tron", validated(binding));
+}
