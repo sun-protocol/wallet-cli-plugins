@@ -8,9 +8,11 @@ Two [wallet-cli](../wallet-cli) plugins:
 | `packages/sunpump` (`@tron-walletcli/plugin-sunpump`) | `sunpump` | `wallet-cli sunpump ...`: bonding-curve trades, token lookups, launches |
 
 Each package bundles to one `dist/index.mjs` that inlines its dependencies (sun-sdk, tronweb, lossless-json,
-noble). `shared/` holds the source both packages use: the SunPump launchpad port and adapter, the curve
-maths, the approval sequence, the slippage check, the token constants and the `sunswap`/`sunpump` network
-settings. It is bundled into each package, so the plugins do not depend on each other at run time:
+noble) and the plugin SDK root. It imports the four SDK runtime entries (`@tron-walletcli/plugin-sdk/domain`,
+`/application`, `/cli`, `/http`) by name, and wallet-cli answers those imports. `shared/` holds the source
+both packages use: the SunPump launchpad port and adapter, the curve maths, the approval sequence, the
+slippage check, the token constants and the `sunswap`/`sunpump` network settings. It is bundled into each
+package, so the plugins do not depend on each other at run time:
 `sunswap swap` trades a token that is still on the SunPump curve with only the sunswap plugin installed.
 
 Contract addresses and SDK defaults come from sun-sdk only.
