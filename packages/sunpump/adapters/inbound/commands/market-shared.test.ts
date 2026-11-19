@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 import type { z } from "@tron-walletcli/plugin-sdk/cli";
-import type { PluginChainSpec as ChainSpec } from "@tron-walletcli/plugin-sdk/cli";
-import { sunpumpTokenListSpec } from "./token-list.js";
-import { sunpumpTokenSearchSpec } from "./token-search.js";
-import { sunpumpTokenInfoSpec } from "./token-info.js";
+import type { SunCommand } from "../../../../../shared/adapters/inbound/command.js";
+import { sunpumpTokenListCommand } from "./token-list.js";
+import { sunpumpTokenSearchCommand } from "./token-search.js";
+import { sunpumpTokenInfoCommand } from "./token-info.js";
 
 interface SafeParse {
   success: boolean;
@@ -11,17 +11,17 @@ interface SafeParse {
   error?: { issues: (z.core.$ZodIssue & { params?: { errorCode?: string } })[] };
 }
 
-function schemaFor(spec: ChainSpec) {
-  const fields = spec.baseFields as unknown as {
+function schemaFor(command: SunCommand) {
+  const fields = command.fields as unknown as {
     superRefine: (refine: unknown) => { safeParse: (value: unknown) => SafeParse };
     safeParse: (value: unknown) => SafeParse;
   };
-  return spec.baseRefine === undefined ? fields : fields.superRefine(spec.baseRefine as unknown);
+  return command.refine === undefined ? fields : fields.superRefine(command.refine as unknown);
 }
 
-const list = schemaFor(sunpumpTokenListSpec);
-const search = schemaFor(sunpumpTokenSearchSpec);
-const info = schemaFor(sunpumpTokenInfoSpec);
+const list = schemaFor(sunpumpTokenListCommand);
+const search = schemaFor(sunpumpTokenSearchCommand);
+const info = schemaFor(sunpumpTokenInfoCommand);
 
 function refusals(
   schema: { safeParse: (value: unknown) => SafeParse },
@@ -43,8 +43,8 @@ describe("paging", () => {
   });
 
   it.each([
-    [sunpumpTokenListSpec.path.join(" "), list, {}],
-    [sunpumpTokenSearchSpec.path.join(" "), search, { keyword: "dog" }],
+    [sunpumpTokenListCommand.path.join(" "), list, {}],
+    [sunpumpTokenSearchCommand.path.join(" "), search, { keyword: "dog" }],
   ])("%s refuses a page over the ceiling as limit_exceeded", (_name, schema, base) => {
     expect(refusals(schema, { ...base, limit: 51 })).toEqual([
       { path: "limit", code: "limit_exceeded" },

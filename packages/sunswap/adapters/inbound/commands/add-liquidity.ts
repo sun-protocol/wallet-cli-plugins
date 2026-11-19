@@ -4,10 +4,8 @@ import { addressFieldsFor, Schemas } from "@tron-walletcli/plugin-sdk/cli";
 import { allRefines } from "../../../../../shared/adapters/inbound/commands/shared.js";
 import { resolveV4Pool, V4PoolInputError } from "../../../domain/v4-pool.js";
 import { liquidityProtocolOf, parseLiquidityProtocol } from "../../../domain/protocol.js";
-import type {
-  PluginChainSpec as ChainSpec,
-  PluginFamilyBinding as FamilyBinding,
-} from "@tron-walletcli/plugin-sdk/cli";
+import type { PluginFamilyHandler } from "@tron-walletcli/plugin-sdk/cli";
+import type { SunCommand } from "../../../../../shared/adapters/inbound/command.js";
 import type { SunSwapLiquidityService } from "../../../application/use-cases/liquidity-service.js";
 import { TextFormatters } from "../render/index.js";
 import { LEDGER_TRON_SETTINGS_NOTE, unsignedTxModeExclusive } from "@tron-walletcli/plugin-sdk/cli";
@@ -275,7 +273,7 @@ function refuseFlagsOutsideScenario(value: Record<string, unknown>, ctx: Refinem
   }
 }
 
-export const sunswapAddLiquiditySpec: ChainSpec = {
+export const sunswapAddLiquidityCommand: SunCommand = {
   path: ["sunswap", "add-liquidity"],
   network: "optional",
   wallet: "optional",
@@ -318,9 +316,9 @@ export const sunswapAddLiquiditySpec: ChainSpec = {
     "--dry-run validates everything — balances, the pool, the amounts, the allowances — without a\n" +
     "password, and works for a watch-only account.",
   exclusive: [unsignedTxModeExclusive],
-  baseFields: fields,
+  fields: fields,
   // Reject unsupported flags before validating recipient addresses.
-  baseRefine: allRefines(refuseFlagsOutsideScenario, addressFieldsFor("tron", "recipient")),
+  refine: allRefines(refuseFlagsOutsideScenario, addressFieldsFor("tron", "recipient")),
   examples: [
     {
       cmd: "wallet-cli sunswap add-liquidity --protocol V2 --token0 USDT --token1 WTRX --amount0 10 --dry-run",
@@ -347,9 +345,9 @@ export const sunswapAddLiquiditySpec: ChainSpec = {
   formatText: TextFormatters.sunswapLiquidity,
 };
 
-export const sunswapAddLiquidityTronBinding = (
+export const sunswapAddLiquidityTronHandler = (
   service: SunSwapLiquidityService,
-): FamilyBinding => ({
+): PluginFamilyHandler => ({
   run: async (ctx, net, input) =>
     service.addLiquidity(ctx, net, {
       protocol: parseLiquidityProtocol(input.protocol),

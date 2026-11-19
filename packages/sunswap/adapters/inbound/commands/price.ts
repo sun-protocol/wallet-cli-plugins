@@ -1,8 +1,6 @@
 import { z } from "@tron-walletcli/plugin-sdk/cli";
-import type {
-  PluginChainSpec as ChainSpec,
-  PluginFamilyBinding as FamilyBinding,
-} from "@tron-walletcli/plugin-sdk/cli";
+import type { PluginFamilyHandler } from "@tron-walletcli/plugin-sdk/cli";
+import type { SunCommand } from "../../../../../shared/adapters/inbound/command.js";
 import type { SunSwapMarketQueryService } from "../../../application/use-cases/market-query-service.js";
 import { TextFormatters } from "../render/index.js";
 
@@ -22,7 +20,7 @@ const fields = z.object({
     ),
 });
 
-export const sunswapPriceSpec: ChainSpec = {
+export const sunswapPriceCommand: SunCommand = {
   path: ["sunswap", "price"],
   network: "optional",
   wallet: "none",
@@ -37,7 +35,7 @@ export const sunswapPriceSpec: ChainSpec = {
     "it has not indexed, including plain wallet addresses. The Symbol column comes from the\n" +
     "SunSwap catalogue and is what a contract calls itself — identify a token by its address.",
   positionals: [{ field: "token" }],
-  baseFields: fields,
+  fields: fields,
   examples: [
     { cmd: "wallet-cli sunswap price TRX" },
     {
@@ -48,7 +46,9 @@ export const sunswapPriceSpec: ChainSpec = {
 };
 
 // Route warnings through ctx.warn so they reach envelope metadata.
-export const sunswapPriceTronBinding = (service: SunSwapMarketQueryService): FamilyBinding => ({
+export const sunswapPriceTronHandler = (
+  service: SunSwapMarketQueryService,
+): PluginFamilyHandler => ({
   run: async (ctx, net, input) => {
     const view = await service.prices(ctx.deadline, net, {
       ...(input.token === undefined ? {} : { token: input.token }),

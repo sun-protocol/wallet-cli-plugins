@@ -2,12 +2,12 @@ import { describe, expect, it } from "vitest";
 import type { ZodObject, ZodRawShape } from "zod";
 import { CliError } from "@tron-walletcli/plugin-sdk/domain";
 import { composeRefines, parseInputSchema } from "@tron-walletcli/plugin-sdk/testing";
-import { sunswapAddLiquiditySpec } from "./add-liquidity.js";
+import { sunswapAddLiquidityCommand } from "./add-liquidity.js";
 import { exitCodeOf } from "@tron-walletcli/plugin-sdk/cli";
 
 const schema = composeRefines(
-  sunswapAddLiquiditySpec.baseFields as ZodObject<ZodRawShape>,
-  sunswapAddLiquiditySpec.baseRefine,
+  sunswapAddLiquidityCommand.fields as ZodObject<ZodRawShape>,
+  sunswapAddLiquidityCommand.refine,
 );
 
 const USDD = "TGjgvdTWWrybVLaVeFqSyVqJQWjxqRYbaK";
@@ -109,8 +109,8 @@ describe("sunswap add-liquidity — a malformed --recipient", () => {
 });
 
 const recipientSchema = composeRefines(
-  sunswapAddLiquiditySpec.baseFields as ZodObject<ZodRawShape>,
-  sunswapAddLiquiditySpec.baseRefine,
+  sunswapAddLiquidityCommand.fields as ZodObject<ZodRawShape>,
+  sunswapAddLiquidityCommand.refine,
 );
 
 function recipientRefusal(argv: Record<string, unknown>): CliError {

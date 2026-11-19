@@ -2,10 +2,8 @@ import { z } from "@tron-walletcli/plugin-sdk/cli";
 import type { RefinementCtx } from "zod";
 import { Schemas } from "@tron-walletcli/plugin-sdk/cli";
 import { slippageField } from "../../../../../shared/adapters/inbound/commands/slippage.js";
-import type {
-  PluginChainSpec as ChainSpec,
-  PluginFamilyBinding as FamilyBinding,
-} from "@tron-walletcli/plugin-sdk/cli";
+import type { PluginFamilyHandler } from "@tron-walletcli/plugin-sdk/cli";
+import type { SunCommand } from "../../../../../shared/adapters/inbound/command.js";
 import type { SunSwapSwapService } from "../../../application/use-cases/swap-service.js";
 import { TextFormatters } from "../render/index.js";
 import { LEDGER_TRON_SETTINGS_NOTE, unsignedTxModeExclusive } from "@tron-walletcli/plugin-sdk/cli";
@@ -63,7 +61,7 @@ function refuseFlagsOutsideMode(value: Record<string, unknown>, ctx: RefinementC
   }
 }
 
-export const sunswapSwapSpec: ChainSpec = {
+export const sunswapSwapCommand: SunCommand = {
   path: ["sunswap", "swap"],
   network: "optional",
   // Quotes need no account; other modes resolve it in the use case.
@@ -99,8 +97,8 @@ export const sunswapSwapSpec: ChainSpec = {
     "default, because a command named after a meme-token market budgets for its volatility.\n\n" +
     "An account is needed for every mode except --quote, which reads only.",
   exclusive: [unsignedTxModeExclusive],
-  baseFields: fields,
-  baseRefine: allRefines(refuseFlagsOutsideMode, slippageField()),
+  fields: fields,
+  refine: allRefines(refuseFlagsOutsideMode, slippageField()),
   positionals: [{ field: "tokenIn" }, { field: "tokenOut" }, { field: "amountIn" }],
   examples: [
     { cmd: "wallet-cli sunswap swap TRX <token-address> 1 --quote --network tron" },
@@ -113,7 +111,7 @@ export const sunswapSwapSpec: ChainSpec = {
   formatText: TextFormatters.sunswapSwap,
 };
 
-export const sunswapSwapTronBinding = (service: SunSwapSwapService): FamilyBinding => ({
+export const sunswapSwapTronHandler = (service: SunSwapSwapService): PluginFamilyHandler => ({
   run: async (ctx, net, input) => {
     return service.swap(ctx, net, {
       tokenIn: input.tokenIn,

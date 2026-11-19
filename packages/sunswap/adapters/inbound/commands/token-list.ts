@@ -1,8 +1,6 @@
 import { z } from "@tron-walletcli/plugin-sdk/cli";
-import type {
-  PluginChainSpec as ChainSpec,
-  PluginFamilyBinding as FamilyBinding,
-} from "@tron-walletcli/plugin-sdk/cli";
+import type { PluginFamilyHandler } from "@tron-walletcli/plugin-sdk/cli";
+import type { SunCommand } from "../../../../../shared/adapters/inbound/command.js";
 import type { SunSwapMarketQueryService } from "../../../application/use-cases/market-query-service.js";
 import { TextFormatters } from "../render/index.js";
 import { limitField, offsetField, protocolField } from "./shared.js";
@@ -15,7 +13,7 @@ const fields = z.object({
   offset: offsetField,
 });
 
-export const sunswapTokenListSpec: ChainSpec = {
+export const sunswapTokenListCommand: SunCommand = {
   path: ["sunswap", "token-list"],
   network: "optional",
   wallet: "none",
@@ -29,7 +27,7 @@ export const sunswapTokenListSpec: ChainSpec = {
     "Each row is a token within one protocol scope: ALL (all protocols combined, the default) or a single protocol.\n" +
     "Rows from different scopes overlap and must not be added together.\n" +
     "--offset + --limit may not exceed 1000: the data service exposes only the first 1000 rows of each ordering.",
-  baseFields: fields,
+  fields: fields,
   examples: [
     { cmd: "wallet-cli sunswap token-list" },
     { cmd: "wallet-cli sunswap token-list --protocol V3" },
@@ -38,7 +36,9 @@ export const sunswapTokenListSpec: ChainSpec = {
   formatText: TextFormatters.sunswapTokenList,
 };
 
-export const sunswapTokenListTronBinding = (service: SunSwapMarketQueryService): FamilyBinding => ({
+export const sunswapTokenListTronHandler = (
+  service: SunSwapMarketQueryService,
+): PluginFamilyHandler => ({
   run: async (ctx, net, input) =>
     service.tokenList(ctx.deadline, net, {
       protocol: input.protocol,

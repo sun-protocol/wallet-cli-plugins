@@ -3,14 +3,14 @@ import type { z } from "@tron-walletcli/plugin-sdk/cli";
 import type { ZodObject, ZodRawShape } from "zod";
 import { CliError } from "@tron-walletcli/plugin-sdk/domain";
 import { composeRefines, parseInputSchema } from "@tron-walletcli/plugin-sdk/testing";
-import { sunswapCollectFeesSpec } from "./collect-fees.js";
+import { sunswapCollectFeesCommand } from "./collect-fees.js";
 import { exitCodeOf } from "@tron-walletcli/plugin-sdk/cli";
 
 const schema = (
-  sunswapCollectFeesSpec.baseFields as unknown as {
+  sunswapCollectFeesCommand.fields as unknown as {
     superRefine: (refine: unknown) => { safeParse: (value: unknown) => SafeParse };
   }
-).superRefine(sunswapCollectFeesSpec.baseRefine as unknown);
+).superRefine(sunswapCollectFeesCommand.refine as unknown);
 
 interface SafeParse {
   success: boolean;
@@ -122,8 +122,8 @@ describe("sunswap collect-fees — a malformed --recipient", () => {
 });
 
 const recipientSchema = composeRefines(
-  sunswapCollectFeesSpec.baseFields as ZodObject<ZodRawShape>,
-  sunswapCollectFeesSpec.baseRefine,
+  sunswapCollectFeesCommand.fields as ZodObject<ZodRawShape>,
+  sunswapCollectFeesCommand.refine,
 );
 
 function recipientRefusal(argv: Record<string, unknown>): CliError {

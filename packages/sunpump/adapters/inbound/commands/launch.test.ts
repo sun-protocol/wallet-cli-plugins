@@ -1,8 +1,12 @@
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import type { z } from "@tron-walletcli/plugin-sdk/cli";
-import { sunpumpLaunchSpec, sunpumpLaunchTronBinding } from "./launch.js";
-import { chainInputSchema } from "@tron-walletcli/plugin-sdk/testing";
+import { sunpumpLaunchCommand, sunpumpLaunchTronHandler } from "./launch.js";
+import {
+  addPluginCommand,
+  chainInputSchema,
+  CommandRegistry,
+} from "@tron-walletcli/plugin-sdk/testing";
 import type { SunPumpTokenLaunchService } from "../../../application/use-cases/token-launch-service.js";
 import type { NetworkDescriptor } from "@tron-walletcli/plugin-sdk/domain";
 import type { PluginCommandContext } from "@tron-walletcli/plugin-sdk/cli";
@@ -13,10 +17,15 @@ interface SafeParse {
   error?: { issues: (z.core.$ZodIssue & { params?: { errorCode?: string } })[] };
 }
 
-const schema = chainInputSchema(
-  sunpumpLaunchSpec,
-  sunpumpLaunchTronBinding({} as SunPumpTokenLaunchService) as never,
-).input as unknown as { safeParse: (value: unknown) => SafeParse };
+const registry = new CommandRegistry();
+addPluginCommand(registry, {
+  ...sunpumpLaunchCommand,
+  families: { tron: sunpumpLaunchTronHandler({} as SunPumpTokenLaunchService) },
+});
+const launch = registry.resolveChain(["sunpump", "launch"])!;
+const schema = chainInputSchema(launch.spec, launch.families.tron!).input as unknown as {
+  safeParse: (value: unknown) => SafeParse;
+};
 
 function refusals(value: Record<string, unknown>): { path: string; code?: string }[] {
   return (schema.safeParse(value).error?.issues ?? []).map((issue) => ({
@@ -77,21 +86,21 @@ describe("the optional options", () => {
 
 describe("what the command declares", () => {
   it("needs no account, no password and no broadcast", () => {
-    expect(sunpumpLaunchSpec.wallet).toBe("none");
-    expect(sunpumpLaunchSpec.auth).toBe("none");
-    expect(sunpumpLaunchSpec.broadcasts).toBeUndefined();
+    expect(sunpumpLaunchCommand.wallet).toBe("none");
+    expect(sunpumpLaunchCommand.auth).toBe("none");
+    expect(sunpumpLaunchCommand.broadcasts).toBeUndefined();
   });
 
   it("refuses --account, and says why", () => {
-    expect(sunpumpLaunchSpec.rejectsAccount).toMatch(/created by SunPump/);
+    expect(sunpumpLaunchCommand.rejectsAccount).toMatch(/created by SunPump/);
   });
 
   it("is gated on its own capability, so a network that may be listed is not one that may mint", () => {
-    expect(sunpumpLaunchSpec.capability).toBe("sunpump.launch");
+    expect(sunpumpLaunchCommand.capability).toBe("sunpump.launch");
   });
 
   it("has no --wait, --build-only or --quote flag to offer", () => {
-    const flags = Object.keys(sunpumpLaunchSpec.baseFields.shape);
+    const flags = Object.keys(sunpumpLaunchCommand.fields.shape);
     expect(flags).not.toContain("buildOnly");
     expect(flags).not.toContain("wait");
     expect(flags).not.toContain("quote");
@@ -99,7 +108,7 @@ describe("what the command declares", () => {
   });
 
   it("offers exactly the documented flags", () => {
-    expect(Object.keys(sunpumpLaunchSpec.baseFields.shape).sort()).toEqual([
+    expect(Object.keys(sunpumpLaunchCommand.fields.shape).sort()).toEqual([
       "description",
       "dryRun",
       "image",
@@ -113,8 +122,8 @@ describe("what the command declares", () => {
   });
 
   it("says in its help that the new token is not the local account's", () => {
-    expect(sunpumpLaunchSpec.description).toMatch(/not tied to any local account/);
-    expect(sunpumpLaunchSpec.description).toMatch(
+    expect(sunpumpLaunchCommand.description).toMatch(/not tied to any local account/);
+    expect(sunpumpLaunchCommand.description).toMatch(
       /chosen by SunPump and is NOT your active account/,
     );
   });
@@ -124,7 +133,7 @@ describe("reading the logo file", () => {
   const net = { id: "tron:728126428", family: "tron" } as NetworkDescriptor;
   const ctx = {} as PluginCommandContext;
 
-  function bindingCapturing() {
+  function handlerCapturing() {
     const calls: Record<string, unknown>[] = [];
     const service = {
       launch: async (_d: unknown, _n: NetworkDescriptor, input: Record<string, unknown>) => {
@@ -132,27 +141,27 @@ describe("reading the logo file", () => {
         return { kind: "sunpump-launch", mode: "dry-run" };
       },
     } as unknown as SunPumpTokenLaunchService;
-    return { calls, binding: sunpumpLaunchTronBinding(service) };
+    return { calls, handler: sunpumpLaunchTronHandler(service) };
   }
 
   it("reads --image during a dry run, and reports a missing file as file_not_found", async () => {
-    const { calls, binding } = bindingCapturing();
+    const { calls, handler } = handlerCapturing();
     await expect(
-      binding.run(ctx, net, { ...BASE, image: "./no-such-logo.png", dryRun: true }),
+      handler.run(ctx, net, { ...BASE, image: "./no-such-logo.png", dryRun: true }),
     ).rejects.toMatchObject({ code: "file_not_found" });
     expect(calls).toEqual([]);
   });
 
   it("passes a base64 logo through untouched", async () => {
-    const { calls, binding } = bindingCapturing();
-    await binding.run(ctx, net, { ...BASE, imageBase64: "QUJDRA==", dryRun: true });
+    const { calls, handler } = handlerCapturing();
+    await handler.run(ctx, net, { ...BASE, imageBase64: "QUJDRA==", dryRun: true });
     expect(calls[0]).toMatchObject({ image: { source: "base64", base64: "QUJDRA==" } });
   });
 
   it("encodes the file's own bytes, and reports its size on disk", async () => {
-    const { calls, binding } = bindingCapturing();
+    const { calls, handler } = handlerCapturing();
     const path = fileURLToPath(new URL("./__fixtures__/logo.txt", import.meta.url));
-    await binding.run(ctx, net, { ...BASE, image: path, dryRun: true });
+    await handler.run(ctx, net, { ...BASE, image: path, dryRun: true });
     expect(calls[0]).toMatchObject({
       image: { source: "file", path, bytes: 4, base64: Buffer.from("ABCD").toString("base64") },
     });

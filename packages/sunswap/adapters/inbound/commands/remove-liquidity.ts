@@ -2,10 +2,8 @@ import { z } from "@tron-walletcli/plugin-sdk/cli";
 import type { RefinementCtx } from "zod";
 import { addressFieldsFor, Schemas } from "@tron-walletcli/plugin-sdk/cli";
 import { allRefines } from "../../../../../shared/adapters/inbound/commands/shared.js";
-import type {
-  PluginChainSpec as ChainSpec,
-  PluginFamilyBinding as FamilyBinding,
-} from "@tron-walletcli/plugin-sdk/cli";
+import type { PluginFamilyHandler } from "@tron-walletcli/plugin-sdk/cli";
+import type { SunCommand } from "../../../../../shared/adapters/inbound/command.js";
 import type { SunSwapRemoveLiquidityService } from "../../../application/use-cases/remove-liquidity-service.js";
 import { TextFormatters } from "../render/index.js";
 import { LEDGER_TRON_SETTINGS_NOTE, unsignedTxModeExclusive } from "@tron-walletcli/plugin-sdk/cli";
@@ -185,7 +183,7 @@ function refuseV4Flags(value: Record<string, unknown>, ctx: RefinementCtx): void
   }
 }
 
-export const sunswapRemoveLiquiditySpec: ChainSpec = {
+export const sunswapRemoveLiquidityCommand: SunCommand = {
   path: ["sunswap", "remove-liquidity"],
   network: "optional",
   wallet: "optional",
@@ -217,9 +215,9 @@ export const sunswapRemoveLiquiditySpec: ChainSpec = {
     "--dry-run validates everything — the position, the balance, the amounts — without a\n" +
     "password, and works for a watch-only account.",
   exclusive: [unsignedTxModeExclusive],
-  baseFields: fields,
+  fields: fields,
   // Reject unsupported flags before validating recipient addresses.
-  baseRefine: allRefines(refuseFlagsOutsideScenario, addressFieldsFor("tron", "recipient")),
+  refine: allRefines(refuseFlagsOutsideScenario, addressFieldsFor("tron", "recipient")),
   examples: [
     {
       cmd: "wallet-cli sunswap remove-liquidity --protocol V2 --token0 USDT --token1 WTRX --liquidity 0.5 --dry-run",
@@ -234,9 +232,9 @@ export const sunswapRemoveLiquiditySpec: ChainSpec = {
   formatText: TextFormatters.sunswapRemoveLiquidity,
 };
 
-export const sunswapRemoveLiquidityTronBinding = (
+export const sunswapRemoveLiquidityTronHandler = (
   service: SunSwapRemoveLiquidityService,
-): FamilyBinding => ({
+): PluginFamilyHandler => ({
   run: async (ctx, net, input) =>
     service.removeLiquidity(ctx, net, {
       protocol: String(input.protocol).toUpperCase(),

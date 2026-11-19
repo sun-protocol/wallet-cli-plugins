@@ -2,10 +2,8 @@ import { z } from "@tron-walletcli/plugin-sdk/cli";
 import type { RefinementCtx } from "zod";
 import { addressFieldsFor, Schemas } from "@tron-walletcli/plugin-sdk/cli";
 import { allRefines } from "../../../../../shared/adapters/inbound/commands/shared.js";
-import type {
-  PluginChainSpec as ChainSpec,
-  PluginFamilyBinding as FamilyBinding,
-} from "@tron-walletcli/plugin-sdk/cli";
+import type { PluginFamilyHandler } from "@tron-walletcli/plugin-sdk/cli";
+import type { SunCommand } from "../../../../../shared/adapters/inbound/command.js";
 import type { SunSwapCollectFeesService } from "../../../application/use-cases/collect-fees-service.js";
 import { TextFormatters } from "../render/index.js";
 import { LEDGER_TRON_SETTINGS_NOTE, unsignedTxModeExclusive } from "@tron-walletcli/plugin-sdk/cli";
@@ -124,7 +122,7 @@ function refuseV4Flags(value: Record<string, unknown>, ctx: RefinementCtx): void
   }
 }
 
-export const sunswapCollectFeesSpec: ChainSpec = {
+export const sunswapCollectFeesCommand: SunCommand = {
   path: ["sunswap", "collect-fees"],
   network: "optional",
   wallet: "optional",
@@ -149,9 +147,9 @@ export const sunswapCollectFeesSpec: ChainSpec = {
     "On V3, 'sunswap remove-liquidity' already collects the fees alongside the principal, so this\n" +
     "command is for the case where the principal should stay in the pool.",
   exclusive: [unsignedTxModeExclusive],
-  baseFields: fields,
+  fields: fields,
   // Reject unsupported flags before validating recipient addresses.
-  baseRefine: allRefines(refuseFlagsOutsideScenario, addressFieldsFor("tron", "recipient")),
+  refine: allRefines(refuseFlagsOutsideScenario, addressFieldsFor("tron", "recipient")),
   examples: [
     { cmd: "wallet-cli sunswap collect-fees --protocol V3 --position-id 686 --dry-run" },
     {
@@ -162,9 +160,9 @@ export const sunswapCollectFeesSpec: ChainSpec = {
   formatText: TextFormatters.sunswapCollectFees,
 };
 
-export const sunswapCollectFeesTronBinding = (
+export const sunswapCollectFeesTronHandler = (
   service: SunSwapCollectFeesService,
-): FamilyBinding => ({
+): PluginFamilyHandler => ({
   run: async (ctx, net, input) =>
     service.collectFees(ctx, net, {
       protocol: String(input.protocol).toUpperCase(),

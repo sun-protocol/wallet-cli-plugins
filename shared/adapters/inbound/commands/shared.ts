@@ -47,7 +47,7 @@ export function allRefines<T>(
   };
 }
 
-// Quotes enforce no floor; global wait flags are rejected by the command spec.
+// Quotes enforce no floor; global wait flags are rejected by the command.
 export function refuseQuoteWithSendingFlags(
   value: Record<string, unknown>,
   ctx: RefinementCtx,

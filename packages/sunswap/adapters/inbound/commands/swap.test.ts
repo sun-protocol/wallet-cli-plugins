@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { sunswapSwapSpec } from "./swap.js";
+import { sunswapSwapCommand } from "./swap.js";
 
-const schema = sunswapSwapSpec.baseFields.superRefine(sunswapSwapSpec.baseRefine!);
+const schema = sunswapSwapCommand.fields.superRefine(sunswapSwapCommand.refine!);
 const POSITIONALS = { tokenIn: "TRX", tokenOut: "USDT", amountIn: "1" };
 
 function issues(input: Record<string, unknown>) {
@@ -16,7 +16,7 @@ function issues(input: Record<string, unknown>) {
 
 describe("sunswap swap --quote", () => {
   it("declares --wait and --wait-timeout refused under --quote", () => {
-    expect(sunswapSwapSpec.rejectsWaitWith).toBe("quote");
+    expect(sunswapSwapCommand.rejectsWaitWith).toBe("quote");
   });
 
   it.each([{ slippage: "0.005" }, { minOut: "1" }])("refuses a floor: %o", (flags) => {

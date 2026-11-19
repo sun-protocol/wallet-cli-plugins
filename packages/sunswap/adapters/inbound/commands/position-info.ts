@@ -1,8 +1,6 @@
 import { z } from "@tron-walletcli/plugin-sdk/cli";
-import type {
-  PluginChainSpec as ChainSpec,
-  PluginFamilyBinding as FamilyBinding,
-} from "@tron-walletcli/plugin-sdk/cli";
+import type { PluginFamilyHandler } from "@tron-walletcli/plugin-sdk/cli";
+import type { SunCommand } from "../../../../../shared/adapters/inbound/command.js";
 import type { SunSwapPositionInfoService } from "../../../application/use-cases/position-info-service.js";
 import { TextFormatters } from "../render/index.js";
 
@@ -30,7 +28,7 @@ const fields = z.object({
   positionId: positionIdField,
 });
 
-export const sunswapPositionInfoSpec: ChainSpec = {
+export const sunswapPositionInfoCommand: SunCommand = {
   path: ["sunswap", "position-info"],
   network: "optional",
   wallet: "none",
@@ -49,7 +47,7 @@ export const sunswapPositionInfoSpec: ChainSpec = {
     "V2, V1, V1_5 and CURVE positions have no id at all; list them with 'sunswap position-list'.\n" +
     "USD values need a price source and appear on mainnet only; everything else works wherever\n" +
     "the SunSwap contracts are configured.",
-  baseFields: fields,
+  fields: fields,
   examples: [
     { cmd: "wallet-cli sunswap position-info --protocol V4 --position-id 88" },
     { cmd: "wallet-cli sunswap position-info --protocol V3 --position-id 1845" },
@@ -57,9 +55,9 @@ export const sunswapPositionInfoSpec: ChainSpec = {
   formatText: TextFormatters.sunswapPositionInfo,
 };
 
-export const sunswapPositionInfoTronBinding = (
+export const sunswapPositionInfoTronHandler = (
   service: SunSwapPositionInfoService,
-): FamilyBinding => ({
+): PluginFamilyHandler => ({
   run: async (ctx, net, input) =>
     service.positionInfo(ctx.deadline, ctx, net, {
       protocol: input.protocol,

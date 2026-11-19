@@ -1,9 +1,7 @@
 import { z } from "@tron-walletcli/plugin-sdk/cli";
 import { allRefines } from "../../../../../shared/adapters/inbound/commands/shared.js";
-import type {
-  PluginChainSpec as ChainSpec,
-  PluginFamilyBinding as FamilyBinding,
-} from "@tron-walletcli/plugin-sdk/cli";
+import type { PluginFamilyHandler } from "@tron-walletcli/plugin-sdk/cli";
+import type { SunCommand } from "../../../../../shared/adapters/inbound/command.js";
 import type { SunPumpMarketQueryService } from "../../../application/use-cases/market-query-service.js";
 import { TextFormatters } from "../render/index.js";
 import {
@@ -35,7 +33,7 @@ const fields = z.object({
   offset: offsetField,
 });
 
-export const sunpumpTokenSearchSpec: ChainSpec = {
+export const sunpumpTokenSearchCommand: SunCommand = {
   path: ["sunpump", "token-search"],
   network: "optional",
   wallet: "none",
@@ -51,8 +49,8 @@ export const sunpumpTokenSearchSpec: ChainSpec = {
     "before acting on a row.\n\n" +
     "The three filters combine as an intersection. There is no result total: the service reports\n" +
     "0 on every page, so a page shorter than --limit is the only end-of-results signal.",
-  baseFields: fields,
-  baseRefine: allRefines(pageWindowRefine),
+  fields: fields,
+  refine: allRefines(pageWindowRefine),
   positionals: [{ field: "keyword" }],
   examples: [
     { cmd: "wallet-cli sunpump token-search Knight" },
@@ -61,9 +59,9 @@ export const sunpumpTokenSearchSpec: ChainSpec = {
   formatText: TextFormatters.sunpumpTokenList,
 };
 
-export const sunpumpTokenSearchTronBinding = (
+export const sunpumpTokenSearchTronHandler = (
   service: SunPumpMarketQueryService,
-): FamilyBinding => ({
+): PluginFamilyHandler => ({
   run: async (ctx, net, input) =>
     service.tokenSearch(ctx.deadline, net, {
       keyword: input.keyword,

@@ -15,43 +15,43 @@ import { SunSwapRemoveLiquidityService } from "./application/use-cases/remove-li
 import { SUNSWAP_CAPABILITIES } from "./application/capabilities.js";
 import { SUNSWAP_ERROR_CODES } from "./domain/errors.js";
 import {
-  sunswapAddLiquiditySpec,
-  sunswapAddLiquidityTronBinding,
+  sunswapAddLiquidityCommand,
+  sunswapAddLiquidityTronHandler,
 } from "./adapters/inbound/commands/add-liquidity.js";
 import {
-  sunswapRemoveLiquiditySpec,
-  sunswapRemoveLiquidityTronBinding,
+  sunswapRemoveLiquidityCommand,
+  sunswapRemoveLiquidityTronHandler,
 } from "./adapters/inbound/commands/remove-liquidity.js";
 import {
-  sunswapCollectFeesSpec,
-  sunswapCollectFeesTronBinding,
+  sunswapCollectFeesCommand,
+  sunswapCollectFeesTronHandler,
 } from "./adapters/inbound/commands/collect-fees.js";
-import { sunswapSwapSpec, sunswapSwapTronBinding } from "./adapters/inbound/commands/swap.js";
+import { sunswapSwapCommand, sunswapSwapTronHandler } from "./adapters/inbound/commands/swap.js";
 import {
-  sunswapPositionListSpec,
-  sunswapPositionListTronBinding,
+  sunswapPositionListCommand,
+  sunswapPositionListTronHandler,
 } from "./adapters/inbound/commands/position-list.js";
 import {
-  sunswapPositionInfoSpec,
-  sunswapPositionInfoTronBinding,
+  sunswapPositionInfoCommand,
+  sunswapPositionInfoTronHandler,
 } from "./adapters/inbound/commands/position-info.js";
 import {
-  sunswapPoolListSpec,
-  sunswapPoolListTronBinding,
+  sunswapPoolListCommand,
+  sunswapPoolListTronHandler,
 } from "./adapters/inbound/commands/pool-list.js";
 import {
-  sunswapPoolSearchSpec,
-  sunswapPoolSearchTronBinding,
+  sunswapPoolSearchCommand,
+  sunswapPoolSearchTronHandler,
 } from "./adapters/inbound/commands/pool-search.js";
 import {
-  sunswapTokenListSpec,
-  sunswapTokenListTronBinding,
+  sunswapTokenListCommand,
+  sunswapTokenListTronHandler,
 } from "./adapters/inbound/commands/token-list.js";
 import {
-  sunswapTokenSearchSpec,
-  sunswapTokenSearchTronBinding,
+  sunswapTokenSearchCommand,
+  sunswapTokenSearchTronHandler,
 } from "./adapters/inbound/commands/token-search.js";
-import { sunswapPriceSpec, sunswapPriceTronBinding } from "./adapters/inbound/commands/price.js";
+import { sunswapPriceCommand, sunswapPriceTronHandler } from "./adapters/inbound/commands/price.js";
 
 export function register(host: PluginHost): void {
   const { services } = host;
@@ -101,17 +101,18 @@ export function register(host: PluginHost): void {
   host.errorCodes(SUNSWAP_ERROR_CODES);
   host.capabilities(SUNSWAP_CAPABILITIES);
   const commands = [
-    [sunswapAddLiquiditySpec, sunswapAddLiquidityTronBinding(addLiquidity)],
-    [sunswapRemoveLiquiditySpec, sunswapRemoveLiquidityTronBinding(removeLiquidity)],
-    [sunswapCollectFeesSpec, sunswapCollectFeesTronBinding(collectFees)],
-    [sunswapSwapSpec, sunswapSwapTronBinding(swap)],
-    [sunswapPositionListSpec, sunswapPositionListTronBinding(query)],
-    [sunswapPositionInfoSpec, sunswapPositionInfoTronBinding(positionInfo)],
-    [sunswapPoolListSpec, sunswapPoolListTronBinding(query)],
-    [sunswapPoolSearchSpec, sunswapPoolSearchTronBinding(query)],
-    [sunswapTokenListSpec, sunswapTokenListTronBinding(query)],
-    [sunswapTokenSearchSpec, sunswapTokenSearchTronBinding(query)],
-    [sunswapPriceSpec, sunswapPriceTronBinding(query)],
+    [sunswapAddLiquidityCommand, sunswapAddLiquidityTronHandler(addLiquidity)],
+    [sunswapRemoveLiquidityCommand, sunswapRemoveLiquidityTronHandler(removeLiquidity)],
+    [sunswapCollectFeesCommand, sunswapCollectFeesTronHandler(collectFees)],
+    [sunswapSwapCommand, sunswapSwapTronHandler(swap)],
+    [sunswapPositionListCommand, sunswapPositionListTronHandler(query)],
+    [sunswapPositionInfoCommand, sunswapPositionInfoTronHandler(positionInfo)],
+    [sunswapPoolListCommand, sunswapPoolListTronHandler(query)],
+    [sunswapPoolSearchCommand, sunswapPoolSearchTronHandler(query)],
+    [sunswapTokenListCommand, sunswapTokenListTronHandler(query)],
+    [sunswapTokenSearchCommand, sunswapTokenSearchTronHandler(query)],
+    [sunswapPriceCommand, sunswapPriceTronHandler(query)],
   ] as const;
-  for (const [spec, binding] of commands) host.chainCommand(spec, "tron", validated(binding));
+  for (const [command, handler] of commands)
+    host.command({ ...command, families: { tron: validated(handler) } });
 }

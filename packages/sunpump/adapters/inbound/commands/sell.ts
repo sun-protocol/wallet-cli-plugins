@@ -1,10 +1,8 @@
 import { z } from "@tron-walletcli/plugin-sdk/cli";
 import { addressFieldsFor, Schemas } from "@tron-walletcli/plugin-sdk/cli";
 import { slippageField } from "../../../../../shared/adapters/inbound/commands/slippage.js";
-import type {
-  PluginChainSpec as ChainSpec,
-  PluginFamilyBinding as FamilyBinding,
-} from "@tron-walletcli/plugin-sdk/cli";
+import type { PluginFamilyHandler } from "@tron-walletcli/plugin-sdk/cli";
+import type { SunCommand } from "../../../../../shared/adapters/inbound/command.js";
 import type { SunPumpCurveTradeService } from "../../../application/use-cases/curve-trade-service.js";
 import { TextFormatters } from "../render/index.js";
 import { LEDGER_TRON_SETTINGS_NOTE, unsignedTxModeExclusive } from "@tron-walletcli/plugin-sdk/cli";
@@ -22,7 +20,7 @@ const fields = z.object({
   ...curveTradeFields,
 });
 
-export const sunpumpSellSpec: ChainSpec = {
+export const sunpumpSellCommand: SunCommand = {
   path: ["sunpump", "sell"],
   network: "optional",
   // Quotes need no account; signing modes resolve it in the use case.
@@ -43,8 +41,8 @@ export const sunpumpSellSpec: ChainSpec = {
     CURVE_TRADE_NOTES +
     "\n\nAn account is needed for every mode except --quote, which reads only.",
   exclusive: [unsignedTxModeExclusive],
-  baseFields: fields,
-  baseRefine: allRefines(
+  fields: fields,
+  refine: allRefines(
     addressFieldsFor("tron", "token"),
     refuseQuoteWithSendingFlags,
     slippageField(),
@@ -61,7 +59,7 @@ export const sunpumpSellSpec: ChainSpec = {
   formatText: TextFormatters.sunpumpTrade,
 };
 
-export const sunpumpSellTronBinding = (service: SunPumpCurveTradeService): FamilyBinding => ({
+export const sunpumpSellTronHandler = (service: SunPumpCurveTradeService): PluginFamilyHandler => ({
   run: async (ctx, net, input) =>
     service.sell(ctx, net, {
       token: input.token,

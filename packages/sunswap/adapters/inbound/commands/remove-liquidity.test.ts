@@ -3,14 +3,14 @@ import type { z } from "@tron-walletcli/plugin-sdk/cli";
 import type { ZodObject, ZodRawShape } from "zod";
 import { CliError } from "@tron-walletcli/plugin-sdk/domain";
 import { composeRefines, parseInputSchema } from "@tron-walletcli/plugin-sdk/testing";
-import { sunswapRemoveLiquiditySpec } from "./remove-liquidity.js";
+import { sunswapRemoveLiquidityCommand } from "./remove-liquidity.js";
 import { exitCodeOf } from "@tron-walletcli/plugin-sdk/cli";
 
 const schema = (
-  sunswapRemoveLiquiditySpec.baseFields as unknown as {
+  sunswapRemoveLiquidityCommand.fields as unknown as {
     superRefine: (refine: unknown) => { safeParse: (value: unknown) => SafeParse };
   }
-).superRefine(sunswapRemoveLiquiditySpec.baseRefine as unknown);
+).superRefine(sunswapRemoveLiquidityCommand.refine as unknown);
 
 interface SafeParse {
   success: boolean;
@@ -116,8 +116,8 @@ describe("sunswap remove-liquidity — a malformed --recipient", () => {
 });
 
 const recipientSchema = composeRefines(
-  sunswapRemoveLiquiditySpec.baseFields as ZodObject<ZodRawShape>,
-  sunswapRemoveLiquiditySpec.baseRefine,
+  sunswapRemoveLiquidityCommand.fields as ZodObject<ZodRawShape>,
+  sunswapRemoveLiquidityCommand.refine,
 );
 
 function recipientRefusal(argv: Record<string, unknown>): CliError {

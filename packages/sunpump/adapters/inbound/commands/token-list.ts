@@ -1,10 +1,8 @@
 import { z } from "@tron-walletcli/plugin-sdk/cli";
 import { addressFieldsFor } from "@tron-walletcli/plugin-sdk/cli";
 import { allRefines } from "../../../../../shared/adapters/inbound/commands/shared.js";
-import type {
-  PluginChainSpec as ChainSpec,
-  PluginFamilyBinding as FamilyBinding,
-} from "@tron-walletcli/plugin-sdk/cli";
+import type { PluginFamilyHandler } from "@tron-walletcli/plugin-sdk/cli";
+import type { SunCommand } from "../../../../../shared/adapters/inbound/command.js";
 import type { RefinementCtx } from "zod";
 import type { SunPumpMarketQueryService } from "../../../application/use-cases/market-query-service.js";
 import { TextFormatters } from "../render/index.js";
@@ -45,7 +43,7 @@ function refuseOrderingWithOwner(value: Record<string, unknown>, ctx: Refinement
   }
 }
 
-export const sunpumpTokenListSpec: ChainSpec = {
+export const sunpumpTokenListCommand: SunCommand = {
   path: ["sunpump", "token-list"],
   network: "optional",
   wallet: "none",
@@ -62,8 +60,8 @@ export const sunpumpTokenListSpec: ChainSpec = {
     "'sunpump buy' and 'sunpump sell' read the curve contract for that.\n\n" +
     "There is no result total: the service reports 0 on every page, including full ones, so the\n" +
     "only way to know a listing has ended is a page shorter than --limit.",
-  baseFields: fields,
-  baseRefine: allRefines(
+  fields: fields,
+  refine: allRefines(
     addressFieldsFor("tron", "contract", "owner"),
     refuseOrderingWithOwner,
     pageWindowRefine,
@@ -75,7 +73,9 @@ export const sunpumpTokenListSpec: ChainSpec = {
   formatText: TextFormatters.sunpumpTokenList,
 };
 
-export const sunpumpTokenListTronBinding = (service: SunPumpMarketQueryService): FamilyBinding => ({
+export const sunpumpTokenListTronHandler = (
+  service: SunPumpMarketQueryService,
+): PluginFamilyHandler => ({
   run: async (ctx, net, input) =>
     service.tokenList(ctx.deadline, net, {
       orderBy: input.orderBy,

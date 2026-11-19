@@ -1,8 +1,6 @@
 import { z } from "@tron-walletcli/plugin-sdk/cli";
-import type {
-  PluginChainSpec as ChainSpec,
-  PluginFamilyBinding as FamilyBinding,
-} from "@tron-walletcli/plugin-sdk/cli";
+import type { PluginFamilyHandler } from "@tron-walletcli/plugin-sdk/cli";
+import type { SunCommand } from "../../../../../shared/adapters/inbound/command.js";
 import type { SunSwapMarketQueryService } from "../../../application/use-cases/market-query-service.js";
 import { TextFormatters } from "../render/index.js";
 import { limitField, offsetField, protocolFilterField } from "./shared.js";
@@ -31,7 +29,7 @@ const fields = z.object({
   offset: offsetField,
 });
 
-export const sunswapPoolListSpec: ChainSpec = {
+export const sunswapPoolListCommand: SunCommand = {
   path: ["sunswap", "pool-list"],
   network: "optional",
   wallet: "none",
@@ -50,7 +48,7 @@ export const sunswapPoolListSpec: ChainSpec = {
     "--offset + --limit may not exceed 1000: the data service exposes only the first 1000 rows of\n" +
     "each ordering. With --min-tvl they count qualifying pools, and if more than 1000 pools qualify\n" +
     "a non-TVL ordering may come back incomplete, with a sunswap_scan_truncated warning.",
-  baseFields: fields,
+  fields: fields,
   exclusive: [
     {
       label: "how to narrow the list; omit both to list every pool",
@@ -66,7 +64,9 @@ export const sunswapPoolListSpec: ChainSpec = {
   formatText: TextFormatters.sunswapPoolList,
 };
 
-export const sunswapPoolListTronBinding = (service: SunSwapMarketQueryService): FamilyBinding => ({
+export const sunswapPoolListTronHandler = (
+  service: SunSwapMarketQueryService,
+): PluginFamilyHandler => ({
   run: async (ctx, net, input) =>
     service.poolList(ctx.deadline, ctx, net, {
       orderBy: input.orderBy,

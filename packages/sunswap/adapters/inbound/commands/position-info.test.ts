@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { sunswapPositionInfoSpec } from "./position-info.js";
+import { sunswapPositionInfoCommand } from "./position-info.js";
 
-const schema = sunswapPositionInfoSpec.baseFields;
+const schema = sunswapPositionInfoCommand.fields;
 
 describe("sunswap position-info — the schema", () => {
   it("accepts V3 and V4, in either case", () => {
@@ -34,14 +34,14 @@ describe("sunswap position-info — the schema", () => {
   });
 });
 
-describe("sunswap position-info — the spec", () => {
+describe("sunswap position-info — the command", () => {
   it("takes no account and refuses one, and needs no password", () => {
-    expect(sunswapPositionInfoSpec.wallet).toBe("none");
-    expect(sunswapPositionInfoSpec.auth).toBe("none");
-    expect(sunswapPositionInfoSpec.rejectsAccount).toBeTruthy();
+    expect(sunswapPositionInfoCommand.wallet).toBe("none");
+    expect(sunswapPositionInfoCommand.auth).toBe("none");
+    expect(sunswapPositionInfoCommand.rejectsAccount).toBeTruthy();
   });
 
   it("is gated on the liquidity contracts rather than on the market API", () => {
-    expect(sunswapPositionInfoSpec.capability).toBe("sunswap.liquidity");
+    expect(sunswapPositionInfoCommand.capability).toBe("sunswap.liquidity");
   });
 });

@@ -1,8 +1,6 @@
 import { z } from "@tron-walletcli/plugin-sdk/cli";
-import type {
-  PluginChainSpec as ChainSpec,
-  PluginFamilyBinding as FamilyBinding,
-} from "@tron-walletcli/plugin-sdk/cli";
+import type { PluginFamilyHandler } from "@tron-walletcli/plugin-sdk/cli";
+import type { SunCommand } from "../../../../../shared/adapters/inbound/command.js";
 import type { SunSwapMarketQueryService } from "../../../application/use-cases/market-query-service.js";
 import { TextFormatters } from "../render/index.js";
 import { limitField, offsetField, protocolFilterField } from "./shared.js";
@@ -19,7 +17,7 @@ const fields = z.object({
   offset: offsetField,
 });
 
-export const sunswapPositionListSpec: ChainSpec = {
+export const sunswapPositionListCommand: SunCommand = {
   path: ["sunswap", "position-list"],
   network: "optional",
   wallet: "optional",
@@ -35,7 +33,7 @@ export const sunswapPositionListSpec: ChainSpec = {
     "Status EMPTY means a V3/V4 position whose liquidity has been removed while the NFT remains.\n" +
     "A script should read extra.positionLiquidity rather than status to detect that.\n" +
     "--offset + --limit may not exceed 1000: the data service exposes only the first 1000 rows of this listing.",
-  baseFields: fields,
+  fields: fields,
   examples: [
     { cmd: "wallet-cli sunswap position-list" },
     {
@@ -45,9 +43,9 @@ export const sunswapPositionListSpec: ChainSpec = {
   formatText: TextFormatters.sunswapPositionList,
 };
 
-export const sunswapPositionListTronBinding = (
+export const sunswapPositionListTronHandler = (
   service: SunSwapMarketQueryService,
-): FamilyBinding => ({
+): PluginFamilyHandler => ({
   run: async (ctx, net, input) =>
     service.positionList(ctx.deadline, net, {
       owner: ctx.resolveAddress("tron"),

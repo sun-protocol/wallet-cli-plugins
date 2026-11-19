@@ -1,8 +1,6 @@
 import { z } from "@tron-walletcli/plugin-sdk/cli";
-import type {
-  PluginChainSpec as ChainSpec,
-  PluginFamilyBinding as FamilyBinding,
-} from "@tron-walletcli/plugin-sdk/cli";
+import type { PluginFamilyHandler } from "@tron-walletcli/plugin-sdk/cli";
+import type { SunCommand } from "../../../../../shared/adapters/inbound/command.js";
 import type { SunSwapMarketQueryService } from "../../../application/use-cases/market-query-service.js";
 import { TextFormatters } from "../render/index.js";
 import { limitField, offsetField, protocolField } from "./shared.js";
@@ -18,7 +16,7 @@ const fields = z.object({
   offset: offsetField,
 });
 
-export const sunswapTokenSearchSpec: ChainSpec = {
+export const sunswapTokenSearchCommand: SunCommand = {
   path: ["sunswap", "token-search"],
   network: "optional",
   wallet: "none",
@@ -31,7 +29,7 @@ export const sunswapTokenSearchSpec: ChainSpec = {
     "Impersonation tokens share real symbols and names; check the Address column before using a token.\n" +
     "--offset + --limit may not exceed 1000: the data service exposes only the first 1000 rows of this listing.",
   positionals: [{ field: "keyword" }],
-  baseFields: fields,
+  fields: fields,
   examples: [
     { cmd: "wallet-cli sunswap token-search USDT" },
     { cmd: "wallet-cli sunswap token-search BTC --protocol V3" },
@@ -39,9 +37,9 @@ export const sunswapTokenSearchSpec: ChainSpec = {
   formatText: TextFormatters.sunswapTokenList,
 };
 
-export const sunswapTokenSearchTronBinding = (
+export const sunswapTokenSearchTronHandler = (
   service: SunSwapMarketQueryService,
-): FamilyBinding => ({
+): PluginFamilyHandler => ({
   run: async (ctx, net, input) =>
     service.tokenSearch(ctx.deadline, net, {
       keyword: input.keyword,

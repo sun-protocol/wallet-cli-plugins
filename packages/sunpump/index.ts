@@ -8,21 +8,24 @@ import { SunPumpTokenLaunchService } from "./application/use-cases/token-launch-
 import { SunPumpCurveTradeService } from "./application/use-cases/curve-trade-service.js";
 import { SUNPUMP_CAPABILITIES } from "./application/capabilities.js";
 import { SUNPUMP_ERROR_CODES } from "./domain/errors.js";
-import { sunpumpBuySpec, sunpumpBuyTronBinding } from "./adapters/inbound/commands/buy.js";
+import { sunpumpBuyCommand, sunpumpBuyTronHandler } from "./adapters/inbound/commands/buy.js";
 import {
-  sunpumpTokenListSpec,
-  sunpumpTokenListTronBinding,
+  sunpumpTokenListCommand,
+  sunpumpTokenListTronHandler,
 } from "./adapters/inbound/commands/token-list.js";
 import {
-  sunpumpTokenInfoSpec,
-  sunpumpTokenInfoTronBinding,
+  sunpumpTokenInfoCommand,
+  sunpumpTokenInfoTronHandler,
 } from "./adapters/inbound/commands/token-info.js";
 import {
-  sunpumpTokenSearchSpec,
-  sunpumpTokenSearchTronBinding,
+  sunpumpTokenSearchCommand,
+  sunpumpTokenSearchTronHandler,
 } from "./adapters/inbound/commands/token-search.js";
-import { sunpumpSellSpec, sunpumpSellTronBinding } from "./adapters/inbound/commands/sell.js";
-import { sunpumpLaunchSpec, sunpumpLaunchTronBinding } from "./adapters/inbound/commands/launch.js";
+import { sunpumpSellCommand, sunpumpSellTronHandler } from "./adapters/inbound/commands/sell.js";
+import {
+  sunpumpLaunchCommand,
+  sunpumpLaunchTronHandler,
+} from "./adapters/inbound/commands/launch.js";
 
 export function register(host: PluginHost): void {
   const { services } = host;
@@ -37,12 +40,13 @@ export function register(host: PluginHost): void {
   host.errorCodes(SUNPUMP_ERROR_CODES);
   host.capabilities(SUNPUMP_CAPABILITIES);
   const commands = [
-    [sunpumpBuySpec, sunpumpBuyTronBinding(curve)],
-    [sunpumpTokenListSpec, sunpumpTokenListTronBinding(market)],
-    [sunpumpTokenInfoSpec, sunpumpTokenInfoTronBinding(market)],
-    [sunpumpTokenSearchSpec, sunpumpTokenSearchTronBinding(market)],
-    [sunpumpSellSpec, sunpumpSellTronBinding(curve)],
-    [sunpumpLaunchSpec, sunpumpLaunchTronBinding(launch)],
+    [sunpumpBuyCommand, sunpumpBuyTronHandler(curve)],
+    [sunpumpTokenListCommand, sunpumpTokenListTronHandler(market)],
+    [sunpumpTokenInfoCommand, sunpumpTokenInfoTronHandler(market)],
+    [sunpumpTokenSearchCommand, sunpumpTokenSearchTronHandler(market)],
+    [sunpumpSellCommand, sunpumpSellTronHandler(curve)],
+    [sunpumpLaunchCommand, sunpumpLaunchTronHandler(launch)],
   ] as const;
-  for (const [spec, binding] of commands) host.chainCommand(spec, "tron", validated(binding));
+  for (const [command, handler] of commands)
+    host.command({ ...command, families: { tron: validated(handler) } });
 }

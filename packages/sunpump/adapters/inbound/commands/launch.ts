@@ -1,10 +1,8 @@
 import { z } from "@tron-walletcli/plugin-sdk/cli";
 import type { RefinementCtx } from "zod";
 import { readFile } from "node:fs/promises";
-import type {
-  PluginChainSpec as ChainSpec,
-  PluginFamilyBinding as FamilyBinding,
-} from "@tron-walletcli/plugin-sdk/cli";
+import type { PluginFamilyHandler } from "@tron-walletcli/plugin-sdk/cli";
+import type { SunCommand } from "../../../../../shared/adapters/inbound/command.js";
 import type {
   SunPumpLaunchImage,
   SunPumpTokenLaunchService,
@@ -40,7 +38,7 @@ function refuseUnusableOptions(value: Record<string, unknown>, ctx: RefinementCt
   }
 }
 
-export const sunpumpLaunchSpec: ChainSpec = {
+export const sunpumpLaunchCommand: SunCommand = {
   path: ["sunpump", "launch"],
   network: "optional",
   wallet: "none",
@@ -62,8 +60,8 @@ export const sunpumpLaunchSpec: ChainSpec = {
     "--dry-run sends nothing to the create endpoint: it validates the options, reads the logo file,\n" +
     "and prints the request that would be made.",
   exclusive: [{ label: "the logo", flags: ["image", "image-base64"], select: "at-most-one" }],
-  baseFields: fields,
-  baseRefine: refuseUnusableOptions,
+  fields: fields,
+  refine: refuseUnusableOptions,
   examples: [
     {
       cmd: 'wallet-cli sunpump launch --name "My Token" --symbol MYT --description "a demo token" --dry-run',
@@ -76,7 +74,9 @@ export const sunpumpLaunchSpec: ChainSpec = {
   formatText: TextFormatters.sunpumpLaunch,
 };
 
-export const sunpumpLaunchTronBinding = (service: SunPumpTokenLaunchService): FamilyBinding => ({
+export const sunpumpLaunchTronHandler = (
+  service: SunPumpTokenLaunchService,
+): PluginFamilyHandler => ({
   run: async (ctx, net, input) =>
     service.launch(ctx.deadline, net, {
       name: input.name,
