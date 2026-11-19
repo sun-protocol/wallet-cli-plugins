@@ -2,7 +2,7 @@
 import type { SigningService, TronCalls } from "@tron-walletcli/plugin-sdk/application";
 import {
   HostSigning,
-  SigningService as CoreSigningService,
+  CoreSigningService,
   TronContractCalls,
 } from "@tron-walletcli/plugin-sdk/testing";
 

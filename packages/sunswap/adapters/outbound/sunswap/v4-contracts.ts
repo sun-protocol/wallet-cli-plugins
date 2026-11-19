@@ -36,7 +36,7 @@ import type {
   V4Position,
 } from "../../../../../shared/application/ports/liquidity.js";
 import type { Gateways as ChainGatewayProvider } from "@tron-walletcli/plugin-sdk/application";
-import type { TronGateway as TronGateway } from "@tron-walletcli/plugin-sdk/application";
+import type { TronGateway } from "@tron-walletcli/plugin-sdk/application";
 import type { NetworkDescriptor } from "@tron-walletcli/plugin-sdk/domain";
 import { isTronNetwork } from "@tron-walletcli/plugin-sdk/domain";
 import { ChainError, errorMessage, UsageError } from "@tron-walletcli/plugin-sdk/domain";
