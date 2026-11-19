@@ -45,7 +45,6 @@ function refuseOrderingWithOwner(value: Record<string, unknown>, ctx: Refinement
 
 export const sunpumpTokenListCommand: SunCommand = {
   path: ["sunpump", "token-list"],
-  network: "optional",
   wallet: "none",
   rejectsAccount: "token-list reads public launchpad data and is not about any account of yours",
   auth: "none",

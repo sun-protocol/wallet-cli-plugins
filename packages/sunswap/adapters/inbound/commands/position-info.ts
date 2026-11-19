@@ -30,7 +30,6 @@ const fields = z.object({
 
 export const sunswapPositionInfoCommand: SunCommand = {
   path: ["sunswap", "position-info"],
-  network: "optional",
   wallet: "none",
   auth: "none",
   // Gate on contracts: position reads do not require the mainnet market API.

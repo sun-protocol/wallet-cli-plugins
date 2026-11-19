@@ -124,7 +124,6 @@ function refuseV4Flags(value: Record<string, unknown>, ctx: RefinementCtx): void
 
 export const sunswapCollectFeesCommand: SunCommand = {
   path: ["sunswap", "collect-fees"],
-  network: "optional",
   wallet: "optional",
   auth: "conditional",
   broadcasts: true,

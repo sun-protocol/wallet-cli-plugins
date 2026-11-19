@@ -18,7 +18,6 @@ const fields = z.object({
 
 export const sunswapTokenSearchCommand: SunCommand = {
   path: ["sunswap", "token-search"],
-  network: "optional",
   wallet: "none",
   rejectsAccount: "token-search reads public market data and is not about any account of yours",
   auth: "none",

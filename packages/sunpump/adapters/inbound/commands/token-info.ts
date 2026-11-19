@@ -11,7 +11,6 @@ const fields = z.object({
 
 export const sunpumpTokenInfoCommand: SunCommand = {
   path: ["sunpump", "token-info"],
-  network: "optional",
   wallet: "none",
   rejectsAccount:
     "token-info looks up a token by its address and is not about any account of yours",

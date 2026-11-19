@@ -31,7 +31,6 @@ const fields = z.object({
 
 export const sunswapPoolListCommand: SunCommand = {
   path: ["sunswap", "pool-list"],
-  network: "optional",
   wallet: "none",
   rejectsAccount: "pool-list reads public market data and is not about any account of yours",
   auth: "none",

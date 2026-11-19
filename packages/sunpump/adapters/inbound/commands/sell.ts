@@ -22,7 +22,6 @@ const fields = z.object({
 
 export const sunpumpSellCommand: SunCommand = {
   path: ["sunpump", "sell"],
-  network: "optional",
   // Quotes need no account; signing modes resolve it in the use case.
   wallet: "none",
   auth: "conditional",

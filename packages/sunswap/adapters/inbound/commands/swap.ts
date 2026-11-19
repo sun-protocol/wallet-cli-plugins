@@ -63,7 +63,6 @@ function refuseFlagsOutsideMode(value: Record<string, unknown>, ctx: RefinementC
 
 export const sunswapSwapCommand: SunCommand = {
   path: ["sunswap", "swap"],
-  network: "optional",
   // Quotes need no account; other modes resolve it in the use case.
   wallet: "none",
   auth: "conditional",

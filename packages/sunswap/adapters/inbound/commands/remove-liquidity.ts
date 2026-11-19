@@ -185,7 +185,6 @@ function refuseV4Flags(value: Record<string, unknown>, ctx: RefinementCtx): void
 
 export const sunswapRemoveLiquidityCommand: SunCommand = {
   path: ["sunswap", "remove-liquidity"],
-  network: "optional",
   wallet: "optional",
   auth: "conditional",
   broadcasts: true,

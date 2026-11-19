@@ -22,7 +22,6 @@ const fields = z.object({
 
 export const sunswapPriceCommand: SunCommand = {
   path: ["sunswap", "price"],
-  network: "optional",
   wallet: "none",
   rejectsAccount:
     "price resolves a symbol from the official token book only, so no account's token book is consulted; pass contract addresses with --address for any other token",

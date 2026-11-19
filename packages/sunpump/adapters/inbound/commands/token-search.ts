@@ -35,7 +35,6 @@ const fields = z.object({
 
 export const sunpumpTokenSearchCommand: SunCommand = {
   path: ["sunpump", "token-search"],
-  network: "optional",
   wallet: "none",
   rejectsAccount: "token-search reads public launchpad data and is not about any account of yours",
   auth: "none",

@@ -275,7 +275,6 @@ function refuseFlagsOutsideScenario(value: Record<string, unknown>, ctx: Refinem
 
 export const sunswapAddLiquidityCommand: SunCommand = {
   path: ["sunswap", "add-liquidity"],
-  network: "optional",
   wallet: "optional",
   auth: "conditional",
   broadcasts: true,

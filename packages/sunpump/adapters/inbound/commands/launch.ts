@@ -40,7 +40,6 @@ function refuseUnusableOptions(value: Record<string, unknown>, ctx: RefinementCt
 
 export const sunpumpLaunchCommand: SunCommand = {
   path: ["sunpump", "launch"],
-  network: "optional",
   wallet: "none",
   auth: "none",
   rejectsAccount:

@@ -19,7 +19,6 @@ const fields = z.object({
 
 export const sunswapPositionListCommand: SunCommand = {
   path: ["sunswap", "position-list"],
-  network: "optional",
   wallet: "optional",
   auth: "none",
   capability: "sunswap.market",
