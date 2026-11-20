@@ -2,7 +2,9 @@ import { describe, expect, it } from "vitest";
 import type { ZodObject, ZodRawShape } from "zod";
 import { CliError } from "@tron-walletcli/plugin-sdk/domain";
 import { composeRefines, parseInputSchema } from "@tron-walletcli/plugin-sdk/testing";
-import { sunswapAddLiquidityCommand } from "./add-liquidity.js";
+import { sunswapAddLiquidityCommand as commandFor } from "./add-liquidity.js";
+
+const sunswapAddLiquidityCommand = commandFor({} as never);
 import { exitCodeOf } from "@tron-walletcli/plugin-sdk/cli";
 
 const schema = composeRefines(

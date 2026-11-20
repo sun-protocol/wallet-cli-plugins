@@ -1,6 +1,5 @@
 import { z } from "@tron-walletcli/plugin-sdk/cli";
-import type { FamilyHandler } from "@tron-walletcli/plugin-sdk/cli";
-import type { SunCommand } from "../../../../../shared/adapters/inbound/command.js";
+import type { ChainCommand } from "@tron-walletcli/plugin-sdk/cli";
 import type { SunSwapMarketQueryService } from "../../../application/use-cases/market-query-service.js";
 import { TextFormatters } from "../render/index.js";
 import { limitField, offsetField, protocolFilterField } from "./shared.js";
@@ -17,8 +16,9 @@ const fields = z.object({
   offset: offsetField,
 });
 
-export const sunswapPositionListCommand: SunCommand = {
+export const sunswapPositionListCommand = (service: SunSwapMarketQueryService): ChainCommand => ({
   path: ["sunswap", "position-list"],
+  families: ["tron"],
   wallet: "optional",
   auth: "none",
   capability: "sunswap.market",
@@ -40,11 +40,6 @@ export const sunswapPositionListCommand: SunCommand = {
     },
   ],
   formatText: TextFormatters.sunswapPositionList,
-};
-
-export const sunswapPositionListTronHandler = (
-  service: SunSwapMarketQueryService,
-): FamilyHandler => ({
   run: async (ctx, net, input) =>
     service.positionList(ctx.deadline, net, {
       owner: ctx.resolveAddress("tron"),

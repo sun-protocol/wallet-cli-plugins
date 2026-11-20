@@ -1,7 +1,7 @@
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import type { z } from "@tron-walletcli/plugin-sdk/cli";
-import { sunpumpLaunchCommand, sunpumpLaunchTronHandler } from "./launch.js";
+import { sunpumpLaunchCommand as launchCommandFor } from "./launch.js";
 import { addCommand, chainInputSchema, CommandRegistry } from "@tron-walletcli/plugin-sdk/testing";
 import type { SunPumpTokenLaunchService } from "../../../application/use-cases/token-launch-service.js";
 import type { NetworkDescriptor } from "@tron-walletcli/plugin-sdk/domain";
@@ -13,11 +13,9 @@ interface SafeParse {
   error?: { issues: (z.core.$ZodIssue & { params?: { errorCode?: string } })[] };
 }
 
+const sunpumpLaunchCommand = launchCommandFor({} as SunPumpTokenLaunchService);
 const registry = new CommandRegistry();
-addCommand(registry, {
-  ...sunpumpLaunchCommand,
-  families: { tron: sunpumpLaunchTronHandler({} as SunPumpTokenLaunchService) },
-});
+addCommand(registry, sunpumpLaunchCommand);
 const launch = registry.resolveChain(["sunpump", "launch"])!;
 const schema = chainInputSchema(launch.spec, launch.families.tron!).input as unknown as {
   safeParse: (value: unknown) => SafeParse;
@@ -137,7 +135,7 @@ describe("reading the logo file", () => {
         return { kind: "sunpump-launch", mode: "dry-run" };
       },
     } as unknown as SunPumpTokenLaunchService;
-    return { calls, handler: sunpumpLaunchTronHandler(service) };
+    return { calls, handler: launchCommandFor(service) };
   }
 
   it("reads --image during a dry run, and reports a missing file as file_not_found", async () => {

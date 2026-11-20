@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { z } from "@tron-walletcli/plugin-sdk/cli";
-import type { SunCommand } from "../../../../../shared/adapters/inbound/command.js";
+import type { ChainCommand } from "@tron-walletcli/plugin-sdk/cli";
 import { sunpumpTokenListCommand } from "./token-list.js";
 import { sunpumpTokenSearchCommand } from "./token-search.js";
 import { sunpumpTokenInfoCommand } from "./token-info.js";
@@ -11,7 +11,7 @@ interface SafeParse {
   error?: { issues: (z.core.$ZodIssue & { params?: { errorCode?: string } })[] };
 }
 
-function schemaFor(command: SunCommand) {
+function schemaFor(command: ChainCommand) {
   const fields = command.fields as unknown as {
     superRefine: (refine: unknown) => { safeParse: (value: unknown) => SafeParse };
     safeParse: (value: unknown) => SafeParse;
@@ -19,9 +19,11 @@ function schemaFor(command: SunCommand) {
   return command.refine === undefined ? fields : fields.superRefine(command.refine as unknown);
 }
 
-const list = schemaFor(sunpumpTokenListCommand);
-const search = schemaFor(sunpumpTokenSearchCommand);
-const info = schemaFor(sunpumpTokenInfoCommand);
+const listCommand = sunpumpTokenListCommand({} as never);
+const searchCommand = sunpumpTokenSearchCommand({} as never);
+const list = schemaFor(listCommand);
+const search = schemaFor(searchCommand);
+const info = schemaFor(sunpumpTokenInfoCommand({} as never));
 
 function refusals(
   schema: { safeParse: (value: unknown) => SafeParse },
@@ -43,8 +45,8 @@ describe("paging", () => {
   });
 
   it.each([
-    [sunpumpTokenListCommand.path.join(" "), list, {}],
-    [sunpumpTokenSearchCommand.path.join(" "), search, { keyword: "dog" }],
+    [listCommand.path.join(" "), list, {}],
+    [searchCommand.path.join(" "), search, { keyword: "dog" }],
   ])("%s refuses a page over the ceiling as limit_exceeded", (_name, schema, base) => {
     expect(refusals(schema, { ...base, limit: 51 })).toEqual([
       { path: "limit", code: "limit_exceeded" },

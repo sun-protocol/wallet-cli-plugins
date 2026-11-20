@@ -1,6 +1,5 @@
 import { z } from "@tron-walletcli/plugin-sdk/cli";
-import type { FamilyHandler } from "@tron-walletcli/plugin-sdk/cli";
-import type { SunCommand } from "../../../../../shared/adapters/inbound/command.js";
+import type { ChainCommand } from "@tron-walletcli/plugin-sdk/cli";
 import type { SunSwapMarketQueryService } from "../../../application/use-cases/market-query-service.js";
 import { TextFormatters } from "../render/index.js";
 import { limitField, offsetField, protocolField } from "./shared.js";
@@ -13,8 +12,9 @@ const fields = z.object({
   offset: offsetField,
 });
 
-export const sunswapTokenListCommand: SunCommand = {
+export const sunswapTokenListCommand = (service: SunSwapMarketQueryService): ChainCommand => ({
   path: ["sunswap", "token-list"],
+  families: ["tron"],
   wallet: "none",
   rejectsAccount: "token-list reads public market data and is not about any account of yours",
   auth: "none",
@@ -33,9 +33,6 @@ export const sunswapTokenListCommand: SunCommand = {
     { cmd: "wallet-cli sunswap token-list --protocol V3 --order-by volume-24h" },
   ],
   formatText: TextFormatters.sunswapTokenList,
-};
-
-export const sunswapTokenListTronHandler = (service: SunSwapMarketQueryService): FamilyHandler => ({
   run: async (ctx, net, input) =>
     service.tokenList(ctx.deadline, net, {
       protocol: input.protocol,

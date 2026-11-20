@@ -2,8 +2,7 @@ import { z } from "@tron-walletcli/plugin-sdk/cli";
 import type { RefinementCtx } from "zod";
 import { addressFieldsFor, Schemas } from "@tron-walletcli/plugin-sdk/cli";
 import { allRefines } from "../../../../../shared/adapters/inbound/commands/shared.js";
-import type { FamilyHandler } from "@tron-walletcli/plugin-sdk/cli";
-import type { SunCommand } from "../../../../../shared/adapters/inbound/command.js";
+import type { ChainCommand } from "@tron-walletcli/plugin-sdk/cli";
 import type { SunSwapCollectFeesService } from "../../../application/use-cases/collect-fees-service.js";
 import { TextFormatters } from "../render/index.js";
 import { LEDGER_TRON_SETTINGS_NOTE, unsignedTxModeExclusive } from "@tron-walletcli/plugin-sdk/cli";
@@ -122,8 +121,9 @@ function refuseV4Flags(value: Record<string, unknown>, ctx: RefinementCtx): void
   }
 }
 
-export const sunswapCollectFeesCommand: SunCommand = {
+export const sunswapCollectFeesCommand = (service: SunSwapCollectFeesService): ChainCommand => ({
   path: ["sunswap", "collect-fees"],
+  families: ["tron"],
   wallet: "optional",
   auth: "conditional",
   broadcasts: true,
@@ -157,11 +157,6 @@ export const sunswapCollectFeesCommand: SunCommand = {
     { cmd: "wallet-cli sunswap collect-fees --protocol V4 --position-id 1 --wait" },
   ],
   formatText: TextFormatters.sunswapCollectFees,
-};
-
-export const sunswapCollectFeesTronHandler = (
-  service: SunSwapCollectFeesService,
-): FamilyHandler => ({
   run: async (ctx, net, input) =>
     service.collectFees(ctx, net, {
       protocol: String(input.protocol).toUpperCase(),

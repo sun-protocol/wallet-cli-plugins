@@ -1,6 +1,5 @@
 import { z } from "@tron-walletcli/plugin-sdk/cli";
-import type { FamilyHandler } from "@tron-walletcli/plugin-sdk/cli";
-import type { SunCommand } from "../../../../../shared/adapters/inbound/command.js";
+import type { ChainCommand } from "@tron-walletcli/plugin-sdk/cli";
 import type { SunSwapMarketQueryService } from "../../../application/use-cases/market-query-service.js";
 import { TextFormatters } from "../render/index.js";
 
@@ -20,8 +19,9 @@ const fields = z.object({
     ),
 });
 
-export const sunswapPriceCommand: SunCommand = {
+export const sunswapPriceCommand = (service: SunSwapMarketQueryService): ChainCommand => ({
   path: ["sunswap", "price"],
+  families: ["tron"],
   wallet: "none",
   rejectsAccount:
     "price resolves a symbol from the official token book only, so no account's token book is consulted; pass contract addresses with --address for any other token",
@@ -42,10 +42,7 @@ export const sunswapPriceCommand: SunCommand = {
     },
   ],
   formatText: TextFormatters.sunswapPrice,
-};
-
-// Route warnings through ctx.warn so they reach envelope metadata.
-export const sunswapPriceTronHandler = (service: SunSwapMarketQueryService): FamilyHandler => ({
+  // Route warnings through ctx.warn so they reach envelope metadata.
   run: async (ctx, net, input) => {
     const view = await service.prices(ctx.deadline, net, {
       ...(input.token === undefined ? {} : { token: input.token }),

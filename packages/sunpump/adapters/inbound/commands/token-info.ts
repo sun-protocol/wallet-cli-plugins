@@ -1,7 +1,6 @@
 import { z } from "@tron-walletcli/plugin-sdk/cli";
 import { Schemas, addressFieldsFor } from "@tron-walletcli/plugin-sdk/cli";
-import type { FamilyHandler } from "@tron-walletcli/plugin-sdk/cli";
-import type { SunCommand } from "../../../../../shared/adapters/inbound/command.js";
+import type { ChainCommand } from "@tron-walletcli/plugin-sdk/cli";
 import type { SunPumpMarketQueryService } from "../../../application/use-cases/market-query-service.js";
 import { TextFormatters } from "../render/index.js";
 
@@ -9,8 +8,9 @@ const fields = z.object({
   address: Schemas.address().describe("the token's TRC20 contract address"),
 });
 
-export const sunpumpTokenInfoCommand: SunCommand = {
+export const sunpumpTokenInfoCommand = (service: SunPumpMarketQueryService): ChainCommand => ({
   path: ["sunpump", "token-info"],
+  families: ["tron"],
   wallet: "none",
   rejectsAccount:
     "token-info looks up a token by its address and is not about any account of yours",
@@ -29,8 +29,5 @@ export const sunpumpTokenInfoCommand: SunCommand = {
   positionals: [{ field: "address" }],
   examples: [{ cmd: "wallet-cli sunpump token-info TX5eXdf8458bZ77fk8xdvUgiQmC3L93iv7" }],
   formatText: TextFormatters.sunpumpTokenInfo,
-};
-
-export const sunpumpTokenInfoTronHandler = (service: SunPumpMarketQueryService): FamilyHandler => ({
   run: async (ctx, net, input) => service.tokenInfo(ctx.deadline, net, input.address),
 });

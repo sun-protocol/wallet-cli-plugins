@@ -1,8 +1,7 @@
 import { z } from "@tron-walletcli/plugin-sdk/cli";
 import { addressFieldsFor, Schemas } from "@tron-walletcli/plugin-sdk/cli";
 import { slippageField } from "../../../../../shared/adapters/inbound/commands/slippage.js";
-import type { FamilyHandler } from "@tron-walletcli/plugin-sdk/cli";
-import type { SunCommand } from "../../../../../shared/adapters/inbound/command.js";
+import type { ChainCommand } from "@tron-walletcli/plugin-sdk/cli";
 import type { SunPumpCurveTradeService } from "../../../application/use-cases/curve-trade-service.js";
 import { TextFormatters } from "../render/index.js";
 import { LEDGER_TRON_SETTINGS_NOTE, unsignedTxModeExclusive } from "@tron-walletcli/plugin-sdk/cli";
@@ -20,8 +19,9 @@ const fields = z.object({
   ...curveTradeFields,
 });
 
-export const sunpumpSellCommand: SunCommand = {
+export const sunpumpSellCommand = (service: SunPumpCurveTradeService): ChainCommand => ({
   path: ["sunpump", "sell"],
+  families: ["tron"],
   // Quotes need no account; signing modes resolve it in the use case.
   wallet: "none",
   auth: "conditional",
@@ -56,9 +56,6 @@ export const sunpumpSellCommand: SunCommand = {
     },
   ],
   formatText: TextFormatters.sunpumpTrade,
-};
-
-export const sunpumpSellTronHandler = (service: SunPumpCurveTradeService): FamilyHandler => ({
   run: async (ctx, net, input) =>
     service.sell(ctx, net, {
       token: input.token,

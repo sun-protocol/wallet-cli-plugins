@@ -4,8 +4,7 @@ import { addressFieldsFor, Schemas } from "@tron-walletcli/plugin-sdk/cli";
 import { allRefines } from "../../../../../shared/adapters/inbound/commands/shared.js";
 import { resolveV4Pool, V4PoolInputError } from "../../../domain/v4-pool.js";
 import { liquidityProtocolOf, parseLiquidityProtocol } from "../../../domain/protocol.js";
-import type { FamilyHandler } from "@tron-walletcli/plugin-sdk/cli";
-import type { SunCommand } from "../../../../../shared/adapters/inbound/command.js";
+import type { ChainCommand } from "@tron-walletcli/plugin-sdk/cli";
 import type { SunSwapLiquidityService } from "../../../application/use-cases/liquidity-service.js";
 import { TextFormatters } from "../render/index.js";
 import { LEDGER_TRON_SETTINGS_NOTE, unsignedTxModeExclusive } from "@tron-walletcli/plugin-sdk/cli";
@@ -273,8 +272,9 @@ function refuseFlagsOutsideScenario(value: Record<string, unknown>, ctx: Refinem
   }
 }
 
-export const sunswapAddLiquidityCommand: SunCommand = {
+export const sunswapAddLiquidityCommand = (service: SunSwapLiquidityService): ChainCommand => ({
   path: ["sunswap", "add-liquidity"],
+  families: ["tron"],
   wallet: "optional",
   auth: "conditional",
   broadcasts: true,
@@ -342,11 +342,6 @@ export const sunswapAddLiquidityCommand: SunCommand = {
     },
   ],
   formatText: TextFormatters.sunswapLiquidity,
-};
-
-export const sunswapAddLiquidityTronHandler = (
-  service: SunSwapLiquidityService,
-): FamilyHandler => ({
   run: async (ctx, net, input) =>
     service.addLiquidity(ctx, net, {
       protocol: parseLiquidityProtocol(input.protocol),

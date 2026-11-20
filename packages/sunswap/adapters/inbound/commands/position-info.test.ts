@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { sunswapPositionInfoCommand } from "./position-info.js";
+import { sunswapPositionInfoCommand as commandFor } from "./position-info.js";
+
+const sunswapPositionInfoCommand = commandFor({} as never);
 
 const schema = sunswapPositionInfoCommand.fields;
 

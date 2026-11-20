@@ -14,44 +14,17 @@ import { SunSwapPositionInfoService } from "./application/use-cases/position-inf
 import { SunSwapRemoveLiquidityService } from "./application/use-cases/remove-liquidity-service.js";
 import { SUNSWAP_CAPABILITIES } from "./application/capabilities.js";
 import { SUNSWAP_ERROR_CODES } from "./domain/errors.js";
-import {
-  sunswapAddLiquidityCommand,
-  sunswapAddLiquidityTronHandler,
-} from "./adapters/inbound/commands/add-liquidity.js";
-import {
-  sunswapRemoveLiquidityCommand,
-  sunswapRemoveLiquidityTronHandler,
-} from "./adapters/inbound/commands/remove-liquidity.js";
-import {
-  sunswapCollectFeesCommand,
-  sunswapCollectFeesTronHandler,
-} from "./adapters/inbound/commands/collect-fees.js";
-import { sunswapSwapCommand, sunswapSwapTronHandler } from "./adapters/inbound/commands/swap.js";
-import {
-  sunswapPositionListCommand,
-  sunswapPositionListTronHandler,
-} from "./adapters/inbound/commands/position-list.js";
-import {
-  sunswapPositionInfoCommand,
-  sunswapPositionInfoTronHandler,
-} from "./adapters/inbound/commands/position-info.js";
-import {
-  sunswapPoolListCommand,
-  sunswapPoolListTronHandler,
-} from "./adapters/inbound/commands/pool-list.js";
-import {
-  sunswapPoolSearchCommand,
-  sunswapPoolSearchTronHandler,
-} from "./adapters/inbound/commands/pool-search.js";
-import {
-  sunswapTokenListCommand,
-  sunswapTokenListTronHandler,
-} from "./adapters/inbound/commands/token-list.js";
-import {
-  sunswapTokenSearchCommand,
-  sunswapTokenSearchTronHandler,
-} from "./adapters/inbound/commands/token-search.js";
-import { sunswapPriceCommand, sunswapPriceTronHandler } from "./adapters/inbound/commands/price.js";
+import { sunswapAddLiquidityCommand } from "./adapters/inbound/commands/add-liquidity.js";
+import { sunswapRemoveLiquidityCommand } from "./adapters/inbound/commands/remove-liquidity.js";
+import { sunswapCollectFeesCommand } from "./adapters/inbound/commands/collect-fees.js";
+import { sunswapSwapCommand } from "./adapters/inbound/commands/swap.js";
+import { sunswapPositionListCommand } from "./adapters/inbound/commands/position-list.js";
+import { sunswapPositionInfoCommand } from "./adapters/inbound/commands/position-info.js";
+import { sunswapPoolListCommand } from "./adapters/inbound/commands/pool-list.js";
+import { sunswapPoolSearchCommand } from "./adapters/inbound/commands/pool-search.js";
+import { sunswapTokenListCommand } from "./adapters/inbound/commands/token-list.js";
+import { sunswapTokenSearchCommand } from "./adapters/inbound/commands/token-search.js";
+import { sunswapPriceCommand } from "./adapters/inbound/commands/price.js";
 
 export function register(host: Host): void {
   const { services } = host;
@@ -101,18 +74,17 @@ export function register(host: Host): void {
   host.errorCodes(SUNSWAP_ERROR_CODES);
   host.capabilities(SUNSWAP_CAPABILITIES);
   const commands = [
-    [sunswapAddLiquidityCommand, sunswapAddLiquidityTronHandler(addLiquidity)],
-    [sunswapRemoveLiquidityCommand, sunswapRemoveLiquidityTronHandler(removeLiquidity)],
-    [sunswapCollectFeesCommand, sunswapCollectFeesTronHandler(collectFees)],
-    [sunswapSwapCommand, sunswapSwapTronHandler(swap)],
-    [sunswapPositionListCommand, sunswapPositionListTronHandler(query)],
-    [sunswapPositionInfoCommand, sunswapPositionInfoTronHandler(positionInfo)],
-    [sunswapPoolListCommand, sunswapPoolListTronHandler(query)],
-    [sunswapPoolSearchCommand, sunswapPoolSearchTronHandler(query)],
-    [sunswapTokenListCommand, sunswapTokenListTronHandler(query)],
-    [sunswapTokenSearchCommand, sunswapTokenSearchTronHandler(query)],
-    [sunswapPriceCommand, sunswapPriceTronHandler(query)],
-  ] as const;
-  for (const [command, handler] of commands)
-    host.command({ ...command, families: { tron: validated(handler) } });
+    sunswapAddLiquidityCommand(addLiquidity),
+    sunswapRemoveLiquidityCommand(removeLiquidity),
+    sunswapCollectFeesCommand(collectFees),
+    sunswapSwapCommand(swap),
+    sunswapPositionListCommand(query),
+    sunswapPositionInfoCommand(positionInfo),
+    sunswapPoolListCommand(query),
+    sunswapPoolSearchCommand(query),
+    sunswapTokenListCommand(query),
+    sunswapTokenSearchCommand(query),
+    sunswapPriceCommand(query),
+  ];
+  for (const command of commands) host.command(validated(command));
 }

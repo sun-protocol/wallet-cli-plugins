@@ -1,7 +1,6 @@
 import { z } from "@tron-walletcli/plugin-sdk/cli";
 import { allRefines } from "../../../../../shared/adapters/inbound/commands/shared.js";
-import type { FamilyHandler } from "@tron-walletcli/plugin-sdk/cli";
-import type { SunCommand } from "../../../../../shared/adapters/inbound/command.js";
+import type { ChainCommand } from "@tron-walletcli/plugin-sdk/cli";
 import type { SunPumpMarketQueryService } from "../../../application/use-cases/market-query-service.js";
 import { TextFormatters } from "../render/index.js";
 import {
@@ -33,8 +32,9 @@ const fields = z.object({
   offset: offsetField,
 });
 
-export const sunpumpTokenSearchCommand: SunCommand = {
+export const sunpumpTokenSearchCommand = (service: SunPumpMarketQueryService): ChainCommand => ({
   path: ["sunpump", "token-search"],
+  families: ["tron"],
   wallet: "none",
   rejectsAccount: "token-search reads public launchpad data and is not about any account of yours",
   auth: "none",
@@ -56,11 +56,6 @@ export const sunpumpTokenSearchCommand: SunCommand = {
     { cmd: "wallet-cli sunpump token-search dog --on-sunswap" },
   ],
   formatText: TextFormatters.sunpumpTokenList,
-};
-
-export const sunpumpTokenSearchTronHandler = (
-  service: SunPumpMarketQueryService,
-): FamilyHandler => ({
   run: async (ctx, net, input) =>
     service.tokenSearch(ctx.deadline, net, {
       keyword: input.keyword,

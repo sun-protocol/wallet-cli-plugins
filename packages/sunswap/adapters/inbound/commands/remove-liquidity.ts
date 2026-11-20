@@ -2,8 +2,7 @@ import { z } from "@tron-walletcli/plugin-sdk/cli";
 import type { RefinementCtx } from "zod";
 import { addressFieldsFor, Schemas } from "@tron-walletcli/plugin-sdk/cli";
 import { allRefines } from "../../../../../shared/adapters/inbound/commands/shared.js";
-import type { FamilyHandler } from "@tron-walletcli/plugin-sdk/cli";
-import type { SunCommand } from "../../../../../shared/adapters/inbound/command.js";
+import type { ChainCommand } from "@tron-walletcli/plugin-sdk/cli";
 import type { SunSwapRemoveLiquidityService } from "../../../application/use-cases/remove-liquidity-service.js";
 import { TextFormatters } from "../render/index.js";
 import { LEDGER_TRON_SETTINGS_NOTE, unsignedTxModeExclusive } from "@tron-walletcli/plugin-sdk/cli";
@@ -183,8 +182,11 @@ function refuseV4Flags(value: Record<string, unknown>, ctx: RefinementCtx): void
   }
 }
 
-export const sunswapRemoveLiquidityCommand: SunCommand = {
+export const sunswapRemoveLiquidityCommand = (
+  service: SunSwapRemoveLiquidityService,
+): ChainCommand => ({
   path: ["sunswap", "remove-liquidity"],
+  families: ["tron"],
   wallet: "optional",
   auth: "conditional",
   broadcasts: true,
@@ -229,11 +231,6 @@ export const sunswapRemoveLiquidityCommand: SunCommand = {
     },
   ],
   formatText: TextFormatters.sunswapRemoveLiquidity,
-};
-
-export const sunswapRemoveLiquidityTronHandler = (
-  service: SunSwapRemoveLiquidityService,
-): FamilyHandler => ({
   run: async (ctx, net, input) =>
     service.removeLiquidity(ctx, net, {
       protocol: String(input.protocol).toUpperCase(),

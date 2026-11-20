@@ -2,8 +2,7 @@ import { z } from "@tron-walletcli/plugin-sdk/cli";
 import type { RefinementCtx } from "zod";
 import { Schemas } from "@tron-walletcli/plugin-sdk/cli";
 import { slippageField } from "../../../../../shared/adapters/inbound/commands/slippage.js";
-import type { FamilyHandler } from "@tron-walletcli/plugin-sdk/cli";
-import type { SunCommand } from "../../../../../shared/adapters/inbound/command.js";
+import type { ChainCommand } from "@tron-walletcli/plugin-sdk/cli";
 import type { SunSwapSwapService } from "../../../application/use-cases/swap-service.js";
 import { TextFormatters } from "../render/index.js";
 import { LEDGER_TRON_SETTINGS_NOTE, unsignedTxModeExclusive } from "@tron-walletcli/plugin-sdk/cli";
@@ -61,8 +60,9 @@ function refuseFlagsOutsideMode(value: Record<string, unknown>, ctx: RefinementC
   }
 }
 
-export const sunswapSwapCommand: SunCommand = {
+export const sunswapSwapCommand = (service: SunSwapSwapService): ChainCommand => ({
   path: ["sunswap", "swap"],
+  families: ["tron"],
   // Quotes need no account; other modes resolve it in the use case.
   wallet: "none",
   auth: "conditional",
@@ -108,9 +108,6 @@ export const sunswapSwapCommand: SunCommand = {
     },
   ],
   formatText: TextFormatters.sunswapSwap,
-};
-
-export const sunswapSwapTronHandler = (service: SunSwapSwapService): FamilyHandler => ({
   run: async (ctx, net, input) => {
     return service.swap(ctx, net, {
       tokenIn: input.tokenIn,

@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { sunswapSwapCommand } from "./swap.js";
+import { sunswapSwapCommand as commandFor } from "./swap.js";
+
+const sunswapSwapCommand = commandFor({} as never);
 
 const schema = sunswapSwapCommand.fields.superRefine(sunswapSwapCommand.refine!);
 const POSITIONALS = { tokenIn: "TRX", tokenOut: "USDT", amountIn: "1" };

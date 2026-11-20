@@ -3,7 +3,9 @@ import type { z } from "@tron-walletcli/plugin-sdk/cli";
 import type { ZodObject, ZodRawShape } from "zod";
 import { CliError } from "@tron-walletcli/plugin-sdk/domain";
 import { composeRefines, parseInputSchema } from "@tron-walletcli/plugin-sdk/testing";
-import { sunswapRemoveLiquidityCommand } from "./remove-liquidity.js";
+import { sunswapRemoveLiquidityCommand as commandFor } from "./remove-liquidity.js";
+
+const sunswapRemoveLiquidityCommand = commandFor({} as never);
 import { exitCodeOf } from "@tron-walletcli/plugin-sdk/cli";
 
 const schema = (

@@ -1,6 +1,5 @@
 import { z } from "@tron-walletcli/plugin-sdk/cli";
-import type { FamilyHandler } from "@tron-walletcli/plugin-sdk/cli";
-import type { SunCommand } from "../../../../../shared/adapters/inbound/command.js";
+import type { ChainCommand } from "@tron-walletcli/plugin-sdk/cli";
 import type { SunSwapMarketQueryService } from "../../../application/use-cases/market-query-service.js";
 import { TextFormatters } from "../render/index.js";
 import { limitField, offsetField, protocolFilterField } from "./shared.js";
@@ -16,8 +15,9 @@ const fields = z.object({
   offset: offsetField,
 });
 
-export const sunswapPoolSearchCommand: SunCommand = {
+export const sunswapPoolSearchCommand = (service: SunSwapMarketQueryService): ChainCommand => ({
   path: ["sunswap", "pool-search"],
+  families: ["tron"],
   wallet: "none",
   rejectsAccount: "pool-search reads public market data and is not about any account of yours",
   auth: "none",
@@ -36,11 +36,6 @@ export const sunswapPoolSearchCommand: SunCommand = {
     { cmd: "wallet-cli sunswap pool-search USDT --protocol V3" },
   ],
   formatText: TextFormatters.sunswapPoolList,
-};
-
-export const sunswapPoolSearchTronHandler = (
-  service: SunSwapMarketQueryService,
-): FamilyHandler => ({
   run: async (ctx, net, input) =>
     service.poolSearch(ctx.deadline, net, {
       keyword: input.keyword,
