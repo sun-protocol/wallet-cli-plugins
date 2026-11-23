@@ -34,7 +34,7 @@ Results are always ordered by LP value descending; there is no ordering flag and
 | `--limit <n>` | no | `20` | Maximum rows |
 | `--offset <n>` | no | `0` | Rows to skip; must be a multiple of `--limit`, and `--offset` + `--limit` may not exceed 1000 — the data service exposes only the first 1000 rows of this listing |
 
-Plus the [global options](../../../../wallet-cli/ts/docs/commands/index.md#global-options-every-command).
+Plus the [global options](../../../../../wallet-cli/ts/docs/commands/index.md#global-options-every-command).
 
 ## Examples
 

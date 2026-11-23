@@ -46,7 +46,7 @@ Ownership is checked in the dry run **and again immediately before sending**. `-
 | `--account <label\|accountId>` | Account holding the position; default the active account |
 | `--password-stdin` | Master password from stdin; needed only by the modes that sign |
 
-Plus the [global options](../../../../wallet-cli/ts/docs/commands/index.md#global-options-every-command). `--recipient` applies to V3 only; `--token0` / `--token1`, `--fee` and `--deadline` to V4 only. A flag given for the other protocol is `invalid_option`.
+Plus the [global options](../../../../../wallet-cli/ts/docs/commands/index.md#global-options-every-command). `--recipient` applies to V3 only; `--token0` / `--token1`, `--fee` and `--deadline` to V4 only. A flag given for the other protocol is `invalid_option`.
 
 ## Examples
 
@@ -102,4 +102,4 @@ The command waits for confirmation by default and reports `stage: "confirmed"` (
 
 ## See also
 
-[`sunswap remove-liquidity`](remove-liquidity.md) · [`sunswap position-info`](position-info.md) · [`sunswap position-list`](position-list.md) · [machine-interface.md](../../../../wallet-cli/ts/docs/machine-interface.md)
+[`sunswap remove-liquidity`](remove-liquidity.md) · [`sunswap position-info`](position-info.md) · [`sunswap position-list`](position-list.md) · [machine-interface.md](../../../../../wallet-cli/ts/docs/machine-interface.md)

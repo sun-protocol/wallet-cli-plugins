@@ -37,7 +37,7 @@ Before anything is built, the account is checked: one the chain has no record of
 | `--account <label\|accountId>` | Account to buy with; default the active account. Not used by `--quote` |
 | `--password-stdin` | Master password from stdin; needed only when sending |
 
-Plus the [global options](../../../../wallet-cli/ts/docs/commands/index.md#global-options-every-command). `--sign-only` is not offered.
+Plus the [global options](../../../../../wallet-cli/ts/docs/commands/index.md#global-options-every-command). `--sign-only` is not offered.
 
 ## Examples
 
@@ -118,4 +118,4 @@ A non-integer transaction call value built by the SunPump SDK fails with `provid
 
 ## See also
 
-[`sunpump sell`](sell.md) · [`sunpump token-info`](token-info.md) · [`sunswap swap`](../sunswap/swap.md) · [machine-interface.md](../../../../wallet-cli/ts/docs/machine-interface.md)
+[`sunpump sell`](sell.md) · [`sunpump token-info`](token-info.md) · [`sunswap swap`](../sunswap/swap.md) · [machine-interface.md](../../../../../wallet-cli/ts/docs/machine-interface.md)

@@ -27,7 +27,7 @@ Pools ranked by TVL, 24-hour volume, 24-hour fees or APR, from the SunSwap marke
 | Option | Default | Description |
 |---|---|---|
 | `--pool <pool>` | all | A 64-hex pool id for V4 (`0x` prefix stripped for you), the pool contract address otherwise. Mutually exclusive with `--token` |
-| `--token <symbol\|address>` | all | A token in the pool, by symbol or address. Adds `pairPrices`. A symbol resolves against the **official** address book only — this command takes no account, so [`token add`](../../../../wallet-cli/ts/docs/commands/token/add.md) entries do not apply; pass the address instead |
+| `--token <symbol\|address>` | all | A token in the pool, by symbol or address. Adds `pairPrices`. A symbol resolves against the **official** address book only — this command takes no account, so [`token add`](../../../../../wallet-cli/ts/docs/commands/token/add.md) entries do not apply; pass the address instead |
 | `--protocol <name>` | all | `V1`, `V1_5`, `V2`, `V3`, `V4`, `CURVE`. There is no `ALL` here — a pool belongs to one protocol, and "all of them" is omitting the flag |
 | `--min-tvl <usd>` | no filter | Only pools whose TVL (`reserveUsd`) is at least this many USD. A plain non-negative decimal (`100000`, `15963.5`); `-1`, `abc` and `1e5` are `invalid_value`. Applied **before** `--limit` / `--offset`; `0` is the same as omitting it |
 | `--order-by <field>` | `tvl` | `tvl`, `volume-24h`, `fees-24h`, `apr` |
@@ -35,7 +35,7 @@ Pools ranked by TVL, 24-hour volume, 24-hour fees or APR, from the SunSwap marke
 | `--limit <n>` | `20` | Maximum rows |
 | `--offset <n>` | `0` | Rows to skip; must be a multiple of `--limit`, and `--offset` + `--limit` may not exceed 1000 — the data service exposes only the first 1000 rows of each ordering |
 
-Plus the [global options](../../../../wallet-cli/ts/docs/commands/index.md#global-options-every-command). No `--account`: it is rejected with `invalid_option`.
+Plus the [global options](../../../../../wallet-cli/ts/docs/commands/index.md#global-options-every-command). No `--account`: it is rejected with `invalid_option`.
 
 ### `--min-tvl`: filter first, then page
 

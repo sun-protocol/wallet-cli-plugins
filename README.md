@@ -1,6 +1,6 @@
 # wallet-cli SunSwap and SunPump plugins
 
-Two [wallet-cli](../wallet-cli) plugins:
+Two [wallet-cli](../../wallet-cli) plugins:
 
 | Package                                               | Plugin    | Commands                                                                |
 | ----------------------------------------------------- | --------- | ----------------------------------------------------------------------- |
@@ -36,11 +36,12 @@ test/e2e/               end-to-end suite against a wallet-cli build
 ## Requirements
 
 - Node.js 22.23.4+, 24.22.1+ or 26.12.1+.
-- A wallet-cli checkout next to this one (`../wallet-cli`) with the plugin SDK built. The SDK is a
-  `file:` dependency on `../wallet-cli/ts/plugin-sdk`:
+- A wallet-cli checkout two directories up (`../../wallet-cli`, beside the directory that holds this
+  repository) with the plugin SDK built. The SDK is a `file:` dependency on
+  `../../wallet-cli/ts/plugin-sdk`:
 
   ```bash
-  cd ../wallet-cli/ts && npm ci && npm run build:plugin-sdk
+  cd ../../wallet-cli/ts && npm ci && npm run build:plugin-sdk
   ```
 
 ## Build and test
@@ -82,7 +83,7 @@ The per-layer plugin SDK entries, outbound adapters importing `application/` bey
 ports and contracts staying innermost, and imports from `shared/` into a package are checked in review.
 
 `npm run test:e2e` runs the wallet-cli build named by `WALLET_CLI` (default
-`../wallet-cli/ts/dist/index.js`; build it with `npm run build` in `../wallet-cli/ts`).
+`../../wallet-cli/ts/dist/index.js`; build it with `npm run build` in `../../wallet-cli/ts`).
 
 ## Install into wallet-cli
 

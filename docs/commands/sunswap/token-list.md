@@ -10,7 +10,7 @@ wallet-cli sunswap token-list [options]
 
 ## Description
 
-The on-chain DEX token catalogue. This is **not** the local token address book — for that, see [`token list`](../../../../wallet-cli/ts/docs/commands/token/list.md). From the SunSwap market data service, which holds mainnet data only — on Nile or Shasta the command fails with `unsupported_network_capability`.
+The on-chain DEX token catalogue. This is **not** the local token address book — for that, see [`token list`](../../../../../wallet-cli/ts/docs/commands/token/list.md). From the SunSwap market data service, which holds mainnet data only — on Nile or Shasta the command fails with `unsupported_network_capability`.
 
 Each row is a token **within one protocol scope**. The default scope `ALL` reports statistics combined across every protocol; `--protocol V3` reports what happened inside V3 alone. An `ALL` row and a `V3` row for the same token overlap, so they can be listed together and never added together.
 
@@ -28,7 +28,7 @@ There is no `--sort`: the token endpoints expose a sort field but no direction, 
 | `--limit <n>` | `20` | Maximum rows |
 | `--offset <n>` | `0` | Rows to skip; must be a multiple of `--limit`, and `--offset` + `--limit` may not exceed 1000 — the data service exposes only the first 1000 rows of each ordering |
 
-Plus the [global options](../../../../wallet-cli/ts/docs/commands/index.md#global-options-every-command). No `--account`: it is rejected with `invalid_option`.
+Plus the [global options](../../../../../wallet-cli/ts/docs/commands/index.md#global-options-every-command). No `--account`: it is rejected with `invalid_option`.
 
 ## Examples
 
@@ -87,4 +87,4 @@ Tokens (limit 2, offset 0)
 
 ## See also
 
-[`sunswap token-search`](token-search.md) · [`sunswap pool-list`](pool-list.md) · [`token list`](../../../../wallet-cli/ts/docs/commands/token/list.md) · [`sunswap` group](index.md)
+[`sunswap token-search`](token-search.md) · [`sunswap pool-list`](pool-list.md) · [`token list`](../../../../../wallet-cli/ts/docs/commands/token/list.md) · [`sunswap` group](index.md)

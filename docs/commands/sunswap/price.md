@@ -12,7 +12,7 @@ wallet-cli sunswap price [<token>] [options]
 
 Prices come from the SunSwap market data service, which holds mainnet data only — on Nile or Shasta the command fails with `unsupported_network_capability`. Give either a token **symbol** as the positional argument or a comma-separated list of **contract addresses** with `--address` — one or the other, never both.
 
-A symbol is resolved locally, not by the service: `TRX` and `WTRX` are built in, and anything else is looked up in the **official** token address book for the network. The user layer of that book is per-account and this command takes no account, so a symbol added with [`token add`](../../../../wallet-cli/ts/docs/commands/token/add.md) does **not** resolve here; pass its address instead.
+A symbol is resolved locally, not by the service: `TRX` and `WTRX` are built in, and anything else is looked up in the **official** token address book for the network. The user layer of that book is per-account and this command takes no account, so a symbol added with [`token add`](../../../../../wallet-cli/ts/docs/commands/token/add.md) does **not** resolve here; pass its address instead.
 
 A price of `0` is a real answer. The service returns it for any address it has not indexed — an unlisted token, an impersonation, or a plain wallet address — so zero means "not indexed", not "worthless".
 
@@ -24,7 +24,7 @@ The text `Symbol` column is filled from the SunSwap catalogue and is **display o
 |---|---|
 | `--address <addresses>` | Comma-separated token contract addresses; mutually exclusive with the token argument |
 
-Plus the [global options](../../../../wallet-cli/ts/docs/commands/index.md#global-options-every-command). No `--account`: this command reads no wallet, and the flag is rejected with `invalid_option`.
+Plus the [global options](../../../../../wallet-cli/ts/docs/commands/index.md#global-options-every-command). No `--account`: this command reads no wallet, and the flag is rejected with `invalid_option`.
 
 ## Examples
 
@@ -78,4 +78,4 @@ Rows come back in the service's order, which need not match the order given; mat
 
 ## See also
 
-[`sunswap token-list`](token-list.md) · [`token list`](../../../../wallet-cli/ts/docs/commands/token/list.md) · [`sunswap` group](index.md)
+[`sunswap token-list`](token-list.md) · [`token list`](../../../../../wallet-cli/ts/docs/commands/token/list.md) · [`sunswap` group](index.md)
