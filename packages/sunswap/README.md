@@ -56,4 +56,5 @@ router API URLs, `liquidity`), merged over the builtin defaults field by field; 
 
 ## License
 
-[MIT](https://github.com/sun-protocol/wallet-cli-plugins/blob/main/LICENSE)
+[MIT](https://github.com/sun-protocol/wallet-cli-plugins/blob/main/LICENSE). The licences of the third-party packages bundled into `dist/index.mjs` are in
+`dist/THIRD_PARTY_LICENSES.txt`.

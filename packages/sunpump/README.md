@@ -50,4 +50,5 @@ No credentials. The plugin reads the `sunpump` block of a network in wallet-cli'
 
 ## License
 
-[MIT](https://github.com/sun-protocol/wallet-cli-plugins/blob/main/LICENSE)
+[MIT](https://github.com/sun-protocol/wallet-cli-plugins/blob/main/LICENSE). The licences of the third-party packages bundled into `dist/index.mjs` are in
+`dist/THIRD_PARTY_LICENSES.txt`.
