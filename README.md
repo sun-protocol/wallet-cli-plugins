@@ -119,4 +119,4 @@ Builtin defaults: mainnet has every SunSwap and SunPump service; Nile has SunSwa
 
 ## License
 
-LGPL-3.0-or-later, as wallet-cli. See [LICENSE](LICENSE).
+MIT. See [LICENSE](LICENSE).
