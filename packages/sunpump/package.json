@@ -1,0 +1,28 @@
+{
+  "name": "@tron-walletcli/plugin-sunpump",
+  "version": "1.0.0",
+  "description": "SunPump commands for wallet-cli",
+  "type": "module",
+  "license": "LGPL-3.0-or-later",
+  "files": [
+    "dist",
+    "LICENSE"
+  ],
+  "walletCli": {
+    "plugin": {
+      "name": "sunpump",
+      "sdkVersion": "^1.1.0",
+      "entry": "dist/index.mjs",
+      "groups": [
+        {
+          "name": "sunpump",
+          "summary": "Create and trade tokens on the SunPump bonding curve",
+          "description": "Buy and sell SunPump tokens on their bonding curve, before they launch onto SunSwap.",
+          "families": [
+            "tron"
+          ]
+        }
+      ]
+    }
+  }
+}

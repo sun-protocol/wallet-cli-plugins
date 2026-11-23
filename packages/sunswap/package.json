@@ -1,0 +1,28 @@
+{
+  "name": "@tron-walletcli/plugin-sunswap",
+  "version": "1.0.0",
+  "description": "SunSwap commands for wallet-cli",
+  "type": "module",
+  "license": "LGPL-3.0-or-later",
+  "files": [
+    "dist",
+    "LICENSE"
+  ],
+  "walletCli": {
+    "plugin": {
+      "name": "sunswap",
+      "sdkVersion": "^1.1.0",
+      "entry": "dist/index.mjs",
+      "groups": [
+        {
+          "name": "sunswap",
+          "summary": "Swap, manage liquidity, and look up pools, positions and prices on SunSwap",
+          "description": "Add, remove and collect fees on SunSwap liquidity, and look up pools, positions and prices.",
+          "families": [
+            "tron"
+          ]
+        }
+      ]
+    }
+  }
+}
