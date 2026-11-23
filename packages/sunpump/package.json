@@ -1,5 +1,5 @@
 {
-  "name": "@tron-walletcli/plugin-sunpump",
+  "name": "@sun-protocol/wallet-cli-sunpump-plugin",
   "version": "1.0.0",
   "description": "SunPump commands for wallet-cli",
   "type": "module",

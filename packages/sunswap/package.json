@@ -1,5 +1,5 @@
 {
-  "name": "@tron-walletcli/plugin-sunswap",
+  "name": "@sun-protocol/wallet-cli-sunswap-plugin",
   "version": "1.0.0",
   "description": "SunSwap commands for wallet-cli",
   "type": "module",

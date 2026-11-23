@@ -2,10 +2,10 @@
 
 Two [wallet-cli](../../wallet-cli) plugins:
 
-| Package                                               | Plugin    | Commands                                                                |
-| ----------------------------------------------------- | --------- | ----------------------------------------------------------------------- |
-| `packages/sunswap` (`@tron-walletcli/plugin-sunswap`) | `sunswap` | `wallet-cli sunswap ...`: swaps, liquidity, pools, positions, prices    |
-| `packages/sunpump` (`@tron-walletcli/plugin-sunpump`) | `sunpump` | `wallet-cli sunpump ...`: bonding-curve trades, token lookups, launches |
+| Package                                                        | Plugin    | Commands                                                                |
+| -------------------------------------------------------------- | --------- | ----------------------------------------------------------------------- |
+| `packages/sunswap` (`@sun-protocol/wallet-cli-sunswap-plugin`) | `sunswap` | `wallet-cli sunswap ...`: swaps, liquidity, pools, positions, prices    |
+| `packages/sunpump` (`@sun-protocol/wallet-cli-sunpump-plugin`) | `sunpump` | `wallet-cli sunpump ...`: bonding-curve trades, token lookups, launches |
 
 Each package bundles to one `dist/index.mjs` that inlines its dependencies (sun-sdk, tronweb, lossless-json,
 noble), and nothing from the SDK root, which holds types only. It imports the four SDK runtime entries
@@ -95,7 +95,7 @@ wallet-cli plugin list
 ```
 
 A published plugin is installed by its npm package name, for example
-`wallet-cli plugin install @tron-walletcli/plugin-sunswap`.
+`wallet-cli plugin install @sun-protocol/wallet-cli-sunswap-plugin`.
 
 ## Network settings
 
