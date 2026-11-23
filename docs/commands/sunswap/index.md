@@ -70,8 +70,8 @@ wallet-cli sunswap COMMAND
 
 **No `--sign-only`.** A flow of several transactions cannot guarantee offline what order its parts land in. `--dry-run` and `--build-only` need no password and work for a watch-only account; signing uses the software password channel or Ledger approval.
 
-**Ledger** accounts need **Custom contracts** and **Sign by Hash** allowed in the TRON app — see [TRON app settings](../../../../../wallet-cli/ts/docs/guide/ledger.md#tron-app-settings).
+**Ledger** accounts need **Custom contracts** and **Sign by Hash** allowed in the TRON app — see [TRON app settings](https://github.com/tronprotocol/wallet-cli/blob/develop/ts/docs/guide/ledger.md#tron-app-settings).
 
 ## See also
 
-[`sunpump`](../sunpump/index.md) — the SunPump launchpad, whose tokens `swap` also reaches · [`token list`](../../../../../wallet-cli/ts/docs/commands/token/list.md) — the *local* address book, a different thing from the DEX catalogue · [machine-interface.md](../../../../../wallet-cli/ts/docs/machine-interface.md)
+[`sunpump`](../sunpump/index.md) — the SunPump launchpad, whose tokens `swap` also reaches · [`token list`](https://github.com/tronprotocol/wallet-cli/blob/develop/ts/docs/commands/token/list.md) — the *local* address book, a different thing from the DEX catalogue · [machine-interface.md](https://github.com/tronprotocol/wallet-cli/blob/develop/ts/docs/machine-interface.md)

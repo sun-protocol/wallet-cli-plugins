@@ -25,7 +25,7 @@ Everything is read **from the chain** by the position's NFT id, so no account is
 | `--protocol <V3\|V4>` | **Required.** Anything else is `invalid_value` |
 | `--position-id <id>` | **Required.** The position NFT id — the `Position` (`#N`) in [`position-list`](position-list.md) |
 
-Plus the [global options](../../../../../wallet-cli/ts/docs/commands/index.md#global-options-every-command). No `--account`.
+Plus the [global options](https://github.com/tronprotocol/wallet-cli/blob/develop/ts/docs/commands/index.md#global-options-every-command). No `--account`.
 
 ## Examples
 

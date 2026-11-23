@@ -67,7 +67,7 @@ A V4 withdrawal needs **both** `--position-id` and `--token0` / `--token1`. The 
 | `--account <label\|accountId>` | Account to withdraw for; default the active account |
 | `--password-stdin` | Master password from stdin; needed only by the modes that sign |
 
-Plus the [global options](../../../../../wallet-cli/ts/docs/commands/index.md#global-options-every-command). `--sign-only` is not offered in this group.
+Plus the [global options](https://github.com/tronprotocol/wallet-cli/blob/develop/ts/docs/commands/index.md#global-options-every-command). `--sign-only` is not offered in this group.
 
 ## Examples
 
@@ -200,4 +200,4 @@ The command waits for confirmation by default and reports `stage: "confirmed"` (
 
 ## See also
 
-[`sunswap add-liquidity`](add-liquidity.md) · [`sunswap collect-fees`](collect-fees.md) · [`sunswap position-info`](position-info.md) · [machine-interface.md](../../../../../wallet-cli/ts/docs/machine-interface.md)
+[`sunswap add-liquidity`](add-liquidity.md) · [`sunswap collect-fees`](collect-fees.md) · [`sunswap position-info`](position-info.md) · [machine-interface.md](https://github.com/tronprotocol/wallet-cli/blob/develop/ts/docs/machine-interface.md)

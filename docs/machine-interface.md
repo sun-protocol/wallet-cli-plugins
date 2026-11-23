@@ -1,6 +1,6 @@
 # Machine interface: SunSwap and SunPump
 
-What the `sunswap` and `sunpump` plugins add to the wallet-cli machine contract. The envelope, exit codes, global options, time limit, `--wait` / `--no-wait`, dry run and unknown-outcome rules are those of [wallet-cli's machine interface](../../../wallet-cli/ts/docs/machine-interface.md); this page covers only what is specific to these two plugins. Each command's fields are on its [reference page](commands/index.md).
+What the `sunswap` and `sunpump` plugins add to the wallet-cli machine contract. The envelope, exit codes, global options, time limit, `--wait` / `--no-wait`, dry run and unknown-outcome rules are those of [wallet-cli's machine interface](https://github.com/tronprotocol/wallet-cli/blob/develop/ts/docs/machine-interface.md); this page covers only what is specific to these two plugins. Each command's fields are on its [reference page](commands/index.md).
 
 Every envelope of these commands carries `meta.plugin` with the plugin's `name` and `version`.
 
@@ -57,7 +57,7 @@ The error carries `error.details.outcome: "unknown"`. Reconcile with `sunpump to
 
 **A command may send several transactions.** The `sunswap` liquidity commands, a router `sunswap swap` that spends a token, and a first `sunpump sell` approve before they act, and the approval must be on chain before the call that spends it. Each approval's txid is in `data.approvalTxIds`, in the order sent, beside the main `txId`.
 
-- **Waiting.** Approvals always wait for confirmation, also with `--no-wait` (which applies only to the main transaction). The approvals and the main transaction share the command's [time limit](../../../wallet-cli/ts/docs/machine-interface.md#time-limit---timeout); an approval that does not confirm in time stops the command with `timeout` (exit 1) before the next step.
+- **Waiting.** Approvals always wait for confirmation, also with `--no-wait` (which applies only to the main transaction). The approvals and the main transaction share the command's [time limit](https://github.com/tronprotocol/wallet-cli/blob/develop/ts/docs/machine-interface.md#time-limit---timeout); an approval that does not confirm in time stops the command with `timeout` (exit 1) before the next step.
 - **An approval's wait stops on an error.** When the error cannot be retried unchanged, the command stops with that error's code, the approval's id in `error.details.txId` and in `error.details.approvalTxIds`, and `outcome: "unknown"`.
 - **A later step fails** — a confirmation timeout, another approval, the Permit2 signature, or the main call. The original error code is kept and `error.details.approvalTxIds` lists the approvals already submitted (text errors list them too). They are separate transactions and are not rolled back; a listed id records submission, not success, so check its receipt before retrying.
 - **Re-running is safe:** an allowance that already suffices is not approved again.

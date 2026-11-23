@@ -48,7 +48,7 @@ Before anything is approved, the account is checked: one the chain has no record
 | `--account <label\|accountId>` | Account to sell from; default the active account. Not used by `--quote` |
 | `--password-stdin` | Master password from stdin; needed only when sending |
 
-Plus the [global options](../../../../../wallet-cli/ts/docs/commands/index.md#global-options-every-command). `--sign-only` is not offered.
+Plus the [global options](https://github.com/tronprotocol/wallet-cli/blob/develop/ts/docs/commands/index.md#global-options-every-command). `--sign-only` is not offered.
 
 ## Examples
 
@@ -134,4 +134,4 @@ A non-integer transaction call value built by the SunPump SDK fails with `provid
 
 ## See also
 
-[`sunpump buy`](buy.md) · [`sunpump token-info`](token-info.md) · [`sunswap swap`](../sunswap/swap.md) · [machine-interface.md](../../../../../wallet-cli/ts/docs/machine-interface.md)
+[`sunpump buy`](buy.md) · [`sunpump token-info`](token-info.md) · [`sunswap swap`](../sunswap/swap.md) · [machine-interface.md](https://github.com/tronprotocol/wallet-cli/blob/develop/ts/docs/machine-interface.md)

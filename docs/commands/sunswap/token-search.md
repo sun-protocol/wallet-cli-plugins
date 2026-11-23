@@ -28,7 +28,7 @@ An empty or whitespace keyword is refused rather than sent: the service reads it
 | `--limit <n>` | `20` | Maximum rows |
 | `--offset <n>` | `0` | Rows to skip; must be a multiple of `--limit`, and `--offset` + `--limit` may not exceed 1000 — the data service exposes only the first 1000 rows of this listing |
 
-Plus the [global options](../../../../../wallet-cli/ts/docs/commands/index.md#global-options-every-command). No `--account`: it is rejected with `invalid_option`.
+Plus the [global options](https://github.com/tronprotocol/wallet-cli/blob/develop/ts/docs/commands/index.md#global-options-every-command). No `--account`: it is rejected with `invalid_option`.
 
 ## Examples
 

@@ -64,14 +64,14 @@ The token side goes through Permit2 in two layers:
 - The token's allowance **to Permit2** is **unlimited**. An existing allowance that covers the deposit is reused; otherwise an unlimited approval is sent first, shown as `Allowance  unlimited`.
 - The **Permit2 grant** the deposit signs is for **exactly this deposit's ceiling** and lasts **one hour**. It travels inside the deposit's own transaction. JSON lists the grants under `permits[]`.
 
-Because the deposit carries its signed grant, **`--build-only` is refused** on a V4 deposit that still needs one, and a dry run cannot price the deposit itself (`feeCovers` is `approvals` or `none`, with `feeUnavailableReason`). **Ledger** signs the grant by hash; see [TRON app settings](../../../../../wallet-cli/ts/docs/guide/ledger.md#tron-app-settings).
+Because the deposit carries its signed grant, **`--build-only` is refused** on a V4 deposit that still needs one, and a dry run cannot price the deposit itself (`feeCovers` is `approvals` or `none`, with `feeUnavailableReason`). **Ledger** signs the grant by hash; see [TRON app settings](https://github.com/tronprotocol/wallet-cli/blob/develop/ts/docs/guide/ledger.md#tron-app-settings).
 
 ## Options
 
 | Option | Description |
 |---|---|
 | `--protocol <V2\|V3\|V4>` | **Required** |
-| `--token0 <token>` / `--token1 <token>` | The pair, symbol or contract address. Refused with `--position-id` on V3; **required** with it on V4, where they are checked against the position. A symbol resolves against the account's [token book](../../../../../wallet-cli/ts/docs/commands/token/index.md); one matching several entries is `ambiguous_token_symbol` |
+| `--token0 <token>` / `--token1 <token>` | The pair, symbol or contract address. Refused with `--position-id` on V3; **required** with it on V4, where they are checked against the position. A symbol resolves against the account's [token book](https://github.com/tronprotocol/wallet-cli/blob/develop/ts/docs/commands/token/index.md); one matching several entries is `ambiguous_token_symbol` |
 | `--position-id <id>` | Add to this existing position; must be held by this account (V3 and V4) |
 | `--amount0 <n>` / `--amount1 <n>` | Amounts in whole tokens. Give one, the other, or both |
 | `--min0 <n>` / `--min1 <n>` | Least to accept depositing. Default: V2 95% of the computed amount, V3 `0`. **Refused on V4** |
@@ -92,7 +92,7 @@ Because the deposit carries its signed grant, **`--build-only` is refused** on a
 | `--account <label\|accountId>` | Account to deposit from; default the active account |
 | `--password-stdin` | Master password from stdin; needed only by the modes that sign |
 
-Plus the [global options](../../../../../wallet-cli/ts/docs/commands/index.md#global-options-every-command). A flag outside its protocol or scenario is `invalid_option`, never silently ignored. `--sign-only` is not offered in this group.
+Plus the [global options](https://github.com/tronprotocol/wallet-cli/blob/develop/ts/docs/commands/index.md#global-options-every-command). A flag outside its protocol or scenario is `invalid_option`, never silently ignored. `--sign-only` is not offered in this group.
 
 ## Examples
 
@@ -291,4 +291,4 @@ echo "$PW" | wallet-cli sunswap add-liquidity --protocol V4 --position-id 188 --
 
 ## See also
 
-[`sunswap remove-liquidity`](remove-liquidity.md) · [`sunswap collect-fees`](collect-fees.md) · [`sunswap position-info`](position-info.md) · [`sunswap pool-list`](pool-list.md) · [machine-interface.md](../../../../../wallet-cli/ts/docs/machine-interface.md)
+[`sunswap remove-liquidity`](remove-liquidity.md) · [`sunswap collect-fees`](collect-fees.md) · [`sunswap position-info`](position-info.md) · [`sunswap pool-list`](pool-list.md) · [machine-interface.md](https://github.com/tronprotocol/wallet-cli/blob/develop/ts/docs/machine-interface.md)

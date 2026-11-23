@@ -29,7 +29,7 @@ The output names the market (`Market` in text, `market` in JSON), because it cha
 
 ### Naming the tokens
 
-Each token is a contract address or a symbol. `TRX` and `WTRX` are built in; any other symbol is looked up, case-insensitively, in the [token address book](../../../../../wallet-cli/ts/docs/commands/token/index.md) of the account this command uses (`--account`, else the active account) — the official entries plus any added with [`token add`](../../../../../wallet-cli/ts/docs/commands/token/add.md). `--quote` reads the same book, so a quote and the execution it previews name the same token.
+Each token is a contract address or a symbol. `TRX` and `WTRX` are built in; any other symbol is looked up, case-insensitively, in the [token address book](https://github.com/tronprotocol/wallet-cli/blob/develop/ts/docs/commands/token/index.md) of the account this command uses (`--account`, else the active account) — the official entries plus any added with [`token add`](https://github.com/tronprotocol/wallet-cli/blob/develop/ts/docs/commands/token/add.md). `--quote` reads the same book, so a quote and the execution it previews name the same token.
 
 - A symbol matching **more than one** entry is refused with `ambiguous_token_symbol` (exit 2), and the message lists every candidate address. One is never picked for you: a user-added token calling itself `USDT` is exactly how an impersonation would reach a trade.
 - A symbol matching nothing is `unsupported_token` (exit 2): pass the contract address, or add it with `token add`.
@@ -49,7 +49,7 @@ If the account already holds a Permit2 grant to the router that covers the trade
 
 Then the swap itself. Before the Permit2 grant is signed, its token, amount, spender, chain and expiry are checked; a mismatch fails with `permit_mismatch` without signing that grant. After signing, the recovered signer is checked; a mismatch fails with `signing_rejected`. The encoded swap is checked against the quote before it is sent; a mismatch fails with `router_call_mismatch` and the swap is not sent. If an approval went out before a later step failed, it remains on chain and its ID is in `error.details.approvalTxIds`; re-running reuses a sufficient allowance.
 
-**Ledger** signs the Permit2 grant by hash, so the device shows a hash rather than the token and amount — check those in the CLI's preview. The TRON app needs **Custom contracts** and **Sign by Hash** allowed; see [TRON app settings](../../../../../wallet-cli/ts/docs/guide/ledger.md#tron-app-settings).
+**Ledger** signs the Permit2 grant by hash, so the device shows a hash rather than the token and amount — check those in the CLI's preview. The TRON app needs **Custom contracts** and **Sign by Hash** allowed; see [TRON app settings](https://github.com/tronprotocol/wallet-cli/blob/develop/ts/docs/guide/ledger.md#tron-app-settings).
 
 ### What is checked before anything is spent
 
@@ -97,7 +97,7 @@ For a swap spending **TRX** it prices the swap itself. For a swap spending a **t
 | `--account <label\|accountId>` | Account to trade from; default the active account. `--quote` reads the same account's token book |
 | `--password-stdin` | Master password from stdin (fd 0); needed only by the modes that sign |
 
-Plus the [global options](../../../../../wallet-cli/ts/docs/commands/index.md#global-options-every-command). `--sign-only` is not offered in this group.
+Plus the [global options](https://github.com/tronprotocol/wallet-cli/blob/develop/ts/docs/commands/index.md#global-options-every-command). `--sign-only` is not offered in this group.
 
 ## Examples
 
@@ -274,4 +274,4 @@ The command waits for confirmation by default and reports `stage: "confirmed"` (
 
 ## See also
 
-[`sunpump buy`](../sunpump/buy.md) · [`sunpump sell`](../sunpump/sell.md) · [`sunswap price`](price.md) · [`sunswap` group](index.md) · [machine-interface.md](../../../../../wallet-cli/ts/docs/machine-interface.md)
+[`sunpump buy`](../sunpump/buy.md) · [`sunpump sell`](../sunpump/sell.md) · [`sunswap price`](price.md) · [`sunswap` group](index.md) · [machine-interface.md](https://github.com/tronprotocol/wallet-cli/blob/develop/ts/docs/machine-interface.md)

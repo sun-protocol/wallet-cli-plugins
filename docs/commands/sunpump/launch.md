@@ -15,7 +15,7 @@ wallet-cli sunpump launch --name <name> --symbol <symbol> --description <text>
 
 **The new token is not owned by you.** SunPump creates it server-side and chooses its creator — the token's `owner` — itself. That is not your active account, nor any account in this wallet. You pay no fee, you sign nothing, and the token is not yours to move: afterwards you trade it on the curve with [`sunpump buy`](buy.md) and [`sunpump sell`](sell.md), exactly like anyone else's SunPump token.
 
-Nothing is signed locally, so the command resolves no account and takes no `--account` and no password. There is no transaction of this CLI's making — the receipt's `createTxHash` is the service's, and whether it is on chain yet is a question for [`tx info`](../../../../../wallet-cli/ts/docs/commands/tx/info.md).
+Nothing is signed locally, so the command resolves no account and takes no `--account` and no password. There is no transaction of this CLI's making — the receipt's `createTxHash` is the service's, and whether it is on chain yet is a question for [`tx info`](https://github.com/tronprotocol/wallet-cli/blob/develop/ts/docs/commands/tx/info.md).
 
 The token starts in status `CREATED`, on the curve. It moves to SunSwap only once the curve fills; the command's name is the service's, and the receipt says what actually happened.
 
@@ -23,7 +23,7 @@ The token starts in status `CREATED`, on the curve. It moves to SunSwap only onc
 
 **A launch is real and permanent.** There is no undo and no testnet: the group is mainnet only. Use `--dry-run` first.
 
-**A launch that does not answer may still have happened.** SunPump deploys the token before it replies, so once the request may have reached it, every failure short of SunPump saying no — no reply within `--timeout`, a 5xx, a dropped connection, a reply that does not parse or names no token — fails with `launch_outcome_unknown` rather than `timeout` or `provider_error`, with [`error.details.outcome: "unknown"`](../../../../../wallet-cli/ts/docs/machine-interface.md#unknown-outcome-errordetailsoutcome). The token may exist. Run `sunpump token-search <symbol>` and check for it before you launch again: a second launch is a second, permanent token.
+**A launch that does not answer may still have happened.** SunPump deploys the token before it replies, so once the request may have reached it, every failure short of SunPump saying no — no reply within `--timeout`, a 5xx, a dropped connection, a reply that does not parse or names no token — fails with `launch_outcome_unknown` rather than `timeout` or `provider_error`, with [`error.details.outcome: "unknown"`](https://github.com/tronprotocol/wallet-cli/blob/develop/ts/docs/machine-interface.md#unknown-outcome-errordetailsoutcome). The token may exist. Run `sunpump token-search <symbol>` and check for it before you launch again: a second launch is a second, permanent token.
 
 `--dry-run` sends nothing to the create endpoint. It validates the options, reads the logo file, and prints the request that would be made. Because the creator is not known until the service picks one, the preview shows the fact instead of an address.
 
@@ -43,7 +43,7 @@ The token starts in status `CREATED`, on the curve. It moves to SunSwap only onc
 
 A logo is optional; without one the token is created without one, and the dry run says so. An option left out is omitted from the request, not sent empty.
 
-Plus the [global options](../../../../../wallet-cli/ts/docs/commands/index.md#global-options-every-command). No `--account`, `--wait`, or `--no-wait`: nothing is signed locally and no transaction comes back to wait for, so they are refused with `invalid_option`.
+Plus the [global options](https://github.com/tronprotocol/wallet-cli/blob/develop/ts/docs/commands/index.md#global-options-every-command). No `--account`, `--wait`, or `--no-wait`: nothing is signed locally and no transaction comes back to wait for, so they are refused with `invalid_option`.
 
 ## Examples
 
