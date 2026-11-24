@@ -88,7 +88,7 @@ Identical to [`token-list`](token-list.md): `data.tokens[]`, with `meta.paginati
 
 ## Exit status
 
-`0` success · `1` execution failure (`provider_error`, `provider_rate_limited`, `timeout`) · `2` usage error (`missing_option` — no keyword; `invalid_value` — an empty keyword, an unknown ordering, or an `--offset` that is not a multiple of `--limit`; `limit_exceeded`; `invalid_option` — an unknown flag such as `--dlive`; `unsupported_network_capability` off mainnet; `family_mismatch` on an EVM network).
+`0` success · `1` execution failure (`provider_error`, `provider_rate_limited`, `timeout`) · `2` usage error (`missing_option` — no keyword; `invalid_value` — an empty keyword, an unknown ordering, or an `--offset` that is not a multiple of `--limit`; `limit_exceeded`; `invalid_option` — an unknown flag such as `--dlive`; `unsupported_network_capability` on a network without `sunpump.apiBaseUrl` — off mainnet with the built-in configuration; `family_mismatch` on an EVM network).
 
 ## See also
 

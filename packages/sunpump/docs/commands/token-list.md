@@ -83,7 +83,7 @@ Tokens (limit 3, offset 0)
 
 ## Exit status
 
-`0` success · `1` execution failure (`provider_error`, `provider_rate_limited`, `timeout`) · `2` usage error (`invalid_option` — an `--order-by` or `--sort` other than `created` / `desc` with `--owner`; `invalid_value` — an unknown ordering or an `--offset` that is not a multiple of `--limit`; `limit_exceeded` — `--limit` above 50; `invalid_address`; `unsupported_network_capability` off mainnet; `family_mismatch` on an EVM network).
+`0` success · `1` execution failure (`provider_error`, `provider_rate_limited`, `timeout`) · `2` usage error (`invalid_option` — an `--order-by` or `--sort` other than `created` / `desc` with `--owner`; `invalid_value` — an unknown ordering or an `--offset` that is not a multiple of `--limit`; `limit_exceeded` — `--limit` above 50; `invalid_address`; `unsupported_network_capability` on a network without `sunpump.apiBaseUrl` — off mainnet with the built-in configuration; `family_mismatch` on an EVM network).
 
 ## See also
 
