@@ -62,7 +62,7 @@ wallet-cli sunswap COMMAND
 
 **A command may send several transactions.** Approvals are sent and confirmed before the call that spends them — always, also with `--no-wait`. The approvals and the main call share the command's `--timeout`. If an approval does not confirm in time the command stops with `timeout` before anything depends on it. If a later step fails, the approvals stay on chain and their IDs are listed in `error.details.approvalTxIds` (and in the text error); check them before retrying. Re-running is safe: an allowance that already suffices is not approved again.
 
-**A dry run before an approval prices the approval only.** The deposit, withdrawal or swap itself cannot be simulated until its allowance is on chain, so the dry run says `Fee (est, approvals only)` and JSON carries `feeCovers: "approvals"`. See [fee is an estimate](../../../../docs/machine-interface.md#fee-and-feecovers).
+**A dry run before an approval prices the approval only.** The deposit, withdrawal or swap itself cannot be simulated until its allowance is on chain, so the dry run says `Fee (est, approvals only)` and JSON carries `feeCovers: "approvals"`. See [fee is an estimate](../machine-interface.md#fee-and-feecovers).
 
 **A fee estimate is a lower bound.** TRON prices a call by simulating it against current state, and the real execution writes storage the simulation does not. `--fee-limit` defaults to a constant (`100000000` SUN) and is never derived from the estimate.
 
