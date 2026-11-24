@@ -2,10 +2,10 @@
 
 Two [wallet-cli](https://github.com/tronprotocol/wallet-cli) plugins:
 
-| Package                                                        | Plugin    | Commands                                                                |
-| -------------------------------------------------------------- | --------- | ----------------------------------------------------------------------- |
-| `packages/sunswap` (`@sun-protocol/wallet-cli-sunswap-plugin`) | `sunswap` | `wallet-cli sunswap ...`: swaps, liquidity, pools, positions, prices    |
-| `packages/sunpump` (`@sun-protocol/wallet-cli-sunpump-plugin`) | `sunpump` | `wallet-cli sunpump ...`: bonding-curve trades, token lookups, launches |
+| Package                                                        | Plugin                                               | Commands                                                                |
+| -------------------------------------------------------------- | ---------------------------------------------------- | ----------------------------------------------------------------------- |
+| `packages/sunswap` (`@sun-protocol/wallet-cli-sunswap-plugin`) | [`sunswap`](packages/sunswap/docs/commands/index.md) | `wallet-cli sunswap ...`: swaps, liquidity, pools, positions, prices    |
+| `packages/sunpump` (`@sun-protocol/wallet-cli-sunpump-plugin`) | [`sunpump`](packages/sunpump/docs/commands/index.md) | `wallet-cli sunpump ...`: bonding-curve trades, token lookups, launches |
 
 Each package bundles to one `dist/index.mjs` that inlines its dependencies (sun-sdk, tronweb, lossless-json,
 noble), and nothing from the SDK root, which holds types only. It imports the four SDK runtime entries
@@ -27,9 +27,9 @@ packages/<name>/
   application/          use cases, ports and capability predicates
   adapters/inbound/     commands (one Zod schema each) and text formatters
   adapters/outbound/    SunSwap / SunPump APIs and contracts
+  docs/commands/        command reference
+  docs/machine-interface.md  what the plugin adds to the wallet-cli machine contract
 shared/                 source bundled into both packages
-docs/commands/          command reference
-docs/machine-interface.md  what the plugins add to the wallet-cli machine contract
 test/e2e/               end-to-end suite against a wallet-cli build
 ```
 

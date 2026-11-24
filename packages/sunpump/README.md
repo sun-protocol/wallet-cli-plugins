@@ -32,15 +32,15 @@ wallet-cli plugin install @sun-protocol/wallet-cli-sunpump-plugin
 
 | Command | What it does |
 |---|---|
-| [`sunpump buy`](https://github.com/sun-protocol/wallet-cli-plugins/blob/main/docs/commands/sunpump/buy.md) | Buy a token on the SunPump bonding curve |
-| [`sunpump token-list`](https://github.com/sun-protocol/wallet-cli-plugins/blob/main/docs/commands/sunpump/token-list.md) | List tokens on the SunPump launchpad |
-| [`sunpump token-info`](https://github.com/sun-protocol/wallet-cli-plugins/blob/main/docs/commands/sunpump/token-info.md) | Show full details of one SunPump token |
-| [`sunpump token-search`](https://github.com/sun-protocol/wallet-cli-plugins/blob/main/docs/commands/sunpump/token-search.md) | Search SunPump tokens by symbol or name |
-| [`sunpump sell`](https://github.com/sun-protocol/wallet-cli-plugins/blob/main/docs/commands/sunpump/sell.md) | Sell a token on the SunPump bonding curve |
-| [`sunpump launch`](https://github.com/sun-protocol/wallet-cli-plugins/blob/main/docs/commands/sunpump/launch.md) | Create a new token on the bonding curve |
+| [`sunpump buy`](https://github.com/sun-protocol/wallet-cli-plugins/blob/main/packages/sunpump/docs/commands/buy.md) | Buy a token on the SunPump bonding curve |
+| [`sunpump token-list`](https://github.com/sun-protocol/wallet-cli-plugins/blob/main/packages/sunpump/docs/commands/token-list.md) | List tokens on the SunPump launchpad |
+| [`sunpump token-info`](https://github.com/sun-protocol/wallet-cli-plugins/blob/main/packages/sunpump/docs/commands/token-info.md) | Show full details of one SunPump token |
+| [`sunpump token-search`](https://github.com/sun-protocol/wallet-cli-plugins/blob/main/packages/sunpump/docs/commands/token-search.md) | Search SunPump tokens by symbol or name |
+| [`sunpump sell`](https://github.com/sun-protocol/wallet-cli-plugins/blob/main/packages/sunpump/docs/commands/sell.md) | Sell a token on the SunPump bonding curve |
+| [`sunpump launch`](https://github.com/sun-protocol/wallet-cli-plugins/blob/main/packages/sunpump/docs/commands/launch.md) | Create a new token on the bonding curve |
 
 `wallet-cli sunpump <command> --help` shows the options of each command. What the plugin adds to wallet-cli's
-JSON output and error codes is in [machine-interface.md](https://github.com/sun-protocol/wallet-cli-plugins/blob/main/docs/machine-interface.md).
+JSON output and error codes is in [machine-interface.md](https://github.com/sun-protocol/wallet-cli-plugins/blob/main/packages/sunpump/docs/machine-interface.md).
 
 ## Credentials and settings
 

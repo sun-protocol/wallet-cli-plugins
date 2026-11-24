@@ -4,7 +4,9 @@ Create and trade tokens on the SunPump bonding curve.
 
 `buy` and `sell` sign and broadcast; `launch` creates a token through the SunPump service and signs nothing; the three queries read the launchpad service and need no account.
 
-> **TRON mainnet only.** On Nile or Shasta every command in the group fails with `unsupported_network_capability` (exit 2), and the message names the network that works. On an EVM network they fail with `family_mismatch`.
+> **TRON mainnet only.** On Nile or Shasta every command in the group fails with `unsupported_network_capability` (exit 2), and the message names the network that works. On an EVM network they fail with `family_mismatch` before any node call.
+
+Availability is per network config, not per build: `sunpump buy` / `sell` need `sunpump.curve: true`, and the other `sunpump` commands need `sunpump.apiBaseUrl`. Contract addresses come from the SunSwap / SunPump SDK, not from config.
 
 The examples on these pages trade from accounts labelled `lp` and `jh`. Pass your own with `--account`, or leave it out to use the active account.
 

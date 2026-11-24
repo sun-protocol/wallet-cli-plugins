@@ -12,6 +12,8 @@ The group has three kinds of command:
 >
 > **Not every TRON network has every command.** The six market queries and `swap` are **mainnet only** — on Nile or Shasta they fail with `unsupported_network_capability` (exit 2), and the message names the network that works. `position-info` and the three liquidity commands talk to contracts instead, so they work on **`tron` and `nile`** (`position-info` shows USD values on mainnet only). None of the group runs on Shasta.
 
+Availability is per network config, not per build: the market queries need `sunswap.marketApiBaseUrl`, `swap` needs `sunswap.routerApiBaseUrl` or `sunpump.curve: true`, and the liquidity commands and `position-info` need `sunswap.liquidity: true`. Contract addresses come from the SunSwap / SunPump SDK, not from config.
+
 The examples on these pages use four example accounts by label: `main` and `led` on Nile, `lp` and `jh` on mainnet. Pass your own with `--account`, or leave it out to use the active account.
 
 ## Synopsis
