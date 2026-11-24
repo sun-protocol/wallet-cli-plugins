@@ -10,7 +10,7 @@ wallet-cli sunswap position-list [options]
 
 ## Description
 
-Positions come from the SunSwap market data service, which holds mainnet data only — on Nile or Shasta the command fails with `unsupported_network_capability`, so a position opened on Nile is found from its `add-liquidity` receipt instead.
+Positions come from the SunSwap market data service, which holds mainnet data only — with the built-in configuration ([availability](index.md)), on Nile or Shasta the command fails with `unsupported_network_capability`, so a position opened on Nile is found from its `add-liquidity` receipt instead.
 
 This is the entry point to the liquidity commands: the `Position` column is the id that `add-liquidity`, `remove-liquidity`, `collect-fees` and `position-info` take as `--position-id`.
 

@@ -16,7 +16,7 @@ wallet-cli sunswap remove-liquidity --protocol <V2|V3|V4> --liquidity <n>
 
 **V2** burns LP tokens and returns both sides at the pool's current ratio. **V3** and **V4** withdraw from a position you hold.
 
-Works on **`tron` and `nile`**; on Shasta it fails with `unsupported_network_capability`, on an EVM network with `family_mismatch`.
+With the built-in configuration ([availability](index.md)) it works on **`tron` and `nile`**; on Shasta it fails with `unsupported_network_capability`, on an EVM network with `family_mismatch`.
 
 It is not a mirror image of adding:
 

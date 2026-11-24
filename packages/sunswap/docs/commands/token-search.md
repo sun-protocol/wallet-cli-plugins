@@ -10,7 +10,7 @@ wallet-cli sunswap token-search <keyword> [options]
 
 ## Description
 
-Mainnet only, like every SunSwap market query: on Nile or Shasta the command fails with `unsupported_network_capability`.
+Mainnet only with the built-in configuration, like every SunSwap market query ([availability](index.md)): on Nile or Shasta the command then fails with `unsupported_network_capability`.
 
 Matching is a case-insensitive **substring match on the token symbol**; names are not matched. A full contract address matches exactly.
 

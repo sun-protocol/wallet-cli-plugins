@@ -10,7 +10,7 @@ wallet-cli sunswap pool-search <keyword> [options]
 
 ## Description
 
-Mainnet only, like every SunSwap market query: on Nile or Shasta the command fails with `unsupported_network_capability`.
+Mainnet only with the built-in configuration, like every SunSwap market query ([availability](index.md)): on Nile or Shasta the command then fails with `unsupported_network_capability`.
 
 Matching is a case-insensitive **substring match on the symbols of the tokens in the pool**; token names are not matched. Space-separated words must all match, in any order — `"TRX USDT"` and `"USDT TRX"` give the same result. A full pool contract address, or a V4 64-hex pool id, matches exactly; a `0x` prefix is stripped for you, since the service will not match one that carries it.
 

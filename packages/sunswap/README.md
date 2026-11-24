@@ -4,9 +4,10 @@
 TRON. The plugin swaps tokens, adds and removes SunSwap liquidity and collects its fees, and looks up pools,
 positions, tokens and prices.
 
-It needs wallet-cli with plugin support ([Requirements](#requirements)) and a TRON network: the market
-queries and `swap` run on mainnet, the liquidity commands and `position-info` on mainnet and Nile. No
-credentials; the settings are in [Credentials and settings](#credentials-and-settings).
+It needs wallet-cli with plugin support ([Requirements](#requirements)) and a TRON network. With the
+built-in configuration the market queries and `swap` run on mainnet, the liquidity commands and
+`position-info` on mainnet and Nile; a network's settings change that. No credentials; the settings are in
+[Credentials and settings](#credentials-and-settings).
 
 ## Requirements
 

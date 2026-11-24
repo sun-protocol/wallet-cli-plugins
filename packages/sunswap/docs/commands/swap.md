@@ -14,7 +14,7 @@ wallet-cli sunswap swap <tokenIn> <tokenOut> <amountIn>
 
 Spends `<amountIn>` whole tokens of `<tokenIn>` for as much `<tokenOut>` as the market gives.
 
-**Mainnet only.** On Nile or Shasta the command fails with `unsupported_network_capability` (exit 2); on an EVM network, with `family_mismatch`.
+**Mainnet only** with the built-in configuration ([availability](index.md)). On Nile or Shasta the command then fails with `unsupported_network_capability` (exit 2); on an EVM network, with `family_mismatch`.
 
 ### The market is chosen first
 

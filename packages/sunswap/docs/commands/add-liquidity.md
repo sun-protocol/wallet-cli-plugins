@@ -19,7 +19,7 @@ wallet-cli sunswap add-liquidity --protocol <V2|V3|V4>
 
 **V2** adds at the pool's current ratio and returns LP tokens. **V3** mints a position NFT over a price range, or adds to one you already hold with `--position-id`. **V4** also mints or adds to a position, but names its pool by its full key (below).
 
-Works on **`tron` and `nile`**; on Shasta it fails with `unsupported_network_capability`, on an EVM network with `family_mismatch`.
+With the built-in configuration ([availability](index.md)) it works on **`tron` and `nile`**; on Shasta it fails with `unsupported_network_capability`, on an EVM network with `family_mismatch`.
 
 **Give one amount and the other is derived** — from the pool's reserves on V2, from the range and the current price on V3 and V4. Give both to deposit exact amounts. A pool that holds nothing has no ratio to derive from, so the first deposit into one must name both sides.
 
@@ -27,7 +27,7 @@ Works on **`tron` and `nile`**; on Shasta it fails with `unsupported_network_cap
 
 **Approvals come first.** On V2 and V3, each token side is approved for **exactly the amount this deposit needs**; the approval is sent, confirmed and re-read before the deposit follows. The router consumes it, so a repeat deposit needs a fresh one. V4 is different — see [Approvals on V4](#approvals-on-v4). A TRX side never needs approving. If an approval went out and a later step failed, its ID is in `error.details.approvalTxIds` and the approval stays on chain.
 
-**A new position's id exists only in the confirmed receipt.** The contract assigns it during execution, so it is reported unless you pass `--no-wait` ([`position-list`](position-list.md) is mainnet only). Once you have it, [`position-info`](position-info.md) reads the position on either network.
+**A new position's id exists only in the confirmed receipt.** The contract assigns it during execution, so it is reported unless you pass `--no-wait` ([`position-list`](position-list.md) is mainnet only with the built-in configuration). Once you have it, [`position-info`](position-info.md) reads the position on either network.
 
 **A V3 deposit that rounds to zero liquidity is refused.** The command checks the computed liquidity, not the pool's trading history, and fails with `invalid_value` before estimating or sending. At the minimum or maximum representable tick, the message identifies the pool's price-bound state; otherwise it asks for a wider range or a larger deposit.
 

@@ -10,7 +10,7 @@ wallet-cli sunswap pool-list [options]
 
 ## Description
 
-Pools ranked by TVL, 24-hour volume, 24-hour fees or APR, from the SunSwap market data service. **Mainnet only**: on Nile or Shasta the command fails with `unsupported_network_capability`.
+Pools ranked by TVL, 24-hour volume, 24-hour fees or APR, from the SunSwap market data service. **Mainnet only** with the built-in configuration ([availability](index.md)): on Nile or Shasta the command then fails with `unsupported_network_capability`.
 
 **A V4 pool id is not a contract address.** V4 pools share a single pool manager, so a V4 pool is identified by a 64-hex id. The `Pool` column prints it in full and never truncates it — a shortened identifier is one nobody can paste into the next command. Read `protocol` before treating a `poolAddress` as a contract.
 

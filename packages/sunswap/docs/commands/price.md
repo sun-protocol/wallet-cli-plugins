@@ -10,7 +10,7 @@ wallet-cli sunswap price [<token>] [options]
 
 ## Description
 
-Prices come from the SunSwap market data service, which holds mainnet data only — on Nile or Shasta the command fails with `unsupported_network_capability`. Give either a token **symbol** as the positional argument or a comma-separated list of **contract addresses** with `--address` — one or the other, never both.
+Prices come from the SunSwap market data service, which holds mainnet data only — with the built-in configuration ([availability](index.md)), on Nile or Shasta the command fails with `unsupported_network_capability`. Give either a token **symbol** as the positional argument or a comma-separated list of **contract addresses** with `--address` — one or the other, never both.
 
 A symbol is resolved locally, not by the service: `TRX` and `WTRX` are built in, and anything else is looked up in the **official** token address book for the network. The user layer of that book is per-account and this command takes no account, so a symbol added with [`token add`](https://github.com/tronprotocol/wallet-cli/blob/develop/ts/docs/commands/token/add.md) does **not** resolve here; pass its address instead.
 

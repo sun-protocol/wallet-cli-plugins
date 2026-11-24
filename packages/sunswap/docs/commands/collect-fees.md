@@ -16,7 +16,7 @@ wallet-cli sunswap collect-fees --protocol <V3|V4> --position-id <id>
 
 Collects **everything the position is owed** — there is no partial amount. Nothing is approved: the position manager already holds the position. One transaction.
 
-Works on **`tron` and `nile`**; on Shasta it fails with `unsupported_network_capability`, on an EVM network with `family_mismatch`.
+With the built-in configuration ([availability](index.md)) it works on **`tron` and `nile`**; on Shasta it fails with `unsupported_network_capability`, on an EVM network with `family_mismatch`.
 
 [`sunswap remove-liquidity`](remove-liquidity.md) already pays the fees out with the principal, so this command is for when the principal should stay in the pool.
 

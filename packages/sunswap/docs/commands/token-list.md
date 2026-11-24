@@ -10,7 +10,7 @@ wallet-cli sunswap token-list [options]
 
 ## Description
 
-The on-chain DEX token catalogue. This is **not** the local token address book — for that, see [`token list`](https://github.com/tronprotocol/wallet-cli/blob/develop/ts/docs/commands/token/list.md). From the SunSwap market data service, which holds mainnet data only — on Nile or Shasta the command fails with `unsupported_network_capability`.
+The on-chain DEX token catalogue. This is **not** the local token address book — for that, see [`token list`](https://github.com/tronprotocol/wallet-cli/blob/develop/ts/docs/commands/token/list.md). From the SunSwap market data service, which holds mainnet data only — with the built-in configuration ([availability](index.md)), on Nile or Shasta the command fails with `unsupported_network_capability`.
 
 Each row is a token **within one protocol scope**. The default scope `ALL` reports statistics combined across every protocol; `--protocol V3` reports what happened inside V3 alone. An `ALL` row and a `V3` row for the same token overlap, so they can be listed together and never added together.
 
