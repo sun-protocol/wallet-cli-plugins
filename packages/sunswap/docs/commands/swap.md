@@ -20,12 +20,10 @@ Spends `<amountIn>` whole tokens of `<tokenIn>` for as much `<tokenOut>` as the 
 
 Before anything is priced, the command decides **which market** the trade belongs to, from on-chain state, identically in every mode:
 
-- Exactly one side is **TRX** and the other is a **SunPump token that has not launched yet** → that token's **bonding curve**.
+- Exactly one side is **TRX** and the other is a [SunPump](index.md) token that has not launched yet → that token's **bonding curve**.
 - Anything else → the **SunSwap router**, which finds a route across V1, V2, V3 and V4 pools.
 
 The output names the market (`Market` in text, `market` in JSON), because it changes what the numbers mean: on a curve the trading fee is SunPump's **platform fee**, there is one hop, and there is no price impact. If the curve's state cannot be read, the command **stops** with `provider_error` rather than falling back to the router — a quote from one market and a fill on the other is how a swap loses money.
-
-[`sunpump buy`](../../../sunpump/docs/commands/buy.md) and [`sunpump sell`](../../../sunpump/docs/commands/sell.md) reach the same curve directly, with a 5% default slippage instead of this command's 0.5%.
 
 ### Naming the tokens
 
@@ -49,7 +47,7 @@ If the account already holds a Permit2 grant to the router that covers the trade
 
 Then the swap itself. Before the Permit2 grant is signed, its token, amount, spender, chain and expiry are checked; a mismatch fails with `permit_mismatch` without signing that grant. After signing, the recovered signer is checked; a mismatch fails with `signing_rejected`. The encoded swap is checked against the quote before it is sent; a mismatch fails with `router_call_mismatch` and the swap is not sent. If an approval went out before a later step failed, it remains on chain and its ID is in `error.details.approvalTxIds`; re-running reuses a sufficient allowance.
 
-**Ledger** signs the Permit2 grant by hash, so the device shows a hash rather than the token and amount — check those in the CLI's preview. The TRON app needs **Custom contracts** and **Sign by Hash** allowed; see [TRON app settings](https://github.com/tronprotocol/wallet-cli/blob/develop/ts/docs/guide/ledger.md#tron-app-settings).
+**Ledger** signs the Permit2 grant by hash, so the device shows a hash rather than the token and amount — check those in the CLI's preview. A swap that spends TRX has no Permit2 grant: it is an ordinary contract call the device can display. The TRON app needs **Custom contracts** and **Sign by Hash** allowed; see [TRON app settings](https://github.com/tronprotocol/wallet-cli/blob/develop/ts/docs/guide/ledger.md#tron-app-settings).
 
 ### What is checked before anything is spent
 
@@ -274,4 +272,4 @@ The command waits for confirmation by default and reports `stage: "confirmed"` (
 
 ## See also
 
-[`sunpump buy`](../../../sunpump/docs/commands/buy.md) · [`sunpump sell`](../../../sunpump/docs/commands/sell.md) · [`sunswap price`](price.md) · [`sunswap` group](index.md) · [machine-interface.md](https://github.com/tronprotocol/wallet-cli/blob/develop/ts/docs/machine-interface.md)
+[`sunswap price`](price.md) · [`sunswap` group](index.md) · [wallet-cli machine interface](https://github.com/tronprotocol/wallet-cli/blob/develop/ts/docs/machine-interface.md)

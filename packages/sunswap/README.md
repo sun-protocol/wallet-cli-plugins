@@ -1,7 +1,12 @@
 # @sun-protocol/wallet-cli-sunswap-plugin
 
-The `sunswap` command group for [wallet-cli](https://github.com/tronprotocol/wallet-cli), the agent-first command-line wallet for TRON and EVM chains.
-Swaps through SunSwap V2, V3 and V4 and the SunPump bonding curve, SunSwap liquidity, and pool, position, token and price lookups on TRON.
+`sunswap` is a plugin for [wallet-cli](https://github.com/tronprotocol/wallet-cli). SunSwap is a decentralized exchange (DEX) on
+TRON. The plugin swaps tokens, adds and removes SunSwap liquidity and collects its fees, and looks up pools,
+positions, tokens and prices.
+
+It needs wallet-cli with plugin support ([Requirements](#requirements)) and a TRON network: the market
+queries and `swap` run on mainnet, the liquidity commands and `position-info` on mainnet and Nile. No
+credentials; the settings are in [Credentials and settings](#credentials-and-settings).
 
 ## Requirements
 
@@ -49,10 +54,23 @@ JSON output and error codes is in [machine-interface.md](https://github.com/sun-
 
 ## Credentials and settings
 
-No credentials. The plugin reads the `sunswap` block of a network in wallet-cli's `config.yaml` (market and
-router API URLs, `liquidity`), merged over the builtin defaults field by field; `swap` also reads the
-`sunpump` block for the curve. Mainnet has every service by default; Nile has liquidity only. See
-[Network settings](https://github.com/sun-protocol/wallet-cli-plugins#network-settings).
+No credentials. The plugin reads the `sunswap` block of a network in wallet-cli's `config.yaml`, merged
+over the builtin defaults field by field, so an explicit `false` turns a default off:
+
+```yaml
+networks:
+  nile:
+    sunswap:
+      marketApiBaseUrl: https://example.test # http(s) URL; the market API and price source
+      routerApiBaseUrl: https://example.test # http(s) URL; the swap route service
+      liquidity: true # contract-backed liquidity
+    sunpump:
+      curve: true # bonding-curve trades
+```
+
+`swap` also reads `curve` from the `sunpump` block, which turns on trades on the bonding curve of a
+SunPump token; the separate `sunpump` plugin need not be installed. Mainnet has every service by default;
+Nile has liquidity only. An invalid `sunswap` or `sunpump` block fails the commands with `invalid_value`.
 
 ## License
 

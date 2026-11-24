@@ -1,6 +1,8 @@
 # wallet-cli sunswap
 
-Swap, manage liquidity, and look up pools, positions and prices on SunSwap.
+`sunswap` is a plugin for wallet-cli. SunSwap is a decentralized exchange (DEX) on TRON. The plugin swaps tokens, manages SunSwap liquidity, and looks up pools, positions, tokens and prices.
+
+Global options, the JSON envelope, exit codes and the other host rules belong to wallet-cli: see its [command index](https://github.com/tronprotocol/wallet-cli/blob/develop/ts/docs/commands/index.md) and [machine interface](https://github.com/tronprotocol/wallet-cli/blob/develop/ts/docs/machine-interface.md). What this plugin adds is in [machine-interface.md](../machine-interface.md); its settings are in the [README](../../README.md#credentials-and-settings).
 
 The group has three kinds of command:
 
@@ -8,11 +10,13 @@ The group has three kinds of command:
 - **`position-info`** — reads one V3 or V4 position straight from the chain.
 - **Four commands that move money** — `add-liquidity`, `remove-liquidity` and `collect-fees` on SunSwap V2, V3 and V4, and `swap`, which trades through the SunSwap router or, for a SunPump token that has not launched yet, through its bonding curve.
 
+**SunPump** is a token launchpad on TRON: a new token trades against a bonding curve contract until it launches to SunSwap. `swap` reaches that curve on its own; [`sunpump`](../../../sunpump/docs/commands/index.md) is a separate plugin, not needed here, that buys, sells and launches SunPump tokens.
+
 > **TRON only.** On an EVM network every command here fails with `family_mismatch` before any node call.
 >
 > **Not every TRON network has every command.** The six market queries and `swap` are **mainnet only** — on Nile or Shasta they fail with `unsupported_network_capability` (exit 2), and the message names the network that works. `position-info` and the three liquidity commands talk to contracts instead, so they work on **`tron` and `nile`** (`position-info` shows USD values on mainnet only). None of the group runs on Shasta.
 
-Availability is per network config, not per build: the market queries need `sunswap.marketApiBaseUrl`, `swap` needs `sunswap.routerApiBaseUrl` or `sunpump.curve: true`, and the liquidity commands and `position-info` need `sunswap.liquidity: true`. Contract addresses come from the SunSwap / SunPump SDK, not from config.
+Availability is per network config, not per build: the market queries need `sunswap.marketApiBaseUrl`, `swap` needs `sunswap.routerApiBaseUrl` or `sunpump.curve: true`, and the liquidity commands and `position-info` need `sunswap.liquidity: true`. Contract addresses come from the SunSwap / SunPump SDK, not from config. No credentials are needed.
 
 The examples on these pages use four example accounts by label: `main` and `led` on Nile, `lp` and `jh` on mainnet. Pass your own with `--account`, or leave it out to use the active account.
 
@@ -60,11 +64,11 @@ wallet-cli sunswap COMMAND
 
 **V4 slippage bounds point opposite ways.** On a V4 deposit, `--slippage` raises a **ceiling** on what the deposit may cost; on a V4 withdrawal, it lowers a **floor** on what comes back.
 
-**Most approvals are exact, and are consumed.** On V2 and V3, each approval is for exactly the amount the call needs, and the contract spends it, so the next call of the same shape needs a fresh one. A router swap that spends a token approves exactly the trade too. The exception is a **V4 deposit**: the token's allowance to Permit2 is **unlimited**, while each Permit2 grant it signs is exact and lasts one hour. The dry run shows which you are getting (`Allowance  unlimited`). [`sunpump sell`](../../../sunpump/docs/commands/sell.md) also grants an unlimited allowance.
+**Most approvals are exact, and are consumed.** On V2 and V3, each approval is for exactly the amount the call needs, and the contract spends it, so the next call of the same shape needs a fresh one. A router swap that spends a token approves exactly the trade too. The exception is a **V4 deposit**: the token's allowance to Permit2 is **unlimited**, while each Permit2 grant it signs is exact and lasts one hour. The dry run shows which you are getting (`Allowance  unlimited`).
 
 **A command may send several transactions.** Approvals are sent and confirmed before the call that spends them — always, also with `--no-wait`. The approvals and the main call share the command's `--timeout`. If an approval does not confirm in time the command stops with `timeout` before anything depends on it. If a later step fails, the approvals stay on chain and their IDs are listed in `error.details.approvalTxIds` (and in the text error); check them before retrying. Re-running is safe: an allowance that already suffices is not approved again.
 
-**A dry run before an approval prices the approval only.** The deposit, withdrawal or swap itself cannot be simulated until its allowance is on chain, so the dry run says `Fee (est, approvals only)` and JSON carries `feeCovers: "approvals"`. See [fee is an estimate](../machine-interface.md#fee-and-feecovers).
+**A dry run before an approval prices the approval only.** The deposit, withdrawal or swap itself cannot be simulated until its allowance is on chain, so the dry run says `Fee (est, approvals only)` and JSON carries `feeCovers: "approvals"`. See [`fee` and `feeCovers`](../machine-interface.md#fee-and-feecovers).
 
 **A fee estimate is a lower bound.** TRON prices a call by simulating it against current state, and the real execution writes storage the simulation does not. `--fee-limit` defaults to a constant (`100000000` SUN) and is never derived from the estimate.
 
@@ -76,4 +80,4 @@ wallet-cli sunswap COMMAND
 
 ## See also
 
-[`sunpump`](../../../sunpump/docs/commands/index.md) — the SunPump launchpad, whose tokens `swap` also reaches · [`token list`](https://github.com/tronprotocol/wallet-cli/blob/develop/ts/docs/commands/token/list.md) — the *local* address book, a different thing from the DEX catalogue · [machine-interface.md](https://github.com/tronprotocol/wallet-cli/blob/develop/ts/docs/machine-interface.md)
+[`token list`](https://github.com/tronprotocol/wallet-cli/blob/develop/ts/docs/commands/token/list.md) — wallet-cli's *local* address book, a different thing from the DEX catalogue · [wallet-cli machine interface](https://github.com/tronprotocol/wallet-cli/blob/develop/ts/docs/machine-interface.md)

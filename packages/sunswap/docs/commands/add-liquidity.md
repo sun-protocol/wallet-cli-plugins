@@ -291,4 +291,4 @@ echo "$PW" | wallet-cli sunswap add-liquidity --protocol V4 --position-id 188 --
 
 ## See also
 
-[`sunswap remove-liquidity`](remove-liquidity.md) · [`sunswap collect-fees`](collect-fees.md) · [`sunswap position-info`](position-info.md) · [`sunswap pool-list`](pool-list.md) · [machine-interface.md](https://github.com/tronprotocol/wallet-cli/blob/develop/ts/docs/machine-interface.md)
+[`sunswap remove-liquidity`](remove-liquidity.md) · [`sunswap collect-fees`](collect-fees.md) · [`sunswap position-info`](position-info.md) · [`sunswap pool-list`](pool-list.md) · [wallet-cli machine interface](https://github.com/tronprotocol/wallet-cli/blob/develop/ts/docs/machine-interface.md)
