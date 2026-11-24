@@ -4,8 +4,9 @@
 token trades against a bonding curve contract until it launches to SunSwap, a decentralized exchange. The
 plugin buys and sells tokens on the curve, launches new tokens, and looks tokens up.
 
-It needs wallet-cli with plugin support ([Requirements](#requirements)) and TRON mainnet. No credentials;
-the settings are in [Credentials and settings](#credentials-and-settings).
+It needs wallet-cli with plugin support ([Requirements](#requirements)) and a TRON network: TRON mainnet
+with the built-in configuration, which a network's settings change. No credentials; the settings are in
+[Credentials and settings](#credentials-and-settings).
 
 ## Requirements
 

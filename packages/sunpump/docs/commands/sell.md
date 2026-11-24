@@ -12,7 +12,7 @@ wallet-cli sunpump sell <address> --amount <tokens>
 
 ## Description
 
-**Mainnet only** — see the [group page](index.md), which also explains the state gate, the platform fee and the 5% slippage default.
+**Mainnet only** with the built-in configuration — see the [group page](index.md), which also explains the state gate, the platform fee and the 5% slippage default.
 
 **The first sale of a token approves the launchpad for an unlimited amount.** The curve pulls the tokens on every sale, so the launchpad needs a standing allowance; an exact one would mean an approval transaction before every sale. The approval is sent **once per token** — later sales of the same token send none — and the spender is an **upgradeable proxy**, which the dry run says in so many words:
 

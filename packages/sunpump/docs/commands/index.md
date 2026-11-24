@@ -6,7 +6,7 @@ Global options, the JSON envelope, exit codes and the other host rules belong to
 
 `buy` and `sell` sign and broadcast; `launch` creates a token through the SunPump service and signs nothing; the three queries read the launchpad service and need no account.
 
-> **TRON mainnet only.** On Nile or Shasta every command in the group fails with `unsupported_network_capability` (exit 2), and the message names the network that works. On an EVM network they fail with `family_mismatch` before any node call.
+> **TRON mainnet only with the built-in configuration.** On Nile or Shasta every command in the group then fails with `unsupported_network_capability` (exit 2), and the message names the network that works. On an EVM network they fail with `family_mismatch` before any node call. A network's settings change the networks, as the next paragraph says.
 
 Availability is per network config, not per build: `sunpump buy` / `sell` need `sunpump.curve: true`, and the other `sunpump` commands need `sunpump.apiBaseUrl`. Contract addresses come from the SunSwap / SunPump SDK, not from config. No credentials are needed.
 

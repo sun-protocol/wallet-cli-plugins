@@ -12,7 +12,7 @@ wallet-cli sunpump buy <address> --trx <amount>
 
 ## Description
 
-**Mainnet only** — see the [group page](index.md), which also explains the state gate, the platform fee and the 5% slippage default.
+**Mainnet only** with the built-in configuration — see the [group page](index.md), which also explains the state gate, the platform fee and the 5% slippage default.
 
 The TRX travels as the call's **value**, so **nothing is approved**: a buy is one transaction. `--trx` is the **total** — SunPump's platform fee is taken out of it, not added to it.
 
