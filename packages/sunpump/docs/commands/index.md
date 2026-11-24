@@ -29,7 +29,7 @@ wallet-cli sunpump COMMAND
 
 A SunPump token does not start life in a pool. It is minted and burned against a **curve contract** that quotes a price from the supply alone, so there is no counterparty and no liquidity depth — the price moves with every trade, including yours, and a quote is only as good as the block it was read in.
 
-When enough TRX has accumulated the token **launches**: the curve closes and the token moves to SunSwap. From then on it is [`sunswap swap`](../sunswap/swap.md)'s business, and `buy` / `sell` refuse it by name.
+When enough TRX has accumulated the token **launches**: the curve closes and the token moves to SunSwap. From then on it is [`sunswap swap`](../../../sunswap/docs/commands/swap.md)'s business, and `buy` / `sell` refuse it by name.
 
 ## The state gate
 
@@ -56,7 +56,7 @@ It is reported **separately** from the energy fee, because they are different co
 
 ## Defaults differ from the DEX on purpose
 
-Default slippage is **5%**, ten times [`sunswap swap`](../sunswap/swap.md)'s 0.5%: a curve's price moves with volume and these are meme-token markets. `--slippage` and `--min-out` are two ways of setting the same floor and **cannot be given together**.
+Default slippage is **5%**, ten times [`sunswap swap`](../../../sunswap/docs/commands/swap.md)'s 0.5%: a curve's price moves with volume and these are meme-token markets. `--slippage` and `--min-out` are two ways of setting the same floor and **cannot be given together**.
 
 ## `--quote` costs nothing
 
@@ -66,4 +66,4 @@ Default slippage is **5%**, ten times [`sunswap swap`](../sunswap/swap.md)'s 0.5
 
 ## See also
 
-[`sunswap`](../sunswap/index.md) · [machine-interface.md](https://github.com/tronprotocol/wallet-cli/blob/develop/ts/docs/machine-interface.md)
+[`sunswap`](../../../sunswap/docs/commands/index.md) · [machine-interface.md](https://github.com/tronprotocol/wallet-cli/blob/develop/ts/docs/machine-interface.md)

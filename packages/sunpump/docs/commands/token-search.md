@@ -92,4 +92,4 @@ Identical to [`token-list`](token-list.md): `data.tokens[]`, with `meta.paginati
 
 ## See also
 
-[`sunpump token-list`](token-list.md) · [`sunpump token-info`](token-info.md) · [`sunswap token-search`](../sunswap/token-search.md) · [`sunpump` group](index.md)
+[`sunpump token-list`](token-list.md) · [`sunpump token-info`](token-info.md) · [`sunswap token-search`](../../../sunswap/docs/commands/token-search.md) · [`sunpump` group](index.md)

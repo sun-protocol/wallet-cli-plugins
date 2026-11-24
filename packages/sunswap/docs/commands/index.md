@@ -58,11 +58,11 @@ wallet-cli sunswap COMMAND
 
 **V4 slippage bounds point opposite ways.** On a V4 deposit, `--slippage` raises a **ceiling** on what the deposit may cost; on a V4 withdrawal, it lowers a **floor** on what comes back.
 
-**Most approvals are exact, and are consumed.** On V2 and V3, each approval is for exactly the amount the call needs, and the contract spends it, so the next call of the same shape needs a fresh one. A router swap that spends a token approves exactly the trade too. The exception is a **V4 deposit**: the token's allowance to Permit2 is **unlimited**, while each Permit2 grant it signs is exact and lasts one hour. The dry run shows which you are getting (`Allowance  unlimited`). [`sunpump sell`](../sunpump/sell.md) also grants an unlimited allowance.
+**Most approvals are exact, and are consumed.** On V2 and V3, each approval is for exactly the amount the call needs, and the contract spends it, so the next call of the same shape needs a fresh one. A router swap that spends a token approves exactly the trade too. The exception is a **V4 deposit**: the token's allowance to Permit2 is **unlimited**, while each Permit2 grant it signs is exact and lasts one hour. The dry run shows which you are getting (`Allowance  unlimited`). [`sunpump sell`](../../../sunpump/docs/commands/sell.md) also grants an unlimited allowance.
 
 **A command may send several transactions.** Approvals are sent and confirmed before the call that spends them — always, also with `--no-wait`. The approvals and the main call share the command's `--timeout`. If an approval does not confirm in time the command stops with `timeout` before anything depends on it. If a later step fails, the approvals stay on chain and their IDs are listed in `error.details.approvalTxIds` (and in the text error); check them before retrying. Re-running is safe: an allowance that already suffices is not approved again.
 
-**A dry run before an approval prices the approval only.** The deposit, withdrawal or swap itself cannot be simulated until its allowance is on chain, so the dry run says `Fee (est, approvals only)` and JSON carries `feeCovers: "approvals"`. See [fee is an estimate](../../machine-interface.md#fee-and-feecovers).
+**A dry run before an approval prices the approval only.** The deposit, withdrawal or swap itself cannot be simulated until its allowance is on chain, so the dry run says `Fee (est, approvals only)` and JSON carries `feeCovers: "approvals"`. See [fee is an estimate](../../../../docs/machine-interface.md#fee-and-feecovers).
 
 **A fee estimate is a lower bound.** TRON prices a call by simulating it against current state, and the real execution writes storage the simulation does not. `--fee-limit` defaults to a constant (`100000000` SUN) and is never derived from the estimate.
 
@@ -74,4 +74,4 @@ wallet-cli sunswap COMMAND
 
 ## See also
 
-[`sunpump`](../sunpump/index.md) — the SunPump launchpad, whose tokens `swap` also reaches · [`token list`](https://github.com/tronprotocol/wallet-cli/blob/develop/ts/docs/commands/token/list.md) — the *local* address book, a different thing from the DEX catalogue · [machine-interface.md](https://github.com/tronprotocol/wallet-cli/blob/develop/ts/docs/machine-interface.md)
+[`sunpump`](../../../sunpump/docs/commands/index.md) — the SunPump launchpad, whose tokens `swap` also reaches · [`token list`](https://github.com/tronprotocol/wallet-cli/blob/develop/ts/docs/commands/token/list.md) — the *local* address book, a different thing from the DEX catalogue · [machine-interface.md](https://github.com/tronprotocol/wallet-cli/blob/develop/ts/docs/machine-interface.md)

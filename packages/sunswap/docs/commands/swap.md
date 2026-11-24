@@ -25,7 +25,7 @@ Before anything is priced, the command decides **which market** the trade belong
 
 The output names the market (`Market` in text, `market` in JSON), because it changes what the numbers mean: on a curve the trading fee is SunPump's **platform fee**, there is one hop, and there is no price impact. If the curve's state cannot be read, the command **stops** with `provider_error` rather than falling back to the router — a quote from one market and a fill on the other is how a swap loses money.
 
-[`sunpump buy`](../sunpump/buy.md) and [`sunpump sell`](../sunpump/sell.md) reach the same curve directly, with a 5% default slippage instead of this command's 0.5%.
+[`sunpump buy`](../../../sunpump/docs/commands/buy.md) and [`sunpump sell`](../../../sunpump/docs/commands/sell.md) reach the same curve directly, with a 5% default slippage instead of this command's 0.5%.
 
 ### Naming the tokens
 
@@ -274,4 +274,4 @@ The command waits for confirmation by default and reports `stage: "confirmed"` (
 
 ## See also
 
-[`sunpump buy`](../sunpump/buy.md) · [`sunpump sell`](../sunpump/sell.md) · [`sunswap price`](price.md) · [`sunswap` group](index.md) · [machine-interface.md](https://github.com/tronprotocol/wallet-cli/blob/develop/ts/docs/machine-interface.md)
+[`sunpump buy`](../../../sunpump/docs/commands/buy.md) · [`sunpump sell`](../../../sunpump/docs/commands/sell.md) · [`sunswap price`](price.md) · [`sunswap` group](index.md) · [machine-interface.md](https://github.com/tronprotocol/wallet-cli/blob/develop/ts/docs/machine-interface.md)
