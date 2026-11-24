@@ -6,7 +6,7 @@ Every envelope of the `sunpump` commands carries `meta.plugin` with the plugin's
 
 ## Amounts
 
-**Token amounts carry their scale.** In the `sunpump` payloads, every token amount is base units as a decimal string, and the object that carries it also carries the `decimals` needed to read it — `{address, symbol, decimals, amount}`. Where an amount sits at the top of a payload rather than inside a side, its scale is beside it under a matching name (`tokensIn` / `tokenDecimals`). Token `decimals` from 0 to 77 are supported; SunPump contract or market metadata outside that range — or a market figure in scientific notation with an exponent beyond ±1000 — fails with `invalid_node_response` rather than being scaled.
+**Token amounts carry their scale.** In the `sunpump` payloads, every token amount is base units as a decimal string, and the object that carries it also carries the `decimals` needed to read it — `{address, symbol, decimals, amount}`. Where an amount sits at the top of a payload, its scale is beside it under a matching name (`tokensIn` / `tokenDecimals`). Token `decimals` from 0 to 77 are supported; SunPump contract or market metadata outside that range — or a market figure in scientific notation with an exponent beyond ±1000 — fails with `invalid_node_response` rather than being scaled.
 
 ## `meta.query`
 
@@ -57,7 +57,7 @@ The error carries `error.details.outcome: "unknown"`. Reconcile with `sunpump to
 
 A dry run's `fee` is a lower bound, as for every wallet-cli command. The `--fee-limit` of `sunpump buy` and `sell` defaults to a constant and is never derived from an estimate.
 
-**It may cover only part of the operation.** A call whose allowance is not yet on chain cannot be simulated. Rather than fail, the commands that approve first report what they can and say so in `feeCovers`:
+**It may cover only part of the operation.** A call whose allowance is not yet on chain cannot be simulated. Rather than fail, `sunpump buy` and `sell` report what they can and say so in `feeCovers`:
 
 | `feeCovers` | `fee` is | When |
 |---|---|---|

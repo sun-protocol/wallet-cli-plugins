@@ -1,7 +1,11 @@
 # @sun-protocol/wallet-cli-sunpump-plugin
 
-The `sunpump` command group for [wallet-cli](https://github.com/tronprotocol/wallet-cli), the agent-first command-line wallet for TRON and EVM chains.
-Trades on the SunPump bonding curve, token lookups and token launches on TRON.
+`sunpump` is a plugin for [wallet-cli](https://github.com/tronprotocol/wallet-cli). SunPump is a token launchpad on TRON: a new
+token trades against a bonding curve contract until it launches to SunSwap, a decentralized exchange. The
+plugin buys and sells tokens on the curve, launches new tokens, and looks tokens up.
+
+It needs wallet-cli with plugin support ([Requirements](#requirements)) and TRON mainnet. No credentials;
+the settings are in [Credentials and settings](#credentials-and-settings).
 
 ## Requirements
 
@@ -44,9 +48,19 @@ JSON output and error codes is in [machine-interface.md](https://github.com/sun-
 
 ## Credentials and settings
 
-No credentials. The plugin reads the `sunpump` block of a network in wallet-cli's `config.yaml` (API URL,
-`curve`), merged over the builtin defaults field by field. Mainnet has every service by default. See
-[Network settings](https://github.com/sun-protocol/wallet-cli-plugins#network-settings).
+No credentials. The plugin reads the `sunpump` block of a network in wallet-cli's `config.yaml`, merged
+over the builtin defaults field by field, so an explicit `false` turns a default off:
+
+```yaml
+networks:
+  tron:
+    sunpump:
+      apiBaseUrl: https://example.test # http(s) URL; the SunPump API
+      curve: true # bonding-curve trades
+```
+
+Mainnet has every service by default. An invalid `sunpump` block, or an invalid `sunswap` block (the
+settings of the separate `sunswap` plugin), fails the commands with `invalid_value`.
 
 ## License
 

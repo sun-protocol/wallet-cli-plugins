@@ -118,4 +118,4 @@ A non-integer transaction call value built by the SunPump SDK fails with `provid
 
 ## See also
 
-[`sunpump sell`](sell.md) · [`sunpump token-info`](token-info.md) · [`sunswap swap`](../../../sunswap/docs/commands/swap.md) · [machine-interface.md](https://github.com/tronprotocol/wallet-cli/blob/develop/ts/docs/machine-interface.md)
+[`sunpump sell`](sell.md) · [`sunpump token-info`](token-info.md) · [wallet-cli machine interface](https://github.com/tronprotocol/wallet-cli/blob/develop/ts/docs/machine-interface.md)

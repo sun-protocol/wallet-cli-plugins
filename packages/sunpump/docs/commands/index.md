@@ -1,12 +1,14 @@
 # wallet-cli sunpump
 
-Create and trade tokens on the SunPump bonding curve.
+`sunpump` is a plugin for wallet-cli. SunPump is a token launchpad on TRON: a new token trades against a bonding curve contract until it launches to SunSwap, a decentralized exchange. The plugin buys and sells tokens on the curve, launches new tokens, and looks tokens up.
+
+Global options, the JSON envelope, exit codes and the other host rules belong to wallet-cli: see its [command index](https://github.com/tronprotocol/wallet-cli/blob/develop/ts/docs/commands/index.md) and [machine interface](https://github.com/tronprotocol/wallet-cli/blob/develop/ts/docs/machine-interface.md). What this plugin adds is in [machine-interface.md](../machine-interface.md); its settings are in the [README](../../README.md#credentials-and-settings).
 
 `buy` and `sell` sign and broadcast; `launch` creates a token through the SunPump service and signs nothing; the three queries read the launchpad service and need no account.
 
 > **TRON mainnet only.** On Nile or Shasta every command in the group fails with `unsupported_network_capability` (exit 2), and the message names the network that works. On an EVM network they fail with `family_mismatch` before any node call.
 
-Availability is per network config, not per build: `sunpump buy` / `sell` need `sunpump.curve: true`, and the other `sunpump` commands need `sunpump.apiBaseUrl`. Contract addresses come from the SunSwap / SunPump SDK, not from config.
+Availability is per network config, not per build: `sunpump buy` / `sell` need `sunpump.curve: true`, and the other `sunpump` commands need `sunpump.apiBaseUrl`. Contract addresses come from the SunSwap / SunPump SDK, not from config. No credentials are needed.
 
 The examples on these pages trade from accounts labelled `lp` and `jh`. Pass your own with `--account`, or leave it out to use the active account.
 
@@ -31,7 +33,7 @@ wallet-cli sunpump COMMAND
 
 A SunPump token does not start life in a pool. It is minted and burned against a **curve contract** that quotes a price from the supply alone, so there is no counterparty and no liquidity depth — the price moves with every trade, including yours, and a quote is only as good as the block it was read in.
 
-When enough TRX has accumulated the token **launches**: the curve closes and the token moves to SunSwap. From then on it is [`sunswap swap`](../../../sunswap/docs/commands/swap.md)'s business, and `buy` / `sell` refuse it by name.
+When enough TRX has accumulated the token **launches**: the curve closes and the token moves to SunSwap. From then on it trades on SunSwap with [`sunswap swap`](../../../sunswap/docs/commands/swap.md), a command of the separate `sunswap` plugin, and `buy` / `sell` refuse it by name.
 
 ## The state gate
 
@@ -58,7 +60,7 @@ It is reported **separately** from the energy fee, because they are different co
 
 ## Defaults differ from the DEX on purpose
 
-Default slippage is **5%**, ten times [`sunswap swap`](../../../sunswap/docs/commands/swap.md)'s 0.5%: a curve's price moves with volume and these are meme-token markets. `--slippage` and `--min-out` are two ways of setting the same floor and **cannot be given together**.
+Default slippage is **5%**: a curve's price moves with volume and these are meme-token markets. `--slippage` and `--min-out` are two ways of setting the same floor and **cannot be given together**.
 
 ## `--quote` costs nothing
 
@@ -68,4 +70,4 @@ Default slippage is **5%**, ten times [`sunswap swap`](../../../sunswap/docs/com
 
 ## See also
 
-[`sunswap`](../../../sunswap/docs/commands/index.md) · [machine-interface.md](https://github.com/tronprotocol/wallet-cli/blob/develop/ts/docs/machine-interface.md)
+[wallet-cli machine interface](https://github.com/tronprotocol/wallet-cli/blob/develop/ts/docs/machine-interface.md)
