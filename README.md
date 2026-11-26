@@ -1,6 +1,6 @@
 # wallet-cli SunSwap and SunPump plugins
 
-Two [wallet-cli](https://github.com/tronprotocol/wallet-cli) plugins:
+Plugins for [wallet-cli](https://github.com/tronprotocol/wallet-cli):
 
 | Package                                                        | Plugin                                               | Commands                                                                |
 | -------------------------------------------------------------- | ---------------------------------------------------- | ----------------------------------------------------------------------- |
@@ -41,7 +41,7 @@ test/e2e/               end-to-end suite against a wallet-cli build
   depends on it as `file:../../wallet-cli/ts/plugin-sdk`, so a build needs that checkout:
 
   ```bash
-  cd ../../wallet-cli/ts && npm ci && npm run build:plugin-sdk
+  (cd ../../wallet-cli/ts && npm ci && npm run build:plugin-sdk)
   ```
 
 ## Build and test
@@ -87,15 +87,15 @@ ports and contracts staying innermost, and imports from `shared/` into a package
 
 ## Install into wallet-cli
 
+wallet-cli installs a plugin only by its npm package name. The packages are not on npm yet; until they are,
+publish them to a private or local npm registry and set `pluginRegistry` to it, as the
+[wallet-cli plugins guide](https://github.com/tronprotocol/wallet-cli/blob/develop/ts/docs/guide/plugins.md) describes.
+
 ```bash
 wallet-cli plugin install @sun-protocol/wallet-cli-sunswap-plugin
 wallet-cli plugin install @sun-protocol/wallet-cli-sunpump-plugin
 wallet-cli plugin list
 ```
-
-wallet-cli installs a plugin only by its npm package name. The packages are not on npm yet; until they are,
-publish them to a private or local npm registry and set `pluginRegistry` to it, as the
-[wallet-cli plugins guide](https://github.com/tronprotocol/wallet-cli/blob/develop/ts/docs/guide/plugins.md) describes.
 
 Each package's own README (`packages/<name>/README.md`) lists its commands, credentials and settings.
 

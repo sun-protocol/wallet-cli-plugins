@@ -17,14 +17,14 @@ with the built-in configuration, which a network's settings change. No credentia
 
 ## Install
 
+wallet-cli installs a plugin only by its npm package name. This package is not on npm yet; until it is,
+publish it to a private or local npm registry and set `pluginRegistry` to it, as the
+[wallet-cli plugins guide](https://github.com/tronprotocol/wallet-cli/blob/develop/ts/docs/guide/plugins.md) describes.
+
 ```bash
 wallet-cli plugin install @sun-protocol/wallet-cli-sunpump-plugin
 wallet-cli plugin list
 ```
-
-wallet-cli installs a plugin only by its npm package name. This package is not on npm yet; until it is,
-publish it to a private or local npm registry and set `pluginRegistry` to it, as the
-[wallet-cli plugins guide](https://github.com/tronprotocol/wallet-cli/blob/develop/ts/docs/guide/plugins.md) describes.
 
 ## Commands
 

@@ -59,7 +59,7 @@ wallet-cli sunpump buy TBCjrpTjwjF61J8pYY6DKa8JvevbmBah1E --trx 1 --quote --netw
 ```
 
 ```json
-{"schema":"wallet-cli.result.v1","success":true,"command":"sunpump.buy","data":{"kind":"sunpump-buy","tokenAddress":"TBCjrpTjwjF61J8pYY6DKa8JvevbmBah1E","tokenSymbol":"Justin","tokenDecimals":18,"platformFee":"10000","trxIn":"1000000","mode":"quote","tokensOutExpected":"25125337148664452174594"},"meta":{"durationMs":2381,"warnings":[]},"chain":{"family":"tron","network":"tron:728126428","chainId":"728126428"}}
+{"schema":"wallet-cli.result.v1","success":true,"command":"sunpump.buy","data":{"kind":"sunpump-buy","tokenAddress":"TBCjrpTjwjF61J8pYY6DKa8JvevbmBah1E","tokenSymbol":"Justin","tokenDecimals":18,"platformFee":"10000","trxIn":"1000000","mode":"quote","tokensOutExpected":"25125337148664452174594"},"meta":{"durationMs":2381,"warnings":[],"plugin":{"name":"sunpump","version":"1.0.0"}},"chain":{"family":"tron","network":"tron:728126428","chainId":"728126428"}}
 ```
 
 One TRX pays the **0.01 TRX minimum** fee — the fee is 1% only above 1 TRX.
@@ -90,7 +90,7 @@ echo "$PW" | wallet-cli sunpump buy TBCjrpTjwjF61J8pYY6DKa8JvevbmBah1E --trx 1 -
 ```
 
 ```json
-{"schema":"wallet-cli.result.v1","success":true,"command":"sunpump.buy","data":{"kind":"sunpump-buy","tokenAddress":"TBCjrpTjwjF61J8pYY6DKa8JvevbmBah1E","tokenSymbol":"Justin","tokenDecimals":18,"slippage":"0.05","platformFee":"10000","trxIn":"1000000","account":"TT2T17KZhoDu47i2E4FWxfG79zdkEWkU9N","tokensOutExpected":"25125337148664452174594","tokensOutMinimum":"23869070291231229565864","stage":"confirmed","txId":"2a7d5e9f0c3b8a14d6e2f7c9b05a3d8e1f4c6b2a9d7e0c5f3b8a1d6e4c2f9a07","confirmed":true,"blockNumber":86922902,"feeSun":6762800,"energyUsed":64212,"energyFeeSun":6417800,"netFeeSun":345000,"result":"SUCCESS","failed":false,"amountsEstimated":false,"tokensOut":"25125337148664452174594"},"meta":{"durationMs":8462,"warnings":[]},"chain":{"family":"tron","network":"tron:728126428","chainId":"728126428"}}
+{"schema":"wallet-cli.result.v1","success":true,"command":"sunpump.buy","data":{"kind":"sunpump-buy","tokenAddress":"TBCjrpTjwjF61J8pYY6DKa8JvevbmBah1E","tokenSymbol":"Justin","tokenDecimals":18,"slippage":"0.05","platformFee":"10000","trxIn":"1000000","account":"TT2T17KZhoDu47i2E4FWxfG79zdkEWkU9N","tokensOutExpected":"25125337148664452174594","tokensOutMinimum":"23869070291231229565864","stage":"confirmed","txId":"2a7d5e9f0c3b8a14d6e2f7c9b05a3d8e1f4c6b2a9d7e0c5f3b8a1d6e4c2f9a07","confirmed":true,"blockNumber":86922902,"feeSun":6762800,"energyUsed":64212,"energyFeeSun":6417800,"netFeeSun":345000,"result":"SUCCESS","failed":false,"amountsEstimated":false,"tokensOut":"25125337148664452174594"},"meta":{"durationMs":8462,"warnings":[],"plugin":{"name":"sunpump","version":"1.0.0"}},"chain":{"family":"tron","network":"tron:728126428","chainId":"728126428"}}
 ```
 
 ## Output

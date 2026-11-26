@@ -2,7 +2,7 @@
 
 The envelope, exit codes, global options, time limit, `--wait` / `--no-wait`, dry run and unknown-outcome rules are those of [wallet-cli's machine interface](https://github.com/tronprotocol/wallet-cli/blob/develop/ts/docs/machine-interface.md); this page covers only what is specific to this plugin. Each command's fields are on its [reference page](commands/index.md).
 
-Every envelope of the `sunswap` commands carries `meta.plugin` with the plugin's `name` and `version`.
+For discovery and `meta.plugin` attribution, including plugins that cannot load and failures before command resolution, see [wallet-cli's plugin contract](https://github.com/tronprotocol/wallet-cli/blob/develop/ts/docs/machine-interface.md#plugins).
 
 ## Amounts
 
@@ -28,7 +28,7 @@ The SunSwap market listings may add `hasMore` to `meta.pagination` when the serv
 
 ## Error codes
 
-The plugin adds these codes to `errorCodes` in `wallet-cli --json-schema` while it is installed. All are exit `1`.
+The plugin adds these codes to `errorCodes` in `wallet-cli --json-schema` when it loads successfully. All are exit `1`.
 
 | Code | Meaning |
 |---|---|
