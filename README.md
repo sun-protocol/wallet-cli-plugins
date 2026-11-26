@@ -52,7 +52,7 @@ npm run build        # packages/<name>/dist/index.mjs, then stamps the SDK versi
 npm run typecheck
 npm test             # unit tests, run against the real plugin SDK from its testing entry
 npm run depcruise    # import rules (below)
-npm run test:e2e     # builds, installs both plugins into a temporary home and runs the CLI
+npm run test:e2e     # builds, installs both plugins from a local registry into a temporary home, runs the CLI
 ```
 
 `@tron-walletcli/plugin-sdk/testing` inlines a second copy of the wallet-cli core, so only tests may use it:
@@ -88,14 +88,14 @@ ports and contracts staying innermost, and imports from `shared/` into a package
 ## Install into wallet-cli
 
 ```bash
-npm run build
-wallet-cli plugin install ./packages/sunswap
-wallet-cli plugin install ./packages/sunpump
+wallet-cli plugin install @sun-protocol/wallet-cli-sunswap-plugin
+wallet-cli plugin install @sun-protocol/wallet-cli-sunpump-plugin
 wallet-cli plugin list
 ```
 
-The packages are not on npm yet. Once they are published, a plugin installs by its package name, for
-example `wallet-cli plugin install @sun-protocol/wallet-cli-sunswap-plugin`.
+wallet-cli installs a plugin only by its npm package name. The packages are not on npm yet; until they are,
+publish them to a private or local npm registry and set `pluginRegistry` to it, as the
+[wallet-cli plugins guide](https://github.com/tronprotocol/wallet-cli/blob/develop/ts/docs/guide/plugins.md) describes.
 
 Each package's own README (`packages/<name>/README.md`) lists its commands, credentials and settings.
 
