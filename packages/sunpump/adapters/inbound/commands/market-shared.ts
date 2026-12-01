@@ -10,6 +10,7 @@ const SORT_LIST = SUNPUMP_SORT_DIRECTIONS.join(", ");
 
 export const limitField = z.coerce
   .number()
+  .max(MAX_PAGE_SIZE)
   .default(20)
   .describe(`maximum number of tokens to return, at most ${MAX_PAGE_SIZE}`);
 
@@ -29,15 +30,6 @@ export function pageWindowRefine(value: { limit: number; offset: number }, ctx: 
   const { limit, offset } = value;
   if (!Number.isInteger(limit) || limit <= 0) {
     ctx.addIssue({ code: "custom", path: ["limit"], message: "must be a positive integer" });
-    return;
-  }
-  if (limit > MAX_PAGE_SIZE) {
-    ctx.addIssue({
-      code: "custom",
-      path: ["limit"],
-      message: `must be at most ${MAX_PAGE_SIZE}`,
-      params: { errorCode: "limit_exceeded" },
-    });
     return;
   }
   if (!Number.isInteger(offset) || offset < 0) {

@@ -47,9 +47,10 @@ describe("paging", () => {
   it.each([
     [listCommand.path.join(" "), list, {}],
     [searchCommand.path.join(" "), search, { keyword: "dog" }],
-  ])("%s refuses a page over the ceiling as limit_exceeded", (_name, schema, base) => {
-    expect(refusals(schema, { ...base, limit: 51 })).toEqual([
-      { path: "limit", code: "limit_exceeded" },
+  ])("%s refuses a page over the ceiling on the limit field", (_name, schema, base) => {
+    const issues = schema.safeParse({ ...base, limit: 51 }).error?.issues ?? [];
+    expect(issues.map((issue) => [issue.path[0], issue.code, issue.params?.errorCode])).toEqual([
+      ["limit", "too_big", undefined],
     ]);
     expect(schema.safeParse({ ...base, limit: 50 }).success).toBe(true);
   });

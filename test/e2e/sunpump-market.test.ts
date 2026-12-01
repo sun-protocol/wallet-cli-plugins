@@ -47,8 +47,8 @@ describe("the page window must fall on a page boundary", () => {
   ])("%s refuses a page larger than the ceiling", (_name, argv) => {
     const r = run([...argv, "--limit", "51", "-o", "json"]);
     expect(r.status).toBe(2);
-    expect(r.json.error.code).toBe("limit_exceeded");
-    expect(r.json.error.message).toContain("at most 50");
+    expect(r.json.error.code).toBe("invalid_value");
+    expect(r.json.error.message).toContain("<=50");
   });
 });
 
@@ -76,7 +76,7 @@ describe("--order-by is limited to the orderings that are really applied", () =>
   it.each([["asc"], ["desc"]])("accepts --sort %s as a direction", (direction) => {
     // The limit error proves the direction parsed without requiring a live listing.
     const r = run(["sunpump", "token-list", "--sort", direction, "--limit", "51", "-o", "json"]);
-    expect(r.json.error.code).toBe("limit_exceeded");
+    expect(r.json.error.code).toBe("invalid_value");
   });
 
   it("refuses a sort direction that is neither", () => {
