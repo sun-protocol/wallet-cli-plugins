@@ -74,9 +74,12 @@ describe("--order-by is limited to the orderings that are really applied", () =>
   });
 
   it.each([["asc"], ["desc"]])("accepts --sort %s as a direction", (direction) => {
-    // The limit error proves the direction parsed without requiring a live listing.
+    // A refusal of --limit, not of --sort, shows the direction parsed without a live listing.
     const r = run(["sunpump", "token-list", "--sort", direction, "--limit", "51", "-o", "json"]);
+    expect(r.status).toBe(2);
     expect(r.json.error.code).toBe("invalid_value");
+    expect(r.json.error.message).toContain("--limit");
+    expect(r.json.error.message).toContain("<=50");
   });
 
   it("refuses a sort direction that is neither", () => {
