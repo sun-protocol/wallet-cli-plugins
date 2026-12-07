@@ -1,0 +1,45 @@
+{
+  "name": "@sun-protocol/wallet-cli-plugins",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "description": "SunSwap and SunPump plugins for wallet-cli",
+  "engines": {
+    "node": ">=22.23.4 <23 || >=24.22.1 <25 || >=26.12.1"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "typecheck": "tsc --noEmit",
+    "depcruise": "depcruise packages shared",
+    "test": "vitest run --project unit",
+    "test:e2e": "npm run build && vitest run --project e2e",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
+  },
+  "dependencies": {
+    "@noble/curves": "^2.2.0",
+    "@noble/hashes": "^2.2.0",
+    "@sun-protocol/sun-sdk-api": "0.2.1",
+    "@sun-protocol/sun-sdk-chains": "0.2.1",
+    "@sun-protocol/sun-sdk-core": "0.2.1",
+    "@sun-protocol/sun-sdk-launchpad": "0.2.1",
+    "@sun-protocol/sun-sdk-protocols": "0.2.1",
+    "@sun-protocol/sun-sdk-runtime": "0.2.1",
+    "@sun-protocol/sun-sdk-sunswap-v3": "0.2.1",
+    "@sun-protocol/sun-sdk-sunswap-v4": "0.2.1",
+    "lossless-json": "^4.3.0",
+    "tronweb": "6.5.2"
+  },
+  "devDependencies": {
+    "@tron-walletcli/plugin-sdk": "file:../../wallet-cli/ts/plugin-sdk",
+    "@types/node": "^25.9.3",
+    "dependency-cruiser": "^17.4.3",
+    "esbuild": "^0.28.1",
+    "ethers": "6.13.5",
+    "prettier": "^3.9.6",
+    "typescript": "^6.0.3",
+    "vitest": "^4.1.9",
+    "zod": "^4.6.6"
+  }
+}

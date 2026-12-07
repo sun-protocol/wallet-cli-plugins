@@ -1,0 +1,51 @@
+{
+  "name": "@sun-protocol/wallet-cli-sunswap-plugin",
+  "version": "1.0.0",
+  "description": "SunSwap commands for wallet-cli",
+  "keywords": [
+    "wallet-cli",
+    "wallet-cli-plugin",
+    "tron",
+    "sunswap",
+    "dex",
+    "swap",
+    "liquidity"
+  ],
+  "homepage": "https://github.com/sun-protocol/wallet-cli-plugins/tree/main/packages/sunswap",
+  "bugs": "https://github.com/sun-protocol/wallet-cli-plugins/issues",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/sun-protocol/wallet-cli-plugins.git",
+    "directory": "packages/sunswap"
+  },
+  "license": "MIT",
+  "type": "module",
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=22.23.4 <23 || >=24.22.1 <25 || >=26.12.1"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "walletCli": {
+    "plugin": {
+      "name": "sunswap",
+      "sdkVersion": "^1.0.0",
+      "entry": "dist/index.mjs",
+      "groups": [
+        {
+          "name": "sunswap",
+          "summary": "Swap, manage liquidity, and look up pools, positions and prices on SunSwap",
+          "description": "Add, remove and collect fees on SunSwap liquidity, and look up pools, positions and prices.",
+          "families": [
+            "tron"
+          ]
+        }
+      ]
+    }
+  }
+}
