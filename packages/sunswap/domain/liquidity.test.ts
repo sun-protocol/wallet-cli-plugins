@@ -2,8 +2,11 @@ import { describe, expect, it } from "vitest";
 import {
   applyMinimumShare,
   DEFAULT_DEADLINE_MINUTES,
+  DEFAULT_LIQUIDITY_SLIPPAGE_BIPS,
   DEFAULT_V2_MIN_BASIS_POINTS,
   expectedLpAmount,
+  liquidityMinimum,
+  liquiditySlippageBips,
   lowerBySlippage,
   lpRedemption,
   pairAmount,
@@ -131,6 +134,67 @@ describe("slippage bounds", () => {
     expect(raiseBySlippage("1000", 50)).toBe("1005");
     expect(raiseBySlippage("999", 50)).toBe("1003");
     expect(raiseBySlippage("1000", 0)).toBe("1000");
+  });
+});
+
+describe("liquiditySlippageBips", () => {
+  it("defaults to 5%, the same share V2 keeps", () => {
+    expect(DEFAULT_LIQUIDITY_SLIPPAGE_BIPS).toBe(500);
+    expect(liquiditySlippageBips(undefined)).toBe(500);
+    expect(10_000n - BigInt(DEFAULT_LIQUIDITY_SLIPPAGE_BIPS)).toBe(DEFAULT_V2_MIN_BASIS_POINTS);
+  });
+
+  it.each([
+    ["0.0001", 1],
+    ["0.01", 100],
+    ["0.5", 5000],
+  ])("reads %s as %i basis points", (value, bips) => {
+    expect(liquiditySlippageBips(value)).toBe(bips);
+  });
+
+  it.each(["0", "0.00001", "0.5001", "5%", "-0.01", "abc"])("refuses %s", (value) => {
+    expect(() => liquiditySlippageBips(value)).toThrow(
+      expect.objectContaining({ code: "invalid_value" }),
+    );
+  });
+});
+
+describe("liquidityMinimum", () => {
+  const side = { flag: "--min0", symbol: "USDT", decimals: 6, estimate: "999999" } as const;
+
+  it("lowers the estimate by the slippage, rounding down", () => {
+    expect(liquidityMinimum(side, undefined, 500)).toBe("949999");
+    expect(liquidityMinimum(side, undefined, 100)).toBe("989999");
+  });
+
+  it("is zero when the estimate rounds to nothing", () => {
+    expect(liquidityMinimum({ ...side, estimate: "1" }, undefined, 500)).toBe("0");
+    expect(liquidityMinimum({ ...side, estimate: "0" }, undefined, 500)).toBe("0");
+  });
+
+  it("takes an explicit minimum exactly, ignoring the slippage", () => {
+    expect(liquidityMinimum(side, "500000", 100)).toBe("500000");
+    expect(liquidityMinimum(side, "0", 100)).toBe("0");
+  });
+
+  it("accepts an explicit minimum equal to the estimate", () => {
+    expect(liquidityMinimum(side, "999999", 500)).toBe("999999");
+  });
+
+  it("refuses an explicit minimum above the estimate, naming the asset, estimate and floor", () => {
+    let error: unknown;
+    try {
+      liquidityMinimum(side, "1000000", 500);
+    } catch (caught) {
+      error = caught;
+    }
+    expect(error).toMatchObject({
+      code: "slippage_exceeded",
+      details: { token: "USDT", amountExpected: "999999", amountMinimum: "1000000" },
+    });
+    expect((error as Error).message).toBe(
+      "--min0 1 USDT is above the estimated 0.999999 USDT; lower --min0 or omit it for the slippage floor",
+    );
   });
 });
 

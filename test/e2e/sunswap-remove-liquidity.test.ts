@@ -124,7 +124,7 @@ describe("the V4 flag matrix", () => {
   });
 
   // This checks flag acceptance, not the calculated withdrawal minimum.
-  it("accepts --slippage together with --min0, and applies one under the other", () => {
+  it("accepts --slippage together with --min0", () => {
     const r = run([
       "sunswap",
       "remove-liquidity",
@@ -146,10 +146,7 @@ describe("the V4 flag matrix", () => {
     expect(r.json.error?.code).not.toBe("invalid_option");
   });
 
-  it.each([
-    ["--fee", "500"],
-    ["--slippage", "0.005"],
-  ])("refuses %s on V3, where it means nothing", (flag, value) => {
+  it("refuses --fee on V3, where it means nothing", () => {
     const r = run([
       "sunswap",
       "remove-liquidity",
@@ -159,8 +156,8 @@ describe("the V4 flag matrix", () => {
       "12",
       "--liquidity",
       "1",
-      flag,
-      value,
+      "--fee",
+      "500",
       "--network",
       "nile",
       "-o",
@@ -170,6 +167,52 @@ describe("the V4 flag matrix", () => {
     expect(r.json.error.code).toBe("invalid_option");
     expect(r.json.error.message).toContain("is a V4 flag");
   });
+
+  it("refuses --slippage on V2, whose floors are fixed at 95% or set by --min0/--min1", () => {
+    const r = run([
+      "sunswap",
+      "remove-liquidity",
+      "--protocol",
+      "V2",
+      ...PAIR,
+      "--liquidity",
+      "1",
+      "--slippage",
+      "0.01",
+      "--network",
+      "nile",
+      "-o",
+      "json",
+    ]);
+    expect(r.status).toBe(2);
+    expect(r.json.error.code).toBe("invalid_option");
+    expect(r.json.error.message).toContain("--slippage");
+  });
+
+  it.each(["0", "0.00001", "0.5001", "5%"])(
+    "refuses --slippage %s on V3 as invalid_value before any network call",
+    (value) => {
+      const r = run([
+        "sunswap",
+        "remove-liquidity",
+        "--protocol",
+        "V3",
+        "--position-id",
+        "12",
+        "--liquidity",
+        "1",
+        "--slippage",
+        value,
+        "--dry-run",
+        "--network",
+        "nile",
+        "-o",
+        "json",
+      ]);
+      expect(r.status).toBe(2);
+      expect(r.json.error.code).toBe("invalid_value");
+    },
+  );
 });
 
 describe("the flag matrix", () => {

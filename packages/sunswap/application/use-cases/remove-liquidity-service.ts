@@ -39,13 +39,13 @@ import {
 import {
   applyMinimumShare,
   DEFAULT_V2_MIN_BASIS_POINTS,
-  lowerBySlippage,
+  liquidityMinimum,
+  liquiditySlippageBips,
   lpRedemption,
   resolveDeadline,
 } from "../../domain/liquidity.js";
 import { NATIVE_TRX_ADDRESS } from "../../../../shared/domain/tokens.js";
 import { describeHooks } from "../../domain/v4-pool.js";
-import { slippageToBips } from "../../../../shared/domain/curve.js";
 import {
   LiquidityTransactions,
   outcomeTxId,
@@ -73,7 +73,7 @@ export interface RemoveLiquidityInput extends TransactionModeInput {
   readonly feeLimit?: Sun;
   // V4 fee-tier cross-check; the position selects the pool.
   readonly fee?: number;
-  // V4 decimal tolerance that lowers the withdrawal floors.
+  // V3/V4 decimal tolerance below each estimate for a side without --min0/--min1.
   readonly slippage?: string;
 }
 
@@ -439,6 +439,7 @@ export class SunSwapRemoveLiquidityService {
     if (input.positionId === undefined) {
       throw new UsageError("missing_option", "V3 requires --position-id");
     }
+    const bips = liquiditySlippageBips(input.slippage);
     const position = await this.#assertPositionOwned(
       commandDeadline,
       network,
@@ -480,19 +481,21 @@ export class SunSwapRemoveLiquidityService {
         deadline: resolveDeadline(input.deadline, this.now()),
         nftTokenId: position.tokenId,
         liquidity: burn,
-        token0: side(token0, expected.amount0, this.#v3Minimum(input.min0, token0)),
-        token1: side(token1, expected.amount1, this.#v3Minimum(input.min1, token1)),
+        token0: side(
+          token0,
+          expected.amount0,
+          minimum(input.min0, "--min0", token0, expected.amount0, bips),
+        ),
+        token1: side(
+          token1,
+          expected.amount1,
+          minimum(input.min1, "--min1", token1, expected.amount1, bips),
+        ),
         collectsFees: true,
       },
       position,
       pool,
     };
-  }
-
-  #v3Minimum(explicit: string | undefined, facts: TokenFacts): string {
-    return explicit === undefined
-      ? "0"
-      : toBaseUnits(explicit, facts.decimals, facts.symbol, "--min");
   }
 
   // V3 decreaseLiquidity only credits the position; the payload must also collect.
@@ -659,6 +662,7 @@ export class SunSwapRemoveLiquidityService {
         "V4 requires --token0 and --token1 as well as --position-id; the pair is checked against the position",
       );
     }
+    const bips = liquiditySlippageBips(input.slippage);
 
     const position = await this.#assertV4PositionOwned(
       commandDeadline,
@@ -702,8 +706,8 @@ export class SunSwapRemoveLiquidityService {
     // Round withdrawals down so minimums do not exceed the expected receipts.
     const expected = this.liquidity.v4AmountsForLiquidity(pool, range, burn);
 
-    const amount0Min = this.#v4Minimum(input.min0, input.slippage, expected.amount0, token0);
-    const amount1Min = this.#v4Minimum(input.min1, input.slippage, expected.amount1, token1);
+    const amount0Min = minimum(input.min0, "--min0", token0, expected.amount0, bips);
+    const amount1Min = minimum(input.min1, "--min1", token1, expected.amount1, bips);
 
     const deadline = resolveDeadline(input.deadline, this.now());
     const key = {
@@ -745,21 +749,6 @@ export class SunSwapRemoveLiquidityService {
         deadline,
       },
     };
-  }
-
-  #v4Minimum(
-    explicit: string | undefined,
-    slippage: string | undefined,
-    expected: string,
-    facts: TokenFacts,
-  ): string {
-    // Slippage lowers the explicit floor, or the estimate when no floor was supplied.
-    const base =
-      explicit === undefined
-        ? expected
-        : toBaseUnits(explicit, facts.decimals, facts.symbol, "--min");
-    if (slippage === undefined) return explicit === undefined ? "0" : base;
-    return lowerBySlippage(base, slippageToBips(slippage));
   }
 
   // Require currency order so min0/min1 protect the intended assets.
@@ -909,6 +898,24 @@ function side(facts: TokenFacts, amount: string, amountMinimum: string): Removal
     amountMinimum,
     receivedAmount: amount,
   });
+}
+
+function minimum(
+  explicit: string | undefined,
+  flag: "--min0" | "--min1",
+  facts: TokenFacts,
+  estimate: string,
+  bips: number,
+): string {
+  const given =
+    explicit === undefined
+      ? undefined
+      : toBaseUnits(explicit, facts.decimals, facts.symbol, "--min");
+  return liquidityMinimum(
+    { flag, symbol: facts.symbol, decimals: facts.decimals, estimate },
+    given,
+    bips,
+  );
 }
 
 function factsOf(entry: RemovalSide): TokenFacts {

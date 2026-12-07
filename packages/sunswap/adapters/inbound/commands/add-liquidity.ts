@@ -2,6 +2,7 @@ import { z } from "@tron-walletcli/plugin-sdk/cli";
 import type { RefinementCtx } from "zod";
 import { addressFieldsFor, Schemas } from "@tron-walletcli/plugin-sdk/cli";
 import { allRefines } from "../../../../../shared/adapters/inbound/commands/shared.js";
+import { slippageField } from "../../../../../shared/adapters/inbound/commands/slippage.js";
 import { resolveV4Pool, V4PoolInputError } from "../../../domain/v4-pool.js";
 import { liquidityProtocolOf, parseLiquidityProtocol } from "../../../domain/protocol.js";
 import type { ChainCommand } from "@tron-walletcli/plugin-sdk/cli";
@@ -62,11 +63,15 @@ const fields = z.object({
   min0: z
     .string()
     .optional()
-    .describe("least token0 to accept depositing; default V2 95% of amount0, V3 0"),
+    .describe(
+      "least token0 to accept depositing, in whole tokens, encoded exactly and overriding --slippage for token0; 0 accepts any amount. Default V2 95% of amount0, V3 the sized amount lowered by --slippage (5%). Refused on V4",
+    ),
   min1: z
     .string()
     .optional()
-    .describe("least token1 to accept depositing; default V2 95% of amount1, V3 0"),
+    .describe(
+      "least token1 to accept depositing, same rules as --min0; default V2 95% of amount1, V3 the sized amount lowered by --slippage (5%). Refused on V4",
+    ),
   recipient: z
     .string()
     .optional()
@@ -103,7 +108,7 @@ const fields = z.object({
     .string()
     .optional()
     .describe(
-      "tolerance on the deposit CEILING, e.g. 0.005; default none, so the ceiling is exactly the computed amounts (V4 only)",
+      "decimal fraction in whole basis points, 0.0001 to 0.5, e.g. 0.01. V3: each side without --min0/--min1 is floored at its sized amount lowered by it, default 0.05. V4: raises the deposit CEILING, default none, so the ceiling is exactly the computed amounts. Refused on V2",
     ),
   feeLimit: Schemas.positiveIntString()
     .default(DEFAULT_FEE_LIMIT_SUN)
@@ -114,7 +119,7 @@ const fields = z.object({
 
 const V3_ONLY = ["positionId", "fee", "tickLower", "tickUpper"] as const;
 
-const V4_ONLY = ["createPool", "sqrtPrice", "tickSpacing", "hooks", "slippage"] as const;
+const V4_ONLY = ["createPool", "sqrtPrice", "tickSpacing", "hooks"] as const;
 
 // V4 bounds deposit costs from above; min0/min1 express floors and cannot apply.
 const NOT_ON_V4 = ["min0", "min1"] as const;
@@ -237,6 +242,14 @@ function refuseFlagsOutsideScenario(value: Record<string, unknown>, ctx: Refinem
     return;
   }
   if (protocol === "V2") {
+    if (value.slippage !== undefined) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["slippage"],
+        message: "is not accepted on V2; V2 floors default to 95% and --min0/--min1 set them",
+        params: { errorCode: "invalid_option" },
+      });
+    }
     for (const flag of V3_ONLY) {
       if (value[flag] !== undefined) {
         ctx.addIssue({
@@ -302,6 +315,9 @@ export const sunswapAddLiquidityCommand = (service: SunSwapLiquidityService): Ch
     "widens what the deposit may cost UPWARD. With no --slippage the ceiling is exactly the\n" +
     "computed amounts. On a native pair the ceiling is sent as the call's value and the remainder\n" +
     "is returned, so the account must hold the CEILING, not the deposit.\n\n" +
+    "ON V3 EACH SIDE HAS A FLOOR: its sized amount lowered by --slippage, 5% unless you give\n" +
+    "one (0.0001 to 0.5). --min0/--min1 set that side's floor exactly instead, and 0 accepts any\n" +
+    "amount; a floor above the sized amount is refused as slippage_exceeded before any approval.\n\n" +
     "ON V3 YOUR TRX BECOMES WTRX: V3 pools are wrapped. On V2, TRX is deposited natively.\n\n" +
     "Give one amount and the other is derived — from the pool's ratio on V2, from the range and\n" +
     "the current price on V3; give both to deposit exact amounts.\n\n" +
@@ -317,7 +333,11 @@ export const sunswapAddLiquidityCommand = (service: SunSwapLiquidityService): Ch
   exclusive: [unsignedTxModeExclusive],
   fields: fields,
   // Reject unsupported flags before validating recipient addresses.
-  refine: allRefines(refuseFlagsOutsideScenario, addressFieldsFor("tron", "recipient")),
+  refine: allRefines(
+    refuseFlagsOutsideScenario,
+    slippageField(),
+    addressFieldsFor("tron", "recipient"),
+  ),
   examples: [
     {
       cmd: "wallet-cli sunswap add-liquidity --protocol V2 --token0 USDT --token1 WTRX --amount0 10 --dry-run",

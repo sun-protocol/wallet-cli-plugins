@@ -766,18 +766,159 @@ describe("SunSwapLiquidityService.addLiquidity — V3 mint", () => {
     ).rejects.toMatchObject({ code: "invalid_value" });
   });
 
-  it("floors both sides at zero, unlike V2's 95%", async () => {
-    const { service, scope } = makeHarness();
+  it("floors each side at 95% of its sized deposit by default", async () => {
+    const { service, scope, port } = makeHarness();
 
     const result = (await service.addLiquidity(scope, NETWORK, {
       ...MINT,
       dryRun: true,
     })) as Record<string, Record<string, string>>;
 
-    expect(result.token0!.amountMinimum).toBe("0");
-    expect(result.token1!.amountMinimum).toBe("0");
-    expect(result.token0).toMatchObject({ acceptsAnyAmount: true });
-    expect(result.token1).toMatchObject({ acceptsAnyAmount: true });
+    expect(result.token0).toMatchObject({ amount: "1000000", amountMinimum: "950000" });
+    expect(result.token1).toMatchObject({ amount: "493089", amountMinimum: "468434" });
+    expect(result.token0).not.toHaveProperty("acceptsAnyAmount");
+    expect(result.token1).not.toHaveProperty("acceptsAnyAmount");
+    expect(v3Request(port, "v3MintPayload")).toMatchObject({
+      amount0Min: "950000",
+      amount1Min: "468434",
+    });
+  });
+
+  it("keeps each floor with its own asset when the tokens are given in reverse pool order", async () => {
+    const port = makePort({
+      v3PoolState: vi.fn(async () => ({
+        poolAddress: MANAGER,
+        exists: true,
+        sqrtPriceX96: "55743275095956664623638036817",
+        currentTick: -7032,
+        fee: 500,
+        token0: USDT,
+      })) as never,
+    });
+    const { service, scope } = makeHarness(port);
+
+    const result = (await service.addLiquidity(scope, NETWORK, {
+      ...MINT,
+      token0: WTRX,
+      token1: USDT,
+      amount0: undefined,
+      amount1: "1",
+      dryRun: true,
+    })) as Record<string, Record<string, string>>;
+
+    // The preview is in pool order and the mint in input order; each floor stays with its asset.
+    expect(result.token0).toMatchObject({ address: USDT, amountMinimum: "950000" });
+    expect(result.token1).toMatchObject({ address: WTRX, amountMinimum: "468434" });
+    expect(v3Request(port, "v3MintPayload")).toMatchObject({
+      token0: { address: WTRX },
+      amount0Min: "468434",
+      token1: { address: USDT },
+      amount1Min: "950000",
+    });
+  });
+
+  it("lowers each sized amount by --slippage instead of 5%", async () => {
+    const { service, scope, port } = makeHarness();
+
+    await service.addLiquidity(scope, NETWORK, { ...MINT, slippage: "0.01", dryRun: true });
+
+    expect(v3Request(port, "v3MintPayload")).toMatchObject({
+      amount0Min: "990000",
+      amount1Min: "488158",
+    });
+  });
+
+  it("encodes --min0 exactly and floors the other side by --slippage", async () => {
+    const { service, scope, port } = makeHarness();
+
+    await service.addLiquidity(scope, NETWORK, {
+      ...MINT,
+      min0: "0.5",
+      slippage: "0.01",
+      dryRun: true,
+    });
+
+    expect(v3Request(port, "v3MintPayload")).toMatchObject({
+      amount0Min: "500000",
+      amount1Min: "488158",
+    });
+  });
+
+  it("accepts any amount only on a side whose --min is 0", async () => {
+    const { service, scope } = makeHarness();
+
+    const result = (await service.addLiquidity(scope, NETWORK, {
+      ...MINT,
+      min0: "0",
+      dryRun: true,
+    })) as Record<string, Record<string, unknown>>;
+
+    expect(result.token0).toMatchObject({ amountMinimum: "0", acceptsAnyAmount: true });
+    expect(result.token1).toMatchObject({ amountMinimum: "468434" });
+    expect(result.token1).not.toHaveProperty("acceptsAnyAmount");
+  });
+
+  it("floors at zero, and says so, the side a one-sided range does not take", async () => {
+    const port = makePort({
+      v3Amounts: vi.fn(() => ({
+        amount0: "1000000",
+        amount1: "0",
+        liquidity: "14398816",
+      })) as never,
+    });
+    const { service, scope } = makeHarness(port);
+
+    const result = (await service.addLiquidity(scope, NETWORK, {
+      ...MINT,
+      dryRun: true,
+    })) as Record<string, Record<string, unknown>>;
+
+    expect(result.token0).toMatchObject({ amountMinimum: "950000" });
+    expect(result.token1).toMatchObject({ amountMinimum: "0", acceptsAnyAmount: true });
+  });
+
+  it("refuses an invalid --slippage before reading the pool", async () => {
+    const { service, scope, port } = makeHarness();
+
+    await expect(
+      service.addLiquidity(scope, NETWORK, { ...MINT, slippage: "0.00001", dryRun: true }),
+    ).rejects.toMatchObject({ code: "invalid_value" });
+    expect(port.v3PoolState).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["a dry run", { dryRun: true }],
+    ["a build", { buildOnly: true }],
+    ["a send", {}],
+  ])(
+    "refuses a --min above the sized deposit as slippage_exceeded on %s before any approval",
+    async (_mode, mode) => {
+      const { service, scope, gateway, pipeline } = makeHarness();
+
+      const error = await service
+        .addLiquidity(scope, NETWORK, { ...MINT, min1: "0.5", ...mode })
+        .catch((e: unknown) => e);
+
+      expect(error).toMatchObject({
+        code: "slippage_exceeded",
+        details: { token: "WTRX", amountExpected: "493089", amountMinimum: "500000" },
+      });
+      expect((error as Error).message).toContain("0.493089 WTRX");
+      expect(gateway.triggerSmartContract).not.toHaveBeenCalled();
+      expect(pipeline.runTron).not.toHaveBeenCalled();
+    },
+  );
+
+  it("passes a --min equal to the sized deposit", async () => {
+    const { service, scope } = makeHarness();
+
+    const result = (await service.addLiquidity(scope, NETWORK, {
+      ...MINT,
+      min1: "0.493089",
+      dryRun: true,
+    })) as Record<string, Record<string, unknown>>;
+
+    expect(result.token1).toMatchObject({ amountMinimum: "493089" });
   });
 
   it.each([
@@ -933,6 +1074,25 @@ describe("SunSwapLiquidityService.addLiquidity — V3 increase", () => {
     expect((port.v3Position as unknown as { mock: { calls: unknown[] } }).mock.calls.length).toBe(
       3,
     );
+  });
+
+  it("floors each side at 95% of its sized deposit by default", async () => {
+    const { service, scope, port } = makeHarness();
+
+    await service.addLiquidity(scope, NETWORK, { ...INCREASE, dryRun: true });
+
+    expect(v3Request(port, "v3IncreasePayload")).toMatchObject({
+      amount0Min: "950000",
+      amount1Min: "468434",
+    });
+  });
+
+  it("refuses a --min above the sized deposit as slippage_exceeded", async () => {
+    const { service, scope } = makeHarness();
+
+    await expect(
+      service.addLiquidity(scope, NETWORK, { ...INCREASE, min0: "1.000001", dryRun: true }),
+    ).rejects.toMatchObject({ code: "slippage_exceeded" });
   });
 
   it("calls increaseLiquidity, never mint", async () => {
@@ -1946,6 +2106,14 @@ describe("Ledger report regressions — V3 ordering and approval progress", () =
     },
   );
 });
+
+function v3Request(
+  port: LiquidityPort,
+  method: "v3MintPayload" | "v3IncreasePayload",
+): Record<string, unknown> {
+  const call = (port[method] as unknown as { mock: { calls: unknown[][] } }).mock.calls[0];
+  return call![1] as Record<string, unknown>;
+}
 
 function bookResolver(): SunSwapTokenResolver {
   const tokens = {

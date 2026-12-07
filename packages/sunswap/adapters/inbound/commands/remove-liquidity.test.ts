@@ -65,9 +65,9 @@ describe("sunswap remove-liquidity — V4's flag matrix", () => {
 });
 
 describe("sunswap remove-liquidity — V4's flags elsewhere", () => {
-  it.each(["fee", "slippage"])("refuses --%s on V3", (flag) => {
-    const value = { protocol: "V3", positionId: "686", liquidity: "1000", [flag]: "500" };
-    expect(refusals(value)).toContainEqual({ path: flag, code: "invalid_option" });
+  it("refuses --fee on V3", () => {
+    const value = { protocol: "V3", positionId: "686", liquidity: "1000", fee: "500" };
+    expect(refusals(value)).toContainEqual({ path: "fee", code: "invalid_option" });
   });
 
   it("still requires the pair on V2 and still refuses it on V3", () => {
@@ -131,3 +131,38 @@ function recipientRefusal(argv: Record<string, unknown>): CliError {
   }
   throw new Error("expected a refusal");
 }
+
+describe("sunswap remove-liquidity — --slippage", () => {
+  const V3 = { protocol: "V3", positionId: "686", liquidity: "1000" };
+
+  it.each(["0.0001", "0.05", "0.5"])("accepts %s on V3 and V4", (slippage) => {
+    expect(refusals({ ...V3, slippage })).toEqual([]);
+    expect(refusals({ ...V4, slippage })).toEqual([]);
+  });
+
+  it.each(["0", "0.00001", "0.5001", "5%"])("refuses %s as invalid_value", (slippage) => {
+    expect(refusals({ ...V3, slippage })).toContainEqual({
+      path: "slippage",
+      code: "invalid_value",
+    });
+    expect(refusals({ ...V4, slippage })).toContainEqual({
+      path: "slippage",
+      code: "invalid_value",
+    });
+  });
+
+  it("refuses --slippage on V2 as invalid_option", () => {
+    const value = { protocol: "V2", token0: "USDT", token1: "WTRX", liquidity: "1" };
+    expect(refusals({ ...value, slippage: "0.01" })).toContainEqual({
+      path: "slippage",
+      code: "invalid_option",
+    });
+  });
+
+  it("describes the default, bounds, override and versions", () => {
+    const shape = (sunswapRemoveLiquidityCommand.fields as unknown as ZodObject<ZodRawShape>)
+      .shape as unknown as Record<string, { description?: string }>;
+    expect(shape.slippage!.description).toMatch(/0\.0001 to 0\.5.*default 0\.05.*V3 and V4.*V2/);
+    expect(shape.min0!.description).toMatch(/exactly.*0 accepts any amount.*V3\/V4.*5%/);
+  });
+});

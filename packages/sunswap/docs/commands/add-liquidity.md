@@ -55,6 +55,8 @@ A V4 pool has no contract of its own — every pool lives inside one pool manage
 
 **Creating a pool**: add `--create-pool` and `--sqrt-price` (the starting price in Q64.96 fixed point, not a decimal ratio) to the key. The pool is initialised and the position minted in one transaction. A key that already names a live pool is refused with `pool_already_exists`; deposit into it without `--create-pool`.
 
+**On V3 each side has a floor.** It is the side's sized deposit lowered by `--slippage`, a decimal fraction in whole basis points from `0.0001` to `0.5`, default `0.05` (5%). `--min0` / `--min1` set that side's floor exactly, in whole tokens, and `--slippage` then applies only to the other side; `0` accepts any amount, and the dry run warns about it. A side a one-sided range does not take has a floor of `0`. A `--min0` / `--min1` above the sized deposit is refused with `slippage_exceeded` before any approval; one equal to it passes. V2 keeps its 95% default and refuses `--slippage`.
+
 **On V4 the bound is a ceiling, not a floor.** `--min0` / `--min1` are refused on V4. `--slippage` widens what the deposit may cost **upward**; with no `--slippage` the ceiling is exactly the computed amounts. On a native pair the ceiling is sent as the call's value and the remainder returned, so **the account must hold the ceiling**. (On [`remove-liquidity`](remove-liquidity.md), V4 `--slippage` works the other way.)
 
 ### Approvals on V4
@@ -74,12 +76,12 @@ Because the deposit carries its signed grant, **`--build-only` is refused** on a
 | `--token0 <token>` / `--token1 <token>` | The pair, symbol or contract address. Refused with `--position-id` on V3; **required** with it on V4, where they are checked against the position. A symbol resolves against the account's [token book](https://github.com/tronprotocol/wallet-cli/blob/develop/ts/docs/commands/token/index.md); one matching several entries is `ambiguous_token_symbol` |
 | `--position-id <id>` | Add to this existing position; must be held by this account (V3 and V4) |
 | `--amount0 <n>` / `--amount1 <n>` | Amounts in whole tokens. Give one, the other, or both |
-| `--min0 <n>` / `--min1 <n>` | Least to accept depositing. Default: V2 95% of the computed amount, V3 `0`. **Refused on V4** |
+| `--min0 <n>` / `--min1 <n>` | Least to accept depositing, in whole tokens, encoded exactly; `0` accepts any amount. Default: V2 95% of the computed amount, V3 the sized amount lowered by `--slippage`. **Refused on V4** |
 | `--fee <n>` | Fee tier, e.g. `500` or `3000`. V3 new position: selects the pool, default `3000`. V4 new position: **required**. V4 increase: optional check |
 | `--tick-lower <n>` / `--tick-upper <n>` | Price range; each a multiple of the pool's tick spacing (V3 and V4 new position only) |
 | `--tick-spacing <n>` | **Required for a V4 new position**; no default |
 | `--hooks <address>` | The pool's hook contract; default none (V4 only) |
-| `--slippage <decimal>` | Tolerance on the deposit **ceiling**, e.g. `0.005`; default none (V4 only) |
+| `--slippage <decimal>` | `0.0001` to `0.5`. V3: the floor **below** each sized amount without `--min0` / `--min1`, default `0.05`. V4: widens the deposit **ceiling**, default none. Refused on V2 |
 | `--create-pool` | Create the pool as part of this deposit; requires `--sqrt-price` (V4 only) |
 | `--sqrt-price <Q64.96>` | The new pool's starting price in Q64.96 fixed point (V4 `--create-pool` only) |
 | `--recipient <address>` | Who receives the LP tokens or the position NFT; default the account. Not with `--position-id`: the position already has a holder |
@@ -287,7 +289,7 @@ echo "$PW" | wallet-cli sunswap add-liquidity --protocol V4 --position-id 188 --
 
 ## Exit status
 
-`0` success (submitted, or built/estimated) · `1` execution failure (`insufficient_balance`, `insufficient_token_balance`, `pool_not_found` — no pool for that pair to size a one-sided deposit against, `pool_already_exists` — `--create-pool` on a live pool, `position_not_found`, `same_token`, `watch_only_no_signer`, `auth_failed`, `transaction_rejected`, `tx_expired`) · `2` usage error (`missing_option` — no `--protocol`, or no `--fee` / `--tick-spacing` for a new V4 position; `invalid_option` — a flag outside its protocol or scenario, such as `--min0` on V4, or `--recipient` with `--position-id`, or `--fee` with `--position-id` on V3; `invalid_value` — a V3 deposit that rounds to zero liquidity, a position held by another account, V4 tokens that do not match the position's pair in its order, a tick off the spacing grid, a past `--deadline`; `invalid_amount`; `invalid_address`; `unsupported_token`, `ambiguous_token_symbol`; `unsupported_network_capability`; `family_mismatch`).
+`0` success (submitted, or built/estimated) · `1` execution failure (`insufficient_balance`, `insufficient_token_balance`, `pool_not_found` — no pool for that pair to size a one-sided deposit against, `pool_already_exists` — `--create-pool` on a live pool, `position_not_found`, `same_token`, `slippage_exceeded` — a V3 `--min0` / `--min1` above the sized deposit, `watch_only_no_signer`, `auth_failed`, `transaction_rejected`, `tx_expired`) · `2` usage error (`missing_option` — no `--protocol`, or no `--fee` / `--tick-spacing` for a new V4 position; `invalid_option` — a flag outside its protocol or scenario, such as `--min0` on V4, `--slippage` on V2, or `--recipient` with `--position-id`, or `--fee` with `--position-id` on V3; `invalid_value` — a V3 deposit that rounds to zero liquidity, a position held by another account, V4 tokens that do not match the position's pair in its order, a tick off the spacing grid, a `--slippage` outside `0.0001` to `0.5` or finer than a basis point, a past `--deadline`; `invalid_amount`; `invalid_address`; `unsupported_token`, `ambiguous_token_symbol`; `unsupported_network_capability`; `family_mismatch`).
 
 ## See also
 

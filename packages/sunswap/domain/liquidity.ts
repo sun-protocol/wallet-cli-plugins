@@ -1,7 +1,16 @@
 // Amounts are base-unit integers; bigint avoids rounding money through floats.
-import { UsageError } from "@tron-walletcli/plugin-sdk/domain";
+import {
+  ChainError,
+  errorMessage,
+  fromBaseUnits,
+  UsageError,
+} from "@tron-walletcli/plugin-sdk/domain";
+import { slippageToBips } from "../../../shared/domain/curve.js";
 
 export const DEFAULT_V2_MIN_BASIS_POINTS = 9500n;
+
+// V3 deposit and V3/V4 withdrawal floors sit this far below each estimate unless --slippage is given.
+export const DEFAULT_LIQUIDITY_SLIPPAGE_BIPS = 500;
 
 export const DEFAULT_DEADLINE_MINUTES = 30;
 
@@ -20,6 +29,39 @@ export function lowerBySlippage(amount: string, slippageBips: number): string {
 export function raiseBySlippage(amount: string, slippageBips: number): string {
   if (slippageBips === 0) return amount;
   return applyMinimumShare(amount, BASIS_POINTS + BigInt(slippageBips));
+}
+
+export function liquiditySlippageBips(slippage: string | undefined): number {
+  return slippage === undefined ? DEFAULT_LIQUIDITY_SLIPPAGE_BIPS : slippageToBips(slippage);
+}
+
+export interface MinimumSide {
+  readonly flag: "--min0" | "--min1";
+  readonly symbol: string;
+  readonly decimals: number;
+  // Base units.
+  readonly estimate: string;
+}
+
+// The amountMin to encode: an explicit minimum exactly, or the estimate lowered by slippage.
+// An explicit minimum above the estimate would revert on chain, so it is refused before any approval
+// or signature.
+export function liquidityMinimum(
+  side: MinimumSide,
+  explicit: string | undefined,
+  slippageBips: number,
+): string {
+  if (explicit === undefined) return lowerBySlippage(side.estimate, slippageBips);
+  if (BigInt(explicit) > BigInt(side.estimate)) {
+    const estimate = fromBaseUnits(side.estimate, side.decimals);
+    const minimum = fromBaseUnits(explicit, side.decimals);
+    throw new ChainError(
+      "slippage_exceeded",
+      errorMessage`${side.flag} ${minimum} ${side.symbol} is above the estimated ${estimate} ${side.symbol}; lower ${side.flag} or omit it for the slippage floor`,
+      { token: side.symbol, amountExpected: side.estimate, amountMinimum: explicit },
+    );
+  }
+  return explicit;
 }
 
 // A V2 pool's reserve paid out for burning lpAmount of totalSupply; rounds down.

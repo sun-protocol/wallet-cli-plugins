@@ -2,6 +2,7 @@ import { z } from "@tron-walletcli/plugin-sdk/cli";
 import type { RefinementCtx } from "zod";
 import { addressFieldsFor, Schemas } from "@tron-walletcli/plugin-sdk/cli";
 import { allRefines } from "../../../../../shared/adapters/inbound/commands/shared.js";
+import { slippageField } from "../../../../../shared/adapters/inbound/commands/slippage.js";
 import type { ChainCommand } from "@tron-walletcli/plugin-sdk/cli";
 import type { SunSwapRemoveLiquidityService } from "../../../application/use-cases/remove-liquidity-service.js";
 import { TextFormatters } from "../render/index.js";
@@ -11,7 +12,7 @@ import { DEFAULT_FEE_LIMIT_SUN } from "@tron-walletcli/plugin-sdk/domain";
 
 const PROTOCOLS = ["V2", "V3", "V4"] as const;
 
-const V4_ONLY = ["fee", "slippage"] as const;
+const V4_ONLY = ["fee"] as const;
 
 // V4 settles withdrawals to the signing account only.
 const NOT_ON_V4 = ["recipient"] as const;
@@ -52,16 +53,20 @@ const fields = z.object({
     .string()
     .optional()
     .describe(
-      "tolerance below --min0/--min1, or estimated amounts when omitted, e.g. 0.005 (V4 only)",
+      "decimal fraction in whole basis points, 0.0001 to 0.5, e.g. 0.01: each side without --min0/--min1 is floored at its estimated principal lowered by it; default 0.05 (V3 and V4; refused on V2)",
     ),
   min0: z
     .string()
     .optional()
-    .describe("least token0 to accept back; default V2 95% of the expected amount, V3/V4 0"),
+    .describe(
+      "least token0 to accept back, in whole tokens, encoded exactly and overriding --slippage for token0; 0 accepts any amount. Default V2 95% of the expected amount, V3/V4 the estimate lowered by --slippage (5%)",
+    ),
   min1: z
     .string()
     .optional()
-    .describe("least token1 to accept back; default V2 95% of the expected amount, V3/V4 0"),
+    .describe(
+      "least token1 to accept back, same rules as --min0; default V2 95% of the expected amount, V3/V4 the estimate lowered by --slippage (5%)",
+    ),
   recipient: z
     .string()
     .optional()
@@ -91,6 +96,14 @@ function refuseFlagsOutsideScenario(value: Record<string, unknown>, ctx: Refinem
     return;
   }
   // Report protocol mismatches before other scenario errors.
+  if (protocol === "V2" && value.slippage !== undefined) {
+    ctx.addIssue({
+      code: "custom",
+      path: ["slippage"],
+      message: "is not accepted on V2; V2 floors default to 95% and --min0/--min1 set them",
+      params: { errorCode: "invalid_option" },
+    });
+  }
   if (protocol !== "V4") {
     for (const flag of V4_ONLY) {
       if (value[flag] !== undefined) {
@@ -207,9 +220,11 @@ export const sunswapRemoveLiquidityCommand = (
     "It needs BOTH --position-id and the pair — the position chooses the\n" +
     "pool, and --token0/--token1 are checked against what it holds, so a withdrawal from a position\n" +
     "you did not mean is refused rather than sent. The tokens always go to the signing account, so\n" +
-    "--recipient is not accepted. --min0/--min1 are floors, defaulting to 0, and --slippage lowers\n" +
-    "the computed floors further — the opposite direction to --slippage on a V4 deposit, where the\n" +
-    "bound is a ceiling.\n\n" +
+    "--recipient is not accepted.\n\n" +
+    "ON V3 AND V4 EACH SIDE HAS A FLOOR: the estimated principal lowered by --slippage, 5% unless\n" +
+    "you give one (0.0001 to 0.5). --min0/--min1 set that side's floor exactly instead, and 0\n" +
+    "accepts any amount; a floor above the estimate is refused as slippage_exceeded before\n" +
+    "anything is signed. On a V4 deposit --slippage raises a ceiling instead.\n\n" +
     "--liquidity MEANS DIFFERENT THINGS: on V2 it is LP tokens in whole units; on V3 and V4 it is\n" +
     "the position's internal liquidity, which is not a token amount — it is the Liquidity figure an\n" +
     "add-liquidity receipt reports.\n\n" +
@@ -218,7 +233,11 @@ export const sunswapRemoveLiquidityCommand = (
   exclusive: [unsignedTxModeExclusive],
   fields: fields,
   // Reject unsupported flags before validating recipient addresses.
-  refine: allRefines(refuseFlagsOutsideScenario, addressFieldsFor("tron", "recipient")),
+  refine: allRefines(
+    refuseFlagsOutsideScenario,
+    slippageField(),
+    addressFieldsFor("tron", "recipient"),
+  ),
   examples: [
     {
       cmd: "wallet-cli sunswap remove-liquidity --protocol V2 --token0 USDT --token1 WTRX --liquidity 0.5 --dry-run",

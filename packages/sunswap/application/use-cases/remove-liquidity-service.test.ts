@@ -416,20 +416,85 @@ describe("remove-liquidity V3", () => {
     );
   });
 
-  it("floors both sides at zero, so the dry run says the transaction accepts anything", async () => {
-    const { service, scope } = makeHarness();
+  it("floors each side at 95% of its estimated principal by default", async () => {
+    const { service, scope, port } = makeHarness();
 
     const result = (await service.removeLiquidity(scope, NETWORK, {
       ...V3,
       dryRun: true,
     })) as Record<string, Record<string, string>>;
 
-    expect(result.token0!.amountMinimum).toBe("0");
-    expect(result.token1!.amountMinimum).toBe("0");
-    expect(result.token0).toMatchObject({ acceptsAnyAmount: true });
-    expect(result.token1).toMatchObject({ acceptsAnyAmount: true });
+    expect(result.token0).toMatchObject({ amount: "999999", amountMinimum: "949999" });
+    expect(result.token1).toMatchObject({ amount: "493088", amountMinimum: "468433" });
+    expect(result.token0).not.toHaveProperty("acceptsAnyAmount");
+    expect(result.token1).not.toHaveProperty("acceptsAnyAmount");
+    expect(v3Request(port)).toMatchObject({ amount0Min: "949999", amount1Min: "468433" });
+  });
+
+  it("lowers each estimate by --slippage instead of 5%", async () => {
+    const { service, scope, port } = makeHarness();
+
+    await service.removeLiquidity(scope, NETWORK, { ...V3, slippage: "0.01", dryRun: true });
+
+    expect(v3Request(port)).toMatchObject({ amount0Min: "989999", amount1Min: "488157" });
+  });
+
+  it("encodes --min0 exactly and floors the other side by --slippage", async () => {
+    const { service, scope, port } = makeHarness();
+
+    await service.removeLiquidity(scope, NETWORK, {
+      ...V3,
+      min0: "0.5",
+      slippage: "0.01",
+      dryRun: true,
+    });
+
+    expect(v3Request(port)).toMatchObject({ amount0Min: "500000", amount1Min: "488157" });
+  });
+
+  it("accepts any amount only on a side whose --min is 0", async () => {
+    const { service, scope } = makeHarness();
+
+    const result = (await service.removeLiquidity(scope, NETWORK, {
+      ...V3,
+      min0: "0",
+      dryRun: true,
+    })) as Record<string, Record<string, unknown>>;
+
+    expect(result.token0).toMatchObject({ amountMinimum: "0", acceptsAnyAmount: true });
+    expect(result.token1).toMatchObject({ amountMinimum: "468433" });
+    expect(result.token1).not.toHaveProperty("acceptsAnyAmount");
+  });
+
+  it("floors at zero, and says so, a side whose estimate is zero", async () => {
+    const port = makePort({
+      v3AmountsForLiquidity: vi.fn(() => ({ amount0: "999999", amount1: "0" })) as never,
+    });
+    const { service, scope } = makeHarness(port);
+
+    const result = (await service.removeLiquidity(scope, NETWORK, {
+      ...V3,
+      dryRun: true,
+    })) as Record<string, Record<string, unknown>>;
+
+    expect(result.token0).toMatchObject({ amountMinimum: "949999" });
+    expect(result.token1).toMatchObject({ amountMinimum: "0", acceptsAnyAmount: true });
+  });
+
+  it("refuses an invalid --slippage before reading the position", async () => {
+    const { service, scope, port } = makeHarness();
+
+    await expect(
+      service.removeLiquidity(scope, NETWORK, { ...V3, slippage: "0.5001", dryRun: true }),
+    ).rejects.toMatchObject({ code: "invalid_value" });
+    expect(port.v3Position).not.toHaveBeenCalled();
   });
 });
+
+function v3Request(port: LiquidityPort): Record<string, unknown> {
+  const call = (port.v3RemovePayload as unknown as { mock: { calls: unknown[][] } }).mock.calls[0];
+  return call![1] as Record<string, unknown>;
+}
 
 describe("remove-liquidity V3 — the principal and fee split", () => {
   it("subtracts what was owed before from what arrived", async () => {
@@ -578,7 +643,7 @@ describe("remove-liquidity V4 — what reaches the payload", () => {
       tokenId: "12",
       liquidity: "1000",
       amount0Min: "500000",
-      amount1Min: "0",
+      amount1Min: "468433",
       recipient: OWNER,
       deadline: at,
     });
@@ -613,13 +678,36 @@ describe("remove-liquidity V4 — what reaches the payload", () => {
     expect(result.token1!.amount).toBe("493088");
   });
 
-  it("floors at zero when neither --min nor --slippage is given", async () => {
+  it("floors each side at 95% of its estimate when neither --min nor --slippage is given", async () => {
     const port = makeV4Port();
     const { service, scope } = makeHarness(port);
 
-    await service.removeLiquidity(scope, NETWORK, { ...V4, dryRun: true });
+    const result = (await service.removeLiquidity(scope, NETWORK, {
+      ...V4,
+      dryRun: true,
+    })) as Record<string, Record<string, unknown>>;
+
+    expect(sentRequest(port)).toMatchObject({ amount0Min: "949999", amount1Min: "468433" });
+    expect(result.token0).toMatchObject({ amountMinimum: "949999" });
+    expect(result.token1).toMatchObject({ amountMinimum: "468433" });
+    expect(result.token0).not.toHaveProperty("acceptsAnyAmount");
+    expect(result.token1).not.toHaveProperty("acceptsAnyAmount");
+  });
+
+  it("disables both floors only with --min0 0 --min1 0", async () => {
+    const port = makeV4Port();
+    const { service, scope } = makeHarness(port);
+
+    const result = (await service.removeLiquidity(scope, NETWORK, {
+      ...V4,
+      min0: "0",
+      min1: "0",
+      dryRun: true,
+    })) as Record<string, Record<string, unknown>>;
 
     expect(sentRequest(port)).toMatchObject({ amount0Min: "0", amount1Min: "0" });
+    expect(result.token0).toMatchObject({ acceptsAnyAmount: true });
+    expect(result.token1).toMatchObject({ acceptsAnyAmount: true });
   });
 
   it("applies --slippage downward from the estimate", async () => {
@@ -634,20 +722,18 @@ describe("remove-liquidity V4 — what reaches the payload", () => {
     expect(BigInt(request.amount1Min as never as string)).toBeLessThan(BigInt(V4_WORTH.amount1));
   });
 
-  it("applies --slippage below an explicit --min, not instead of it", async () => {
+  it("encodes an explicit --min exactly, so --slippage applies only to the other side", async () => {
     const port = makeV4Port();
     const { service, scope } = makeHarness(port);
 
     await service.removeLiquidity(scope, NETWORK, {
       ...V4,
-      min0: "0.5",
-      slippage: "0.005",
+      min0: "0.05",
+      slippage: "0.01",
       dryRun: true,
     });
 
-    const request = sentRequest(port);
-    expect(request).toMatchObject({ amount0Min: "497500" });
-    expect(BigInt(request.amount0Min as never as string)).toBeLessThan(500000n);
+    expect(sentRequest(port)).toMatchObject({ amount0Min: "50000", amount1Min: "488157" });
   });
 
   it("sends one transaction and never a collect beside it", async () => {
@@ -749,6 +835,10 @@ describe("remove-liquidity V4 — the cross-checks", () => {
         ...FACTS[address]!,
         decimals: address === WTRX ? 18 : 6,
       })),
+      v4AmountsForLiquidity: vi.fn(() => ({
+        amount0: "999999",
+        amount1: "493088000000000000",
+      })) as never,
     });
     const { service, scope } = makeHarness(port);
     await service.removeLiquidity(scope, NETWORK, {
@@ -1032,5 +1122,42 @@ describe("remove-liquidity — what reaches the recipient", () => {
     const result = await service.removeLiquidity(scope, NETWORK, V4);
     expect(result.token0).toMatchObject({ feeAmount: "4821", receivedAmount: "1004820" });
     expect(result.token1).toMatchObject({ feeAmount: "3132", receivedAmount: "496220" });
+  });
+});
+
+describe.each([
+  ["V3", () => makePort(), V3],
+  ["V4", () => makeV4Port(), V4],
+])("remove-liquidity %s — a --min above the estimate", (_protocol, port, input) => {
+  it.each([
+    ["a dry run", { dryRun: true }],
+    ["a build", { buildOnly: true }],
+    ["a send", {}],
+  ])("is refused as slippage_exceeded on %s before anything is built", async (_mode, mode) => {
+    const { service, scope, gateway, pipeline } = makeHarness(port());
+
+    const error = await service
+      .removeLiquidity(scope, NETWORK, { ...input, min0: "1", ...mode })
+      .catch((e: unknown) => e);
+
+    expect(error).toMatchObject({
+      code: "slippage_exceeded",
+      details: { token: "USDT", amountExpected: "999999", amountMinimum: "1000000" },
+    });
+    expect((error as Error).message).toContain("0.999999 USDT");
+    expect(gateway.triggerSmartContract).not.toHaveBeenCalled();
+    expect(pipeline.runTron).not.toHaveBeenCalled();
+  });
+
+  it("passes when the --min equals the estimate", async () => {
+    const { service, scope } = makeHarness(port());
+
+    const result = (await service.removeLiquidity(scope, NETWORK, {
+      ...input,
+      min0: "0.999999",
+      dryRun: true,
+    })) as Record<string, Record<string, unknown>>;
+
+    expect(result.token0).toMatchObject({ amountMinimum: "999999" });
   });
 });

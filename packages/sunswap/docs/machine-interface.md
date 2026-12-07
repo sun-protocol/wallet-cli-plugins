@@ -40,7 +40,7 @@ The plugin adds these codes to `errorCodes` in `wallet-cli --json-schema` when i
 
 Codes of wallet-cli that the `sunswap` commands also use:
 
-- `slippage_exceeded`: the node rejected a return below the floor. `sunswap swap` also refuses a `--min-out` above the quote with it, before signing.
+- `slippage_exceeded`: the node rejected a return below the floor. `sunswap swap` also refuses a `--min-out` above the quote with it, before signing, and `sunswap add-liquidity` (V3) and `remove-liquidity` (V3, V4) refuse a `--min0` / `--min1` above the estimate with it, before any approval or signature.
 - `provider_rate_limited`: the SunSwap market and route services returned HTTP 429.
 - `invalid_value` (exit `2`): a `sunswap` or `sunpump` network block in `config.yaml` is invalid. Only the commands of the `sunswap` and `sunpump` plugins fail; the message names the key.
 

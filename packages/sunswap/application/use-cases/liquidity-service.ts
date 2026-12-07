@@ -63,6 +63,8 @@ import {
   applyMinimumShare,
   DEFAULT_V2_MIN_BASIS_POINTS,
   expectedLpAmount,
+  liquidityMinimum,
+  liquiditySlippageBips,
   pairAmount,
   raiseBySlippage,
   resolveDeadline,
@@ -114,7 +116,8 @@ export interface AddLiquidityInput extends TransactionModeInput {
   readonly tickSpacing?: number;
   // V4 hook contract or "none".
   readonly hooks?: string;
-  // V4 decimal tolerance raising deposit ceilings; defaults to zero.
+  // V4: decimal tolerance raising deposit ceilings, default zero. V3: tolerance below each sized
+  // amount for a side without --min0/--min1, default the domain's liquidity slippage.
   readonly slippage?: string;
 }
 
@@ -1242,6 +1245,7 @@ export class SunSwapLiquidityService {
   ): Promise<{ plan: LiquidityPlanView; liquidityBefore: string; poolOrder: boolean }> {
     const manager = this.liquidity.contracts(network).v3PositionManager;
     const deadline = resolveDeadline(input.deadline, this.now());
+    const bips = liquiditySlippageBips(input.slippage);
     const scenario = await this.#v3Scenario(commandDeadline, network, owner, input);
     const { pool, tickLower, tickUpper } = scenario;
 
@@ -1289,6 +1293,9 @@ export class SunSwapLiquidityService {
       );
     }
 
+    const amount0Min = v3Minimum(input.min0, "--min0", scenario.token0, amount0, bips);
+    const amount1Min = v3Minimum(input.min1, "--min1", scenario.token1, amount1, bips);
+
     const sides = [
       { facts: scenario.token0, amount: amount0 },
       { facts: scenario.token1, amount: amount1 },
@@ -1313,14 +1320,14 @@ export class SunSwapLiquidityService {
         symbol: scenario.token0.symbol,
         decimals: scenario.token0.decimals,
         amount: amount0,
-        amountMinimum: this.#v3Minimum(input.min0, scenario.token0),
+        amountMinimum: amount0Min,
       }),
       token1: withZeroMinimumFlag({
         address: scenario.token1.address,
         symbol: scenario.token1.symbol,
         decimals: scenario.token1.decimals,
         amount: amount1,
-        amountMinimum: this.#v3Minimum(input.min1, scenario.token1),
+        amountMinimum: amount1Min,
       }),
       ...(scenario.nftTokenId === undefined ? {} : { nftTokenId: scenario.nftTokenId }),
       newPosition: scenario.nftTokenId === undefined,
@@ -1466,10 +1473,6 @@ export class SunSwapLiquidityService {
       ...(input.amount0 === undefined ? {} : { amount0: base(input.amount0, token0, "--amount0") }),
       ...(input.amount1 === undefined ? {} : { amount1: base(input.amount1, token1, "--amount1") }),
     };
-  }
-
-  #v3Minimum(explicit: string | undefined, facts: TokenFacts): BaseUnits {
-    return explicit === undefined ? baseUnitAmount("0") : base(explicit, facts, "--min");
   }
 
   // V3 permits funding another owner's position; reject mistyped ids locally.
@@ -1723,6 +1726,23 @@ function keyOf(pool: V4PoolState): V4DepositRequest["pool"] {
 
 function base(human: string, facts: TokenFacts, option: string): BaseUnits {
   return baseUnitAmount(toBaseUnits(human, facts.decimals, facts.symbol, option));
+}
+
+function v3Minimum(
+  explicit: string | undefined,
+  flag: "--min0" | "--min1",
+  facts: TokenFacts,
+  estimate: BaseUnits,
+  bips: number,
+): BaseUnits {
+  const given = explicit === undefined ? undefined : base(explicit, facts, "--min");
+  return baseUnitAmount(
+    liquidityMinimum(
+      { flag, symbol: facts.symbol, decimals: facts.decimals, estimate },
+      given,
+      bips,
+    ),
+  );
 }
 
 function sideFacts(side: PlannedSide): TokenFacts {

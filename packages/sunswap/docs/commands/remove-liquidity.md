@@ -44,7 +44,11 @@ To take the fees **without** touching the principal, use [`sunswap collect-fees`
 
 A V4 withdrawal needs **both** `--position-id` and `--token0` / `--token1`. The position chooses the pool; the tokens are checked against the pair it holds — in the pool's own `currency0` / `currency1` order, so a reversed pair is refused too (if you swap them round, swap `--min0` / `--min1` as well) — and a withdrawal from a position you did not mean is refused. `--fee` is an optional check of the same kind. The tokens always go to the **signing account**: `--recipient` is not accepted on V4.
 
-`--min0` / `--min1` are floors, defaulting to `0` on V3 and V4 (the dry run then warns that any output is accepted). On V4, `--slippage` lowers them: each `--min0` / `--min1` you give is lowered by that tolerance, and a side you give no minimum for gets the estimated amount lowered by it — so `--min0 0.05 --slippage 0.01` floors token0 at 0.0495 and token1 at 99% of its estimate. That is the **opposite** direction to `--slippage` on a V4 [`add-liquidity`](add-liquidity.md), where it raises a ceiling.
+### Floors on V3 and V4
+
+Each side of a V3 or V4 withdrawal has a floor: its estimated principal, before fees, lowered by `--slippage`. `--slippage` is a decimal fraction in whole basis points, `0.0001` to `0.5`, and defaults to `0.05` (5%). `--min0` / `--min1` set that side's floor exactly, in whole tokens, and `--slippage` then applies only to the other side. `--min0 0` turns one floor off and `--min0 0 --min1 0` both; the dry run then warns that any output is accepted. A `--min0` / `--min1` above the estimate is refused with `slippage_exceeded` before anything is signed; one equal to it passes.
+
+**V4 migration:** `--slippage` no longer lowers an explicit minimum. `--min0 0.05 --slippage 0.01` used to floor token0 at 0.0495; it now floors it at 0.05 and token1 at 99% of its estimate. Give `--min0 0.0495` to keep the old floor. `--slippage` on a V4 [`add-liquidity`](add-liquidity.md) works the other way: it raises a ceiling.
 
 ## Options
 
@@ -55,8 +59,8 @@ A V4 withdrawal needs **both** `--position-id` and `--token0` / `--token1`. The 
 | `--token0 <token>` / `--token1 <token>` | **Required on V2**, where they name the pool; **required on V4**, where they are checked against the position; refused on V3 |
 | `--position-id <id>` | **Required on V3 and V4**; refused on V2. Must be held by this account |
 | `--fee <n>` | The pool's fee tier, checked against the position's (V4 only) |
-| `--min0 <n>` / `--min1 <n>` | Least to accept back. Default: V2 95% of the expected amount, V3 and V4 `0` — on V4 with `--slippage`, the estimate lowered by it |
-| `--slippage <decimal>` | Tolerance **below** `--min0` / `--min1`, or below the estimated amount for a side without one, e.g. `0.005` (V4 only) |
+| `--min0 <n>` / `--min1 <n>` | Least to accept back, in whole tokens, encoded exactly; `0` accepts any amount. Default: V2 95% of the expected amount; V3 and V4 the estimate lowered by `--slippage` |
+| `--slippage <decimal>` | V3 and V4: the floor **below** the estimate for a side without `--min0` / `--min1`; `0.0001` to `0.5`, default `0.05`. Refused on V2 |
 | `--recipient <address>` | Who receives the tokens; default the account. On V3 the fees go here too. **Refused on V4** |
 | `--deadline <timestamp>` | Unix seconds; default 30 minutes from now |
 | `--fee-limit <sun>` | Maximum energy fee to burn, in SUN; default `100000000` |
@@ -196,7 +200,7 @@ The command waits for confirmation by default and reports `stage: "confirmed"` (
 
 ## Exit status
 
-`0` success (submitted, or built/estimated) · `1` execution failure (`insufficient_token_balance` — more LP than held (V2), `position_not_found`, `watch_only_no_signer`, `auth_failed`, `transaction_rejected`, `tx_expired`) · `2` usage error (`missing_option` — no `--protocol` or `--liquidity`, or the flags the protocol needs; `invalid_option` — a flag outside its protocol, such as `--recipient` on V4 or `--position-id` on V2; `invalid_amount` — more position liquidity than held (V3 / V4); `invalid_value` — a position held by another account, a pair that does not match the position (V4: in its order), a past `--deadline`; `invalid_address`; `unsupported_token`, `ambiguous_token_symbol`; `unsupported_network_capability`; `family_mismatch`).
+`0` success (submitted, or built/estimated) · `1` execution failure (`insufficient_token_balance` — more LP than held (V2), `position_not_found`, `slippage_exceeded` — a `--min0` / `--min1` above the estimate (V3 / V4), `watch_only_no_signer`, `auth_failed`, `transaction_rejected`, `tx_expired`) · `2` usage error (`missing_option` — no `--protocol` or `--liquidity`, or the flags the protocol needs; `invalid_option` — a flag outside its protocol, such as `--recipient` on V4, `--position-id` or `--slippage` on V2; `invalid_amount` — more position liquidity than held (V3 / V4); `invalid_value` — a position held by another account, a pair that does not match the position (V4: in its order), a `--slippage` outside `0.0001` to `0.5` or finer than a basis point, a past `--deadline`; `invalid_address`; `unsupported_token`, `ambiguous_token_symbol`; `unsupported_network_capability`; `family_mismatch`).
 
 ## See also
 
