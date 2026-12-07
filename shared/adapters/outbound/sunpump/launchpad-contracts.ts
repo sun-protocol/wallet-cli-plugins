@@ -60,7 +60,7 @@ export class SunPumpLaunchpadContracts implements LaunchpadPort {
       [{ type: "address", value: token }],
       check,
     );
-    const state = Number(BigInt(`0x${raw.slice(0, 64)}`));
+    const state = Number(word(raw, 0));
     if (!KNOWN_STATES.has(state)) {
       throw new ChainError(
         "provider_error",
@@ -81,7 +81,7 @@ export class SunPumpLaunchpadContracts implements LaunchpadPort {
     ]);
     return {
       address: token,
-      decimals: checkedTokenDecimals(Number(BigInt(`0x${decimals}`))),
+      decimals: checkedTokenDecimals(Number(word(decimals, 0))),
       symbol: decodeString(symbol),
     };
   }
@@ -245,6 +245,12 @@ export class SunPumpLaunchpadContracts implements LaunchpadPort {
     if (typeof value !== "string" || value === "") {
       throw new ChainError("provider_error", `${contract} did not answer ${method}`);
     }
+    if (!/^[0-9a-fA-F]+$/.test(value)) {
+      throw new ChainError(
+        "provider_error",
+        `${contract} answered ${method} with data that is not hex`,
+      );
+    }
     return value;
   }
 }
@@ -281,7 +287,6 @@ function fromAction(action: {
   };
 }
 
-// ABI hex word to a decimal string.
 // The SDK may encode callValue as a bigint, a number, or decimal text.
 function sdkSun(value: unknown): Sun {
   const text = String(value);
@@ -294,13 +299,28 @@ function sdkSun(value: unknown): Sun {
   return sunAmount(text);
 }
 
+// ABI hex word to a decimal string.
 function word(data: string, index: number): string {
-  return BigInt(`0x${data.slice(index * 64, (index + 1) * 64)}`).toString();
+  const hex = data.slice(index * 64, (index + 1) * 64);
+  if (hex.length !== 64) {
+    throw new ChainError(
+      "provider_error",
+      `a contract answer of ${data.length / 2} bytes is too short for ABI word ${index + 1}`,
+    );
+  }
+  return BigInt(`0x${hex}`).toString();
 }
 
 // ABI string: offset word, length word, then UTF-8 bytes.
 function decodeString(data: string): string {
-  const length = Number(BigInt(`0x${data.slice(64, 128)}`));
-  const bytes = data.slice(128, 128 + length * 2);
+  const length = BigInt(word(data, 1));
+  const available = Math.floor((data.length - 128) / 2);
+  if (length > BigInt(available)) {
+    throw new ChainError(
+      "provider_error",
+      `a contract answered a ${length}-byte string with ${available} bytes of payload`,
+    );
+  }
+  const bytes = data.slice(128, 128 + Number(length) * 2);
   return Buffer.from(bytes, "hex").toString("utf8");
 }

@@ -129,7 +129,7 @@ export const SunSwapSwapFormatters = {
         receipt(pending(), "Dry run sunswap swap", [
           ...rows,
           [label, formatFee(value.fee, renderFamily(ctx), renderSymbol(ctx))],
-          ...approvalRows(value),
+          ...approvalRows(value, "planned"),
           ...permitRows(value),
         ]),
         value,
@@ -143,6 +143,7 @@ export const SunSwapSwapFormatters = {
     }
 
     const ids: Pair[] = [
+      ...approvalRows(value, "sent"),
       ...(value.approvalTxIds ?? []).map((id, index): Pair => [
         value.approvalTxIds!.length === 1 ? "Approval tx" : `Approval tx ${index + 1}`,
         id,
@@ -220,17 +221,14 @@ function quote(value: SwapView): string {
 }
 
 // Curve sales grant unlimited allowance; router swaps approve the trade amount.
-function approvalRows(value: SwapView): Pair[] {
+function approvalRows(value: SwapView, phase: "planned" | "sent"): Pair[] {
   if (!value.approvals?.length) return [];
-  const curve = value.market === "sunpump";
+  const note = phase === "planned" ? "approval tx will be sent first; " : "";
+  const scope =
+    value.market === "sunpump" ? "spender is an upgradeable proxy" : "exactly this trade";
   return value.approvals.flatMap((approval): Pair[] => [
     ["Spender", approval.spender],
-    [
-      "Allowance",
-      curve
-        ? `${approval.amount}  (approval tx will be sent first; spender is an upgradeable proxy)`
-        : `${approval.amount}  (approval tx will be sent first; exactly this trade)`,
-    ],
+    ["Allowance", `${approval.amount}  (${note}${scope})`],
   ]);
 }
 

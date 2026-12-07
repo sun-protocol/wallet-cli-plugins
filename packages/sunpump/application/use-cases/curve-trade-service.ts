@@ -309,6 +309,7 @@ export class SunPumpCurveTradeService {
         });
         return {
           ...view,
+          ...(approvals.length === 0 ? {} : { approvals: approvals.map(published) }),
           ...(approvalTxIds.length === 0 ? {} : { approvalTxIds }),
           ...outcomeData(main),
           ...(await tradeOutput(

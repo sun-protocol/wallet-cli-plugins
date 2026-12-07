@@ -118,3 +118,18 @@ describe("sunswap remove-liquidity — the received amount comes from the result
     expect(text).not.toContain("0.00166 TRX /");
   });
 });
+
+describe("sunswap remove-liquidity receipt — the allowance it granted", () => {
+  it("is shown without the dry run's note", () => {
+    const { mode: _mode, ...value } = dryRun("V2");
+    const text = render({
+      ...value,
+      stage: "confirmed",
+      txId: "abc",
+      approvals: [{ spender: OWNER, amount: "500000", symbol: "LP", decimals: 6 }],
+      approvalTxIds: ["def"],
+    });
+    expect(text).toMatch(/Allowance +0\.5 LP\n/);
+    expect(text).not.toContain("will be sent first");
+  });
+});

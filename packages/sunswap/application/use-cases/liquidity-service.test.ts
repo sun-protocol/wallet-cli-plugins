@@ -2042,6 +2042,7 @@ const deadlineCases: [string, DeadlineCheck][] = [
       const result = await h.service.addLiquidity(h.scope, NETWORK, input as never);
       expect(h.approvalIds).toHaveLength(2);
       expect(result).toMatchObject({ approvalTxIds: h.approvalIds, txId: "deposit" });
+      expect((result as { approvals?: unknown[] }).approvals).toHaveLength(2);
       h.deadline.dispose();
     },
   ],

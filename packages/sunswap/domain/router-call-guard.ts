@@ -113,6 +113,9 @@ function wordsOf(value: unknown): ReadonlySet<string> {
       throw refuse(`one of its inputs is ${JSON.stringify(input)} rather than hex`);
     }
     const body = input.startsWith("0x") ? input.slice(2) : input;
+    if (!/^[0-9a-fA-F]*$/.test(body)) {
+      throw refuse("one of its inputs is not hex");
+    }
     for (let at = 0; at + 64 <= body.length; at += 64) {
       words.add(BigInt(`0x${body.slice(at, at + 64)}`).toString());
     }

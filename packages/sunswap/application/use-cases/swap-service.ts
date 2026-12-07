@@ -856,6 +856,7 @@ export class SunSwapSwapService {
         });
         return {
           ...view,
+          ...(approvals.length === 0 ? {} : { approvals: approvals.map(publishedApproval) }),
           ...(approvalTxIds.length === 0 ? {} : { approvalTxIds }),
           ...outcomeData(main),
           ...(await tradeOutput(

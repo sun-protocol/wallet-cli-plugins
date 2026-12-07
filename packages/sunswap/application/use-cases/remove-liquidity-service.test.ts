@@ -193,6 +193,23 @@ describe("remove-liquidity V2", () => {
     ]);
   });
 
+  it("reports the LP approval a sent withdrawal granted, as the dry run does", async () => {
+    const port = makePort({
+      allowance: vi
+        .fn()
+        .mockResolvedValueOnce(baseUnitAmount("0"))
+        .mockResolvedValue(baseUnitAmount("999999999999")),
+    });
+    const { service, scope } = makeHarness(port, true);
+
+    const result = (await service.removeLiquidity(scope, NETWORK, V2)) as Record<string, unknown>;
+
+    expect(result.approvals).toEqual([
+      expect.objectContaining({ token: PAIR_ADDRESS, spender: ROUTER, amount: "500000" }),
+    ]);
+    expect(result.approvalTxIds).toHaveLength(1);
+  });
+
   it("refuses to burn more LP than the account holds", async () => {
     const port = makePort({ balanceOf: vi.fn(async () => "1") as never });
     const { service, scope } = makeHarness(port);

@@ -174,6 +174,19 @@ describe("what it refuses to send", () => {
     ).toThrow(/carries 1 parameters rather than 3/);
   });
 
+  it("refuses an input that is not hex as router_call_mismatch", () => {
+    const garbled = changed({
+      parameters: [
+        CALL.parameters[0]!,
+        { type: "bytes[]", value: [...INPUTS.slice(0, 3), `0x${"zz".repeat(32)}`] },
+        CALL.parameters[2]!,
+      ],
+    });
+    expect(() => assertRouterCallMatches(garbled, EXPECT)).toThrow(
+      expect.objectContaining({ code: "router_call_mismatch" }),
+    );
+  });
+
   it("fails with router_call_mismatch", () => {
     expect(() => assertRouterCallMatches(changed({ feeLimit: 1 }), EXPECT)).toThrow(
       expect.objectContaining({ code: "router_call_mismatch" }),

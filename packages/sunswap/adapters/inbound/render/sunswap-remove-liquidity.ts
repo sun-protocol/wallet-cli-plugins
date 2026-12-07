@@ -96,6 +96,7 @@ export const SunSwapRemoveLiquidityFormatters = {
       ],
       ["Recipient", value.recipient],
       ["Pool reserves", reservesRow(value)],
+      ...approvalRows(value, "sent"),
       ...(value.approvalTxIds ?? []).map((id, index): Pair => [`Approval tx ${index + 1}`, id]),
       ...(value.txId === undefined ? [] : [["TxID", value.txId] as Pair]),
     ];
@@ -164,7 +165,7 @@ function dryRun(value: RemovalView, rows: Pair[], ctx: TextRenderContext): strin
     receipt(pending(), "Dry run sunswap remove-liquidity", [
       ...rows,
       feeRow(value, ctx),
-      ...approvalRows(value),
+      ...approvalRows(value, "planned"),
     ]),
   ];
   if (value.feeCovers === "approvals") {
@@ -216,15 +217,16 @@ function reservesRow(value: RemovalView): string {
 }
 
 // V2 withdrawals approve the LP token, not the underlying pair tokens.
-function approvalRows(value: RemovalView): Pair[] {
+function approvalRows(value: RemovalView, phase: "planned" | "sent"): Pair[] {
   if (!value.approvals?.length) return [];
+  const note = phase === "planned" ? "  (approval tx will be sent first)" : "";
   return value.approvals.flatMap((approval, index): Pair[] => {
     const label = value.approvals!.length === 1 ? "" : ` ${index + 1}`;
     return [
       [`Spender${label}`, approval.spender],
       [
         `Allowance${label}`,
-        `${formatAmount(approval.amount, approval.decimals)} ${approval.symbol}  (approval tx will be sent first)`,
+        `${formatAmount(approval.amount, approval.decimals)} ${approval.symbol}${note}`,
       ],
     ];
   });

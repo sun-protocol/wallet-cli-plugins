@@ -567,6 +567,16 @@ describe("a sale's approval under the command deadline", () => {
     h.deadline.dispose();
   });
 
+  it("reports the unlimited approval it sent, as the dry run does", async () => {
+    const h = timed("confirmed");
+    const result = await h.sell();
+    expect(result.approvals).toEqual([
+      expect.objectContaining({ spender: LAUNCHPAD, amount: "unlimited", isUnlimited: true }),
+    ]);
+    expect(result.approvalTxIds).toEqual([APPROVAL_TX]);
+    h.deadline.dispose();
+  });
+
   it("ends with timeout and the approval id when the approval is still pending at expiry", async () => {
     const h = timed("pending-at-expiry");
     await expect(h.sell()).rejects.toMatchObject({

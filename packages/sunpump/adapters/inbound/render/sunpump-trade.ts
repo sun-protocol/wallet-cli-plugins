@@ -62,7 +62,7 @@ export const SunPumpTradeFormatters = {
         receipt(pending(), `Dry run sunpump ${direction(value)}`, [
           ...rows,
           ["Fee (est)", formatFee(value.fee, renderFamily(ctx), renderSymbol(ctx))],
-          ...approvalRows(value),
+          ...approvalRows(value, "planned"),
         ]),
         value,
       );
@@ -75,6 +75,7 @@ export const SunPumpTradeFormatters = {
     }
 
     const ids: Pair[] = [
+      ...approvalRows(value, "sent"),
       ...(value.approvalTxIds ?? []).map((id, index): Pair => [
         value.approvalTxIds!.length === 1 ? "Approval tx" : `Approval tx ${index + 1}`,
         id,
@@ -169,14 +170,12 @@ function withFooters(body: string, value: TradeView): string {
   return lines.join("\n\n");
 }
 
-function approvalRows(value: TradeView): Pair[] {
+function approvalRows(value: TradeView, phase: "planned" | "sent"): Pair[] {
   if (!value.approvals?.length) return [];
+  const note = phase === "planned" ? "approval tx will be sent first; " : "";
   return value.approvals.flatMap((approval): Pair[] => [
     ["Spender", approval.spender],
-    [
-      "Allowance",
-      `${approval.amount}  (approval tx will be sent first; spender is an upgradeable proxy)`,
-    ],
+    ["Allowance", `${approval.amount}  (${note}spender is an upgradeable proxy)`],
   ]);
 }
 

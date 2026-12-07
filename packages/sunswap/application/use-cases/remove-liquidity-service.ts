@@ -211,6 +211,7 @@ export class SunSwapRemoveLiquidityService {
           lpDecimals: plan.lpDecimals,
           token0: publishedSide(plan.token0),
           token1: publishedSide(plan.token1),
+          ...(plan.approvals ? { approvals: plan.approvals } : {}),
           ...(approvalTxIds.length === 0 ? {} : { approvalTxIds }),
           ...outcomeData(main),
           amountsEstimated: true,

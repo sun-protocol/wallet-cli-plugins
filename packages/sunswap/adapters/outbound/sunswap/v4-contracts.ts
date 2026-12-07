@@ -421,6 +421,12 @@ function readPoolKey(words: readonly string[]): {
   tickSpacing: number;
 } {
   const data = hex(words);
+  if (!/^[0-9a-fA-F]*$/.test(data)) {
+    throw new ChainError(
+      "invalid_node_response",
+      "a V4 pool key came back as data that is not hex",
+    );
+  }
   if (data.length < 5 * 64) {
     throw new ChainError(
       "invalid_node_response",
@@ -463,12 +469,24 @@ function assertWords(words: readonly string[], count: number, method: string): v
   }
 }
 
+// Refuse a missing, partial or non-hex word; an uninitialised pool still answers complete zero words.
+function wordAt(words: readonly string[], index: number): string {
+  const slice = hex(words).slice(index * 64, (index + 1) * 64);
+  if (!/^[0-9a-fA-F]{64}$/.test(slice)) {
+    throw new ChainError(
+      "invalid_node_response",
+      `a V4 contract answered ABI word ${index + 1} with data that is not a complete hex word`,
+    );
+  }
+  return slice;
+}
+
 const word = (words: readonly string[], index: number): string =>
-  BigInt(`0x${hex(words).slice(index * 64, (index + 1) * 64) || "0"}`).toString();
+  BigInt(`0x${wordAt(words, index)}`).toString();
 
 // ABI signed integers are sign-extended to 256 bits.
 function signedWord(words: readonly string[], index: number): number {
-  const raw = BigInt(`0x${hex(words).slice(index * 64, (index + 1) * 64) || "0"}`);
+  const raw = BigInt(`0x${wordAt(words, index)}`);
   return Number(raw >= 1n << 255n ? raw - (1n << 256n) : raw);
 }
 

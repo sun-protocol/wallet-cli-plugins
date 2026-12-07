@@ -83,3 +83,25 @@ it.each(["sunpump-buy", "sunpump-sell"])(
     expect(text).not.toContain("999");
   },
 );
+
+it("shows the allowance a sale granted next to its approval tx", () => {
+  const text = SunPumpTradeFormatters.sunpumpTrade(
+    {
+      kind: "sunpump-sell",
+      stage: "confirmed",
+      tokenAddress: "token",
+      tokenSymbol: "TKN",
+      tokenDecimals: 6,
+      tokensIn: "1000000",
+      trxOutExpected: "2000000",
+      platformFee: "1000",
+      approvals: [{ spender: "launchpad", amount: "unlimited" }],
+      approvalTxIds: ["approval-tx"],
+    },
+    CTX,
+  );
+  expect(text).toContain("launchpad");
+  expect(text).toContain("unlimited  (spender is an upgradeable proxy)");
+  expect(text).not.toContain("will be sent first");
+  expect(text).toContain("approval-tx");
+});

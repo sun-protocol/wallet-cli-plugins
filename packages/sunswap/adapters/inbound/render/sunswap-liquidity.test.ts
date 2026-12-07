@@ -75,3 +75,20 @@ describe("sunswap add-liquidity dry run — the No-minimum warning comes last", 
     expect(text).not.toContain("No minimum set");
   });
 });
+
+describe("sunswap add-liquidity receipt — the allowance it granted", () => {
+  it("is shown without the dry run's note", () => {
+    const { mode: _mode, ...value } = preview("dry-run");
+    const text = render({
+      ...value,
+      stage: "confirmed",
+      txId: "abc",
+      approvals: [
+        { spender: OWNER, amount: "1000000", isUnlimited: false, symbol: "USDT", decimals: 6 },
+      ],
+      approvalTxIds: ["def"],
+    });
+    expect(text).toMatch(/Allowance +1 USDT\n/);
+    expect(text).not.toContain("will be sent first");
+  });
+});

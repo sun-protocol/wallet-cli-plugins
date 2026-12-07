@@ -285,3 +285,14 @@ describe("the resolved contracts", () => {
     expect(out).toContain(`Token out  ${TRX}`);
   });
 });
+
+describe("the allowance on a sent swap's receipt", () => {
+  it.each([
+    ["a router swap", routerSwap, "1000000  (exactly this trade)"],
+    ["a curve sale", curveSwap, "unlimited  (spender is an upgradeable proxy)"],
+  ])("is shown for %s", (_name, make, allowance) => {
+    const out = render(make({ stage: "confirmed", txId: "abc", approvalTxIds: ["def"] }));
+    expect(out).toContain(allowance);
+    expect(out).not.toContain("will be sent first");
+  });
+});

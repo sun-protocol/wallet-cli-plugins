@@ -422,6 +422,25 @@ describe("the curve branch", () => {
     ]);
   });
 
+  it("reports the unlimited approval a sent sale granted, as the dry run does", async () => {
+    const port = makePort({
+      allowance: vi
+        .fn()
+        .mockResolvedValueOnce("0")
+        .mockResolvedValue((2n ** 256n - 1n).toString()),
+    });
+    const { service, scope } = makeHarness(port);
+    const result = (await service.swap(scope, NETWORK, {
+      tokenIn: TOKEN,
+      tokenOut: "TRX",
+      amountIn: "1000",
+    })) as Record<string, unknown>;
+    expect(result.approvals).toEqual([
+      expect.objectContaining({ spender: LAUNCHPAD, amount: "unlimited", isUnlimited: true }),
+    ]);
+    expect(result.approvalTxIds).toHaveLength(1);
+  });
+
   it("takes --min-out as the floor and publishes no slippage", async () => {
     const { service, scope, port } = makeHarness();
     const result = (await service.swap(scope, NETWORK, {

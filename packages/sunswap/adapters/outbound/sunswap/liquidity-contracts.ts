@@ -193,7 +193,7 @@ export class SunSwapLiquidityContracts implements LiquidityPort {
     ]);
     return {
       address,
-      decimals: checkedTokenDecimals(Number(BigInt(`0x${decimals}`))),
+      decimals: checkedTokenDecimals(Number(word(decimals, 0))),
       symbol: decodeString(symbol),
     };
   }
@@ -268,8 +268,8 @@ export class SunSwapLiquidityContracts implements LiquidityPort {
       pairAddress,
       reserve0: sameOrder ? reserveA : reserveB,
       reserve1: sameOrder ? reserveB : reserveA,
-      totalSupply: BigInt(`0x${supply}`).toString(),
-      lpDecimals: checkedTokenDecimals(Number(BigInt(`0x${lpDecimals}`))),
+      totalSupply: word(supply, 0),
+      lpDecimals: checkedTokenDecimals(Number(word(lpDecimals, 0))),
       exists: true,
     };
   }
@@ -283,7 +283,7 @@ export class SunSwapLiquidityContracts implements LiquidityPort {
     const raw = await this.#read(check, network, token, "balanceOf(address)", [
       { type: "address", value: owner },
     ]);
-    return baseUnitAmount(BigInt(`0x${raw}`));
+    return baseUnitAmount(word(raw, 0));
   }
 
   async nativeBalance(
@@ -306,7 +306,7 @@ export class SunSwapLiquidityContracts implements LiquidityPort {
       { type: "address", value: owner },
       { type: "address", value: spender },
     ]);
-    return baseUnitAmount(BigInt(`0x${raw}`));
+    return baseUnitAmount(word(raw, 0));
   }
 
   // Approve only the supplied amount.
@@ -813,6 +813,12 @@ export class SunSwapLiquidityContracts implements LiquidityPort {
     if (typeof value !== "string" || value === "") {
       throw new ChainError("provider_error", `${contract} did not answer ${method}`);
     }
+    if (!/^[0-9a-fA-F]+$/.test(value)) {
+      throw new ChainError(
+        "invalid_node_response",
+        `${contract} answered ${method} with data that is not hex`,
+      );
+    }
     return value;
   }
 }
@@ -860,7 +866,7 @@ function evmAddress(base58: string): string {
 
 // ABI signed integers are sign-extended to 256 bits.
 function signedWord(data: string, index: number): number {
-  const raw = BigInt(`0x${data.slice(index * 64, (index + 1) * 64)}`);
+  const raw = BigInt(`0x${wordAt(data, index)}`);
   const signed = raw >= 1n << 255n ? raw - (1n << 256n) : raw;
   return Number(signed);
 }
@@ -875,20 +881,38 @@ function assertWords(data: string, count: number, contract: string, method: stri
   }
 }
 
+function wordAt(data: string, index: number): string {
+  const hex = data.slice(index * 64, (index + 1) * 64);
+  if (hex.length !== 64) {
+    throw new ChainError(
+      "invalid_node_response",
+      `a contract answer of ${data.length / 2} bytes is too short for ABI word ${index + 1}`,
+    );
+  }
+  return hex;
+}
+
 // Read a 32-byte ABI word as a decimal string.
 function word(data: string, index: number): string {
-  return BigInt(`0x${data.slice(index * 64, (index + 1) * 64)}`).toString();
+  return BigInt(`0x${wordAt(data, index)}`).toString();
 }
 
 // Decode the low 20 bytes as TRON base58.
 function addressFromWord(data: string): string {
-  return tronAddressFromHash20(data.slice(24, 64));
+  return tronAddressFromHash20(wordAt(data, 0).slice(24));
 }
 
 // ABI string layout: offset, length, then bytes.
 function decodeString(data: string): string {
-  const length = Number(BigInt(`0x${data.slice(64, 128)}`));
-  return Buffer.from(data.slice(128, 128 + length * 2), "hex").toString("utf8");
+  const length = BigInt(word(data, 1));
+  const available = Math.floor((data.length - 128) / 2);
+  if (length > BigInt(available)) {
+    throw new ChainError(
+      "invalid_node_response",
+      `a contract answered a ${length}-byte string with ${available} bytes of payload`,
+    );
+  }
+  return Buffer.from(data.slice(128, 128 + Number(length) * 2), "hex").toString("utf8");
 }
 
 // Size from the current sqrt price; round up the amounts the deposit spends.

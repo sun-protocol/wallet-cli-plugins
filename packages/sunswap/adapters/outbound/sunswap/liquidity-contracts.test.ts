@@ -73,6 +73,18 @@ describe("tokenFacts", () => {
       });
     },
   );
+  it.each([
+    [
+      "decimals that are not hex",
+      { "decimals()": "zz".repeat(32), "symbol()": uint(32) + uint(0) },
+    ],
+    ["a symbol cut short", { "decimals()": uint(6), "symbol()": uint(32) }],
+  ])("refuses %s as invalid_node_response", async (_name, answers) => {
+    const port = new SunSwapLiquidityContracts(gatewayAnswering(answers));
+    await expect(port.tokenFacts(NILE, USDT, NO_CHECK)).rejects.toMatchObject({
+      code: "invalid_node_response",
+    });
+  });
   it("reads decimals and symbol from the token contract itself", async () => {
     const port = new SunSwapLiquidityContracts(
       gatewayAnswering({
@@ -154,6 +166,22 @@ describe("v2PairState", () => {
     });
   });
 
+  it.each([
+    ["reserves cut to one word", { "getReserves()": uint(1) }],
+    ["a factory word that is not hex", { "factory()": "zz".repeat(32) }],
+    ["a pair address cut short", { "getPair(address,address)": "dead" }],
+    ["LP decimals that are not hex", { "decimals()": "zz".repeat(32) }],
+    ["LP decimals shorter than a word", { "decimals()": "12" }],
+    ["an LP supply shorter than a word", { "totalSupply()": "ffff" }],
+  ])("refuses %s as invalid_node_response", async (_name, broken) => {
+    const port = new SunSwapLiquidityContracts(
+      gatewayAnswering({ ...answers, "token0()": addressWord(HEX.usdt), ...broken }),
+    );
+    await expect(port.v2PairState(NILE, USDT, WTRX, NO_CHECK)).rejects.toMatchObject({
+      code: "invalid_node_response",
+    });
+  });
+
   it("asks the router which factory to use rather than assuming one", async () => {
     const seen: string[] = [];
     const port = new SunSwapLiquidityContracts(
@@ -173,6 +201,77 @@ describe("allowance", () => {
     await expect(port.allowance(NILE, USDT, "TOwner", "TSpender", NO_CHECK)).resolves.toBe(
       "1234567890123456789",
     );
+  });
+});
+
+describe("short scalar answers", () => {
+  it.each([
+    [
+      "balanceOf",
+      (port: SunSwapLiquidityContracts) => port.balanceOf(NILE, USDT, "TOwner", NO_CHECK),
+    ],
+    [
+      "allowance",
+      (port: SunSwapLiquidityContracts) =>
+        port.allowance(NILE, USDT, "TOwner", "TSpender", NO_CHECK),
+    ],
+  ])("refuses a truncated %s that would look sufficient", async (_name, read) => {
+    const port = new SunSwapLiquidityContracts(
+      gatewayAnswering({
+        "balanceOf(address)": "ffffffffffff",
+        "allowance(address,address)": "ffffffffffff",
+      }),
+    );
+    await expect(read(port)).rejects.toMatchObject({ code: "invalid_node_response" });
+  });
+
+  it("refuses token decimals shorter than a word", async () => {
+    const port = new SunSwapLiquidityContracts(
+      gatewayAnswering({ "decimals()": "6", "symbol()": uint(32) + uint(0) }),
+    );
+    await expect(port.tokenFacts(NILE, USDT, NO_CHECK)).rejects.toMatchObject({
+      code: "invalid_node_response",
+    });
+  });
+});
+
+describe("ABI strings", () => {
+  const TRUNCATED = `${uint(32)}${uint(4)}55`;
+  const USDT_SYMBOL = `${uint(32)}${uint(4)}${Buffer.from("USDT").toString("hex").padEnd(64, "0")}`;
+
+  it("refuses a symbol whose payload is shorter than its length", async () => {
+    const port = new SunSwapLiquidityContracts(
+      gatewayAnswering({ "decimals()": uint(6), "symbol()": TRUNCATED }),
+    );
+    await expect(port.tokenFacts(NILE, USDT, NO_CHECK)).rejects.toMatchObject({
+      code: "invalid_node_response",
+    });
+  });
+
+  it("refuses a truncated position NFT name", async () => {
+    const port = new SunSwapLiquidityContracts(
+      gatewayAnswering({ "name()": TRUNCATED, "symbol()": USDT_SYMBOL }),
+    );
+    await expect(port.positionNftFacts(NILE, "V3", NO_CHECK)).rejects.toMatchObject({
+      code: "invalid_node_response",
+    });
+  });
+
+  it("omits a truncated optional token name", async () => {
+    const port = new SunSwapLiquidityContracts(gatewayAnswering({ "name()": TRUNCATED }));
+    await expect(port.tokenName(NILE, USDT, NO_CHECK)).resolves.toBeUndefined();
+  });
+
+  it.each([
+    ["an empty", uint(32) + uint(0), ""],
+    ["a complete", USDT_SYMBOL, "USDT"],
+  ])("accepts %s symbol", async (_name, symbol, expected) => {
+    const port = new SunSwapLiquidityContracts(
+      gatewayAnswering({ "decimals()": uint(6), "symbol()": symbol }),
+    );
+    await expect(port.tokenFacts(NILE, USDT, NO_CHECK)).resolves.toMatchObject({
+      symbol: expected,
+    });
   });
 });
 
@@ -1056,6 +1155,57 @@ describe("a position read the node answered with undecodable data", () => {
     ["an owner cut short", { info: uint(0).repeat(6), liquidity: uint(1), owner: "dead" }],
   ])("refuses a V4 position read with %s as invalid_node_response", async (_name, answers) => {
     await expect(v4(answers).v4Position(NILE, "88", NO_CHECK)).rejects.toMatchObject({
+      code: "invalid_node_response",
+    });
+  });
+});
+
+describe("v4PoolState", () => {
+  const POOL_ID = "11".repeat(32);
+  const KEY =
+    addressWord(HEX.usdt) + addressWord(HEX.wtrx) + uint(0) + uint(500) + uint(10n << 16n);
+
+  function pool(answers: { slot0: string; liquidity: string; key: string }) {
+    return new SunSwapLiquidityContracts({
+      get: () => ({
+        triggerConstantContract: async (_contract: string, method: string) => {
+          if (method.startsWith("getSlot0")) return [answers.slot0];
+          if (method.startsWith("getLiquidity")) return [answers.liquidity];
+          if (method.startsWith("poolIdToPoolKey")) return [answers.key];
+          throw new Error(`unscripted call ${method}`);
+        },
+      }),
+    } as unknown as ChainGatewayProvider);
+  }
+
+  it("reads a pool from well-formed words", async () => {
+    const port = pool({ slot0: uint(1n << 96n) + uint(0), liquidity: uint(7), key: KEY });
+    await expect(port.v4PoolState(NILE, POOL_ID, NO_CHECK)).resolves.toMatchObject({
+      exists: true,
+      liquidity: "7",
+      tickSpacing: 10,
+    });
+  });
+
+  it("reads complete zero words as an uninitialised pool", async () => {
+    const port = pool({ slot0: uint(0) + uint(0), liquidity: uint(0), key: KEY });
+    await expect(port.v4PoolState(NILE, POOL_ID, NO_CHECK)).resolves.toMatchObject({
+      exists: false,
+      sqrtPriceX96: "0",
+      currentTick: 0,
+      liquidity: "0",
+    });
+  });
+
+  it.each([
+    ["an empty slot0 and liquidity", { slot0: "", liquidity: "", key: KEY }],
+    ["a slot0 with a price but no tick", { slot0: uint(1n << 96n), liquidity: uint(7), key: KEY }],
+    ["a partial liquidity word", { slot0: uint(1n << 96n) + uint(0), liquidity: "f", key: KEY }],
+    ["a price word that is not hex", { slot0: "zz".repeat(64), liquidity: uint(7), key: KEY }],
+    ["a liquidity word that is not hex", { slot0: uint(1), liquidity: "zz".repeat(32), key: KEY }],
+    ["a pool key that is not hex", { slot0: uint(1), liquidity: uint(7), key: "zz".repeat(160) }],
+  ])("refuses %s as invalid_node_response", async (_name, answers) => {
+    await expect(pool(answers).v4PoolState(NILE, POOL_ID, NO_CHECK)).rejects.toMatchObject({
       code: "invalid_node_response",
     });
   });

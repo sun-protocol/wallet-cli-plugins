@@ -115,6 +115,7 @@ function executed(value: LiquidityView, ctx: TextRenderContext): string {
     ["Liquidity", value.liquidity === undefined ? "" : formatInt(value.liquidity)],
     ["Recipient", value.recipient],
     ["Pool reserves", reservesRow(value)],
+    ...approvalRows(value, "sent"),
     ...(value.approvalTxIds ?? []).map((id, index): Pair => [`Approval tx ${index + 1}`, id]),
     ...(value.txId === undefined ? [] : [["TxID", value.txId] as Pair]),
   ];
@@ -175,7 +176,7 @@ function dryRun(value: LiquidityView, rows: Pair[], ctx: TextRenderContext): str
     receipt(pending(), "Dry run sunswap add-liquidity", [
       ...rows,
       feeRow(value, ctx),
-      ...approvalRows(value),
+      ...approvalRows(value, "planned"),
     ]),
   ];
   // Native V4 call value covers the ceiling; unused TRX is refunded.
@@ -234,8 +235,9 @@ function minimumRow(value: LiquidityView): string {
   return `${formatAmount(min0, value.token0.decimals)} ${value.token0.symbol} / ${formatAmount(min1, value.token1.decimals)} ${value.token1.symbol}`;
 }
 
-function approvalRows(value: LiquidityView): Pair[] {
+function approvalRows(value: LiquidityView, phase: "planned" | "sent"): Pair[] {
   if (!value.approvals?.length) return [];
+  const note = phase === "planned" ? "  (approval tx will be sent first)" : "";
   return value.approvals.flatMap((approval, index): Pair[] => {
     const label = value.approvals!.length === 1 ? "" : ` ${index + 1}`;
     return [
@@ -243,7 +245,7 @@ function approvalRows(value: LiquidityView): Pair[] {
       [
         `Allowance${label}`,
         // Name unlimited allowances explicitly instead of displaying a huge decimal.
-        `${approval.isUnlimited ? "unlimited" : `${formatAmount(approval.amount, approval.decimals)} ${approval.symbol}`}  (approval tx will be sent first)`,
+        `${approval.isUnlimited ? "unlimited" : `${formatAmount(approval.amount, approval.decimals)} ${approval.symbol}`}${note}`,
       ],
     ];
   });

@@ -1,5 +1,6 @@
 import { CommandDeadline } from "@tron-walletcli/plugin-sdk/testing";
 import { requestDispatchCheck } from "@tron-walletcli/plugin-sdk/application";
+import { exitCodeOf } from "@tron-walletcli/plugin-sdk/cli";
 import { describe, expect, it, vi } from "vitest";
 import {
   createLaunchpadBuyAction,
@@ -11,7 +12,12 @@ import type { Gateways as ChainGatewayProvider } from "@tron-walletcli/plugin-sd
 import type { NetworkDescriptor } from "@tron-walletcli/plugin-sdk/domain";
 import { LAUNCHPAD_STATE } from "../../../domain/curve.js";
 import { SunPumpLaunchpadContracts } from "./launchpad-contracts.js";
-import { sunAmount, baseUnitAmount, type BaseUnits } from "@tron-walletcli/plugin-sdk/domain";
+import {
+  sunAmount,
+  baseUnitAmount,
+  type BaseUnits,
+  type CliError,
+} from "@tron-walletcli/plugin-sdk/domain";
 
 const NO_CHECK = requestDispatchCheck(new CommandDeadline(0));
 
@@ -117,6 +123,20 @@ describe("quotes", () => {
       "292065903216294733861",
     );
     expect(triggerConstantContract).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([
+    ["a word that is not hex", `${"zz".repeat(32)}${uint(10000n)}`],
+    ["one word where two are due", uint(25125337148664452174594n)],
+  ])("reports %s in a buy quote as provider_error", async (_name, answer) => {
+    const port = new SunPumpLaunchpadContracts(
+      gatewayAnswering({ "getTokenAmountByPurchaseWithFee(address,uint256)": answer }),
+    );
+    const error = await port
+      .quoteBuy(NETWORK, TOKEN, sunAmount("1000000"), NO_CHECK)
+      .catch((e: CliError) => e);
+    expect(error).toMatchObject({ code: "provider_error" });
+    expect(exitCodeOf(error as CliError)).toBe(1);
   });
 
   it("keeps a 23-digit token amount exact", async () => {
@@ -247,5 +267,50 @@ it.each([78, 255, 9999999999])("rejects unsupported token decimals %i", async (d
   );
   await expect(port.tokenFacts(NETWORK, TOKEN, NO_CHECK)).rejects.toMatchObject({
     code: "invalid_node_response",
+  });
+});
+
+describe("short contract answers", () => {
+  const SYMBOL = `${uint(32)}${uint(4)}${Buffer.from("PUMP").toString("hex").padEnd(64, "0")}`;
+
+  it.each([
+    ["a token state shorter than a word", "getTokenState(address)", "1"],
+    ["decimals shorter than a word", "decimals()", "6"],
+    ["a symbol whose payload is shorter than its length", "symbol()", `${uint(32)}${uint(4)}55`],
+  ])("refuses %s as provider_error", async (_name, method, answer) => {
+    const port = new SunPumpLaunchpadContracts(
+      gatewayAnswering({
+        "getTokenState(address)": uint(1),
+        "decimals()": uint(18),
+        "symbol()": SYMBOL,
+        [method]: answer,
+      }),
+    );
+    const read =
+      method === "getTokenState(address)"
+        ? port.tokenState(NETWORK, TOKEN, NO_CHECK)
+        : port.tokenFacts(NETWORK, TOKEN, NO_CHECK);
+    await expect(read).rejects.toMatchObject({ code: "provider_error" });
+  });
+
+  it("refuses a truncated allowance that would look sufficient", async () => {
+    const port = new SunPumpLaunchpadContracts(
+      gatewayAnswering({ "allowance(address,address)": "ffffffffffff" }),
+    );
+    await expect(
+      port.allowance(NETWORK, TOKEN, LAUNCHPAD, LAUNCHPAD, NO_CHECK),
+    ).rejects.toMatchObject({ code: "provider_error" });
+  });
+
+  it.each([
+    ["an empty symbol", uint(32) + uint(0), ""],
+    ["a complete symbol", SYMBOL, "PUMP"],
+  ])("accepts %s", async (_name, symbol, expected) => {
+    const port = new SunPumpLaunchpadContracts(
+      gatewayAnswering({ "decimals()": uint(18), "symbol()": symbol }),
+    );
+    await expect(port.tokenFacts(NETWORK, TOKEN, NO_CHECK)).resolves.toMatchObject({
+      symbol: expected,
+    });
   });
 });
