@@ -3,6 +3,11 @@ import type { RefinementCtx } from "zod";
 import { addressFieldsFor, Schemas } from "@tron-walletcli/plugin-sdk/cli";
 import { allRefines } from "../../../../../shared/adapters/inbound/commands/shared.js";
 import { slippageField } from "../../../../../shared/adapters/inbound/commands/slippage.js";
+import {
+  DEFAULT_SLIPPAGE,
+  DEFAULT_SLIPPAGE_PERCENT,
+  V2_MIN_PERCENT,
+} from "./liquidity-defaults.js";
 import { resolveV4Pool, V4PoolInputError } from "../../../domain/v4-pool.js";
 import { liquidityProtocolOf, parseLiquidityProtocol } from "../../../domain/protocol.js";
 import type { ChainCommand } from "@tron-walletcli/plugin-sdk/cli";
@@ -64,13 +69,13 @@ const fields = z.object({
     .string()
     .optional()
     .describe(
-      "least token0 to accept depositing, in whole tokens, encoded exactly and overriding --slippage for token0; 0 accepts any amount. Default V2 95% of amount0, V3 the sized amount lowered by --slippage (5%). Refused on V4",
+      `least token0 to accept depositing, in whole tokens, encoded exactly and overriding --slippage for token0; 0 accepts any amount. Default V2 ${V2_MIN_PERCENT} of amount0, V3 the sized amount lowered by --slippage (${DEFAULT_SLIPPAGE_PERCENT}). Refused on V4`,
     ),
   min1: z
     .string()
     .optional()
     .describe(
-      "least token1 to accept depositing, same rules as --min0; default V2 95% of amount1, V3 the sized amount lowered by --slippage (5%). Refused on V4",
+      `least token1 to accept depositing, same rules as --min0; default V2 ${V2_MIN_PERCENT} of amount1, V3 the sized amount lowered by --slippage (${DEFAULT_SLIPPAGE_PERCENT}). Refused on V4`,
     ),
   recipient: z
     .string()
@@ -108,7 +113,7 @@ const fields = z.object({
     .string()
     .optional()
     .describe(
-      "decimal fraction in whole basis points, 0.0001 to 0.5, e.g. 0.01. V3: each side without --min0/--min1 is floored at its sized amount lowered by it, default 0.05. V4: raises the deposit CEILING, default none, so the ceiling is exactly the computed amounts. Refused on V2",
+      `decimal fraction in whole basis points, 0.0001 to 0.5, e.g. 0.01. V3: each side without --min0/--min1 is floored at its sized amount lowered by it, default ${DEFAULT_SLIPPAGE}. V4: raises the deposit CEILING, default none, so the ceiling is exactly the computed amounts. Refused on V2`,
     ),
   feeLimit: Schemas.positiveIntString()
     .default(DEFAULT_FEE_LIMIT_SUN)
@@ -246,7 +251,7 @@ function refuseFlagsOutsideScenario(value: Record<string, unknown>, ctx: Refinem
       ctx.addIssue({
         code: "custom",
         path: ["slippage"],
-        message: "is not accepted on V2; V2 floors default to 95% and --min0/--min1 set them",
+        message: `is not accepted on V2; V2 floors default to ${V2_MIN_PERCENT} and --min0/--min1 set them`,
         params: { errorCode: "invalid_option" },
       });
     }
@@ -315,7 +320,7 @@ export const sunswapAddLiquidityCommand = (service: SunSwapLiquidityService): Ch
     "widens what the deposit may cost UPWARD. With no --slippage the ceiling is exactly the\n" +
     "computed amounts. On a native pair the ceiling is sent as the call's value and the remainder\n" +
     "is returned, so the account must hold the CEILING, not the deposit.\n\n" +
-    "ON V3 EACH SIDE HAS A FLOOR: its sized amount lowered by --slippage, 5% unless you give\n" +
+    `ON V3 EACH SIDE HAS A FLOOR: its sized amount lowered by --slippage, ${DEFAULT_SLIPPAGE_PERCENT} unless you give\n` +
     "one (0.0001 to 0.5). --min0/--min1 set that side's floor exactly instead, and 0 accepts any\n" +
     "amount; a floor above the sized amount is refused as slippage_exceeded before any approval.\n\n" +
     "ON V3 YOUR TRX BECOMES WTRX: V3 pools are wrapped. On V2, TRX is deposited natively.\n\n" +

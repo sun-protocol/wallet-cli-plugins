@@ -3,6 +3,11 @@ import type { RefinementCtx } from "zod";
 import { addressFieldsFor, Schemas } from "@tron-walletcli/plugin-sdk/cli";
 import { allRefines } from "../../../../../shared/adapters/inbound/commands/shared.js";
 import { slippageField } from "../../../../../shared/adapters/inbound/commands/slippage.js";
+import {
+  DEFAULT_SLIPPAGE,
+  DEFAULT_SLIPPAGE_PERCENT,
+  V2_MIN_PERCENT,
+} from "./liquidity-defaults.js";
 import type { ChainCommand } from "@tron-walletcli/plugin-sdk/cli";
 import type { SunSwapRemoveLiquidityService } from "../../../application/use-cases/remove-liquidity-service.js";
 import { TextFormatters } from "../render/index.js";
@@ -53,19 +58,19 @@ const fields = z.object({
     .string()
     .optional()
     .describe(
-      "decimal fraction in whole basis points, 0.0001 to 0.5, e.g. 0.01: each side without --min0/--min1 is floored at its estimated principal lowered by it; default 0.05 (V3 and V4; refused on V2)",
+      `decimal fraction in whole basis points, 0.0001 to 0.5, e.g. 0.01: each side without --min0/--min1 is floored at its estimated principal lowered by it; default ${DEFAULT_SLIPPAGE} (V3 and V4; refused on V2)`,
     ),
   min0: z
     .string()
     .optional()
     .describe(
-      "least token0 to accept back, in whole tokens, encoded exactly and overriding --slippage for token0; 0 accepts any amount. Default V2 95% of the expected amount, V3/V4 the estimate lowered by --slippage (5%)",
+      `least token0 to accept back, in whole tokens, encoded exactly and overriding --slippage for token0; 0 accepts any amount. Default V2 ${V2_MIN_PERCENT} of the expected amount, V3/V4 the estimate lowered by --slippage (${DEFAULT_SLIPPAGE_PERCENT})`,
     ),
   min1: z
     .string()
     .optional()
     .describe(
-      "least token1 to accept back, same rules as --min0; default V2 95% of the expected amount, V3/V4 the estimate lowered by --slippage (5%)",
+      `least token1 to accept back, same rules as --min0; default V2 ${V2_MIN_PERCENT} of the expected amount, V3/V4 the estimate lowered by --slippage (${DEFAULT_SLIPPAGE_PERCENT})`,
     ),
   recipient: z
     .string()
@@ -100,7 +105,7 @@ function refuseFlagsOutsideScenario(value: Record<string, unknown>, ctx: Refinem
     ctx.addIssue({
       code: "custom",
       path: ["slippage"],
-      message: "is not accepted on V2; V2 floors default to 95% and --min0/--min1 set them",
+      message: `is not accepted on V2; V2 floors default to ${V2_MIN_PERCENT} and --min0/--min1 set them`,
       params: { errorCode: "invalid_option" },
     });
   }
@@ -221,7 +226,7 @@ export const sunswapRemoveLiquidityCommand = (
     "pool, and --token0/--token1 are checked against what it holds, so a withdrawal from a position\n" +
     "you did not mean is refused rather than sent. The tokens always go to the signing account, so\n" +
     "--recipient is not accepted.\n\n" +
-    "ON V3 AND V4 EACH SIDE HAS A FLOOR: the estimated principal lowered by --slippage, 5% unless\n" +
+    `ON V3 AND V4 EACH SIDE HAS A FLOOR: the estimated principal lowered by --slippage, ${DEFAULT_SLIPPAGE_PERCENT} unless\n` +
     "you give one (0.0001 to 0.5). --min0/--min1 set that side's floor exactly instead, and 0\n" +
     "accepts any amount; a floor above the estimate is refused as slippage_exceeded before\n" +
     "anything is signed. On a V4 deposit --slippage raises a ceiling instead.\n\n" +

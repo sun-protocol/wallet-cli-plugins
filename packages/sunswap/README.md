@@ -46,7 +46,7 @@ wallet-cli plugin list
 `wallet-cli sunswap <command> --help` shows the options of each command. What the plugin adds to wallet-cli's
 JSON output and error codes is in [machine-interface.md](https://github.com/sun-protocol/wallet-cli-plugins/blob/main/packages/sunswap/docs/machine-interface.md).
 
-### Liquidity minimums
+### Upgrading: liquidity minimums
 
 Each side of a V3 deposit and of a V3 or V4 withdrawal has a minimum: the transaction's own estimate for
 that token lowered by `--slippage`, which defaults to `0.05` (5%) and takes `0.0001` to `0.5`. `--min0` /
@@ -54,8 +54,15 @@ that token lowered by `--slippage`, which defaults to `0.05` (5%) and takes `0.0
 minimum above the estimate is refused with `slippage_exceeded` before anything is approved or signed. V2
 keeps its 95% default and has no `--slippage`; a V4 deposit is bounded by a ceiling instead.
 
+This version sets these minimums where earlier versions sent `0`: V3 `add-liquidity` and V3 / V4
+`remove-liquidity` now default to 5% below each estimate. To accept any amount of one token, as before,
+give `--min0 0` or `--min1 0`.
+
 On a V4 withdrawal, `--slippage` no longer lowers an explicit `--min0` / `--min1`: `--min0 0.05
 --slippage 0.01` now sends `0.05` for token0, not `0.0495`. Give `--min0 0.0495` for the old minimum.
+
+Details: [add-liquidity](https://github.com/sun-protocol/wallet-cli-plugins/blob/main/packages/sunswap/docs/commands/add-liquidity.md)
+and [remove-liquidity](https://github.com/sun-protocol/wallet-cli-plugins/blob/main/packages/sunswap/docs/commands/remove-liquidity.md#floors-on-v3-and-v4).
 
 ## Credentials and settings
 

@@ -269,7 +269,7 @@ echo "$PW" | wallet-cli sunswap add-liquidity --protocol V4 --position-id 188 --
 | `mode` | string | `dry-run` or `build-only`; absent once sent (`stage` instead) |
 | `account` / `recipient` / `deadline` | string / string / number | Who deposits, who receives, and the deadline (Unix seconds) |
 | `protocol` | string | `V2`, `V3` or `V4` |
-| `token0` / `token1` | object | `{address, symbol, decimals, amount}` in base units, plus `amountMinimum` (V2 / V3) and `acceptsAnyAmount: true` on a side whose `amountMinimum` is `0` |
+| `token0` / `token1` | object | `{address, symbol, decimals, amount}` in base units. In a dry run or build only, V2 and V3 sides also carry `amountMinimum`, the base-unit string encoded as the contract's minimum, and `acceptsAnyAmount: true` only when that string is `"0"`. A sent deposit's receipt carries neither |
 | `router` (V2) / `positionManager` (V3, V4) | string | The contract the deposit goes through |
 | `lpAmountExpected` → `lpAmount`, `lpDecimals` | string / number | V2: LP tokens expected, then received |
 | `pool`, `reservesAfter` | string / object | V2, once confirmed: the pair contract, and its reserves read back after the deposit |
