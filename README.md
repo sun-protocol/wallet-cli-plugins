@@ -35,14 +35,8 @@ test/e2e/               end-to-end suite against a wallet-cli build
 
 ## Requirements
 
-- Node.js 22.23.4+, 24.22.1+ or 26.12.1+.
-- A wallet-cli checkout two directories up (`../../wallet-cli`, beside the directory that holds this
-  repository) with the plugin SDK built. The plugin SDK is not on npm: this repository
-  depends on it as `file:../../wallet-cli/ts/plugin-sdk`, so a build needs that checkout:
-
-  ```bash
-  (cd ../../wallet-cli/ts && npm ci && npm run build:plugin-sdk)
-  ```
+- Node.js 24.22.1 or later in the 24.x line, or 26.12.1 or later.
+- `npm ci` installs the plugin SDK from npm.
 
 ## Build and test
 
@@ -82,13 +76,12 @@ The sun-sdk placement and runtime-wrapper rules are complete; the layer rules co
 The per-layer plugin SDK entries, outbound adapters importing `application/` beyond ports and contracts,
 ports and contracts staying innermost, and imports from `shared/` into a package are checked in review.
 
-`npm run test:e2e` runs the wallet-cli build named by `WALLET_CLI` (default
-`../../wallet-cli/ts/dist/index.js`; build it with `npm run build` in `../../wallet-cli/ts`).
+`npm run test:e2e` runs against a wallet-cli 5.0.0 or later build. Set `WALLET_CLI` to its
+`dist/index.js` file. The default is `../../wallet-cli/ts/dist/index.js`.
 
 ## Install into wallet-cli
 
-wallet-cli installs a plugin only by its npm package name. The packages are not on npm yet; until they are,
-publish them to a private or local npm registry and set `pluginRegistry` to it, as the
+wallet-cli installs a plugin only by its npm package name, as the
 [wallet-cli plugins guide](https://github.com/tronprotocol/wallet-cli/blob/develop/ts/docs/guide/plugins.md) describes.
 
 ```bash
