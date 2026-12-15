@@ -1,0 +1,50 @@
+{
+  "name": "@sun-protocol/wallet-cli-sunpump-plugin",
+  "version": "1.0.0",
+  "description": "SunPump commands for wallet-cli",
+  "keywords": [
+    "wallet-cli",
+    "wallet-cli-plugin",
+    "tron",
+    "sunpump",
+    "bonding-curve",
+    "token-launch"
+  ],
+  "homepage": "https://github.com/sun-protocol/wallet-cli-plugins/tree/main/packages/sunpump",
+  "bugs": "https://github.com/sun-protocol/wallet-cli-plugins/issues",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/sun-protocol/wallet-cli-plugins.git",
+    "directory": "packages/sunpump"
+  },
+  "license": "MIT",
+  "type": "module",
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=24.22.1 <25 || >=26.12.1"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "walletCli": {
+    "plugin": {
+      "name": "sunpump",
+      "sdkVersion": "^1.0.0",
+      "entry": "dist/index.mjs",
+      "groups": [
+        {
+          "name": "sunpump",
+          "summary": "Create and trade tokens on the SunPump bonding curve",
+          "description": "Buy and sell SunPump tokens on their bonding curve, before they launch onto SunSwap.",
+          "families": [
+            "tron"
+          ]
+        }
+      ]
+    }
+  }
+}
