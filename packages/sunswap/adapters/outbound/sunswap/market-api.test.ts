@@ -425,3 +425,89 @@ describe("SunSwapMarketApi pool endpoints", () => {
     ).resolves.toBeNull();
   });
 });
+
+describe("SunSwapMarketApi null optional fields", () => {
+  const PLACEHOLDER = "T9yD14Nj9j7xAB4dbGeiX9h8unkKHxuWwb";
+  // Reduced from a mainnet V1 row; the service sends extraInfo: null on some V1 and V2 rows.
+  const v1Row = {
+    positionType: "Liquidity Asset",
+    protocol: "V1",
+    poolAddress: PLACEHOLDER,
+    userAddress: PLACEHOLDER,
+    tokenAddressList: [PLACEHOLDER, PLACEHOLDER],
+    userTokenAmountList: ["0.000000", "0.000000"],
+    lpBalanceAmount: 0.001304,
+    nftTokenId: "",
+    extraInfo: null,
+    tokenSymbolList: ["TRX", "USDT"],
+    tokenDecimalList: [6, 6],
+  };
+  const v3Row = {
+    protocol: "V3",
+    poolAddress: PLACEHOLDER,
+    userAddress: PLACEHOLDER,
+    tokenAddressList: [PLACEHOLDER, PLACEHOLDER],
+    userTokenAmountList: ["1", "2"],
+    nftTokenId: "2008",
+    extraInfo: { token_reward_amount_list: ["0.5", "0.25"] },
+    tokenDecimalList: [6, 6],
+  };
+  const positions = (list: unknown[], meta?: unknown) =>
+    apiServing(() => json({ code: 0, msg: "SUCCESS", data: { list, meta } }));
+
+  it("reads a position whose extraInfo is null as one with no extra data and no rewards", async () => {
+    const page = await positions([v1Row]).listPositions(MAINNET, query, NO_CHECK);
+    expect(page.positions).toHaveLength(1);
+    expect(page.positions[0]?.protocol).toBe("V1");
+    expect(page.positions[0]?.extra).toEqual({});
+    expect(page.positions[0]?.tokens.map((token) => token.rewardAmount)).toEqual([
+      undefined,
+      undefined,
+    ]);
+  });
+
+  it("returns every row when a null-extraInfo row shares the list with a V3 position", async () => {
+    const page = await positions([{ ...v1Row, protocol: "V2" }, v3Row]).listPositions(
+      MAINNET,
+      query,
+      NO_CHECK,
+    );
+    expect(page.positions.map((position) => position.protocol)).toEqual(["V2", "V3"]);
+    expect(page.positions[1]?.nftTokenId).toBe("2008");
+    expect(page.positions[1]?.tokens.map((token) => token.rewardAmount)).toEqual([
+      "500000",
+      "250000",
+    ]);
+  });
+
+  it("reads null in any other optional field as absent", async () => {
+    const page = await positions(
+      [{ ...v1Row, status: null, lpPriceUsd: null, tokenNameList: null }],
+      null,
+    ).listPositions(MAINNET, query, NO_CHECK);
+    expect(page.positions[0]?.status).toBe("");
+    expect(page.positions[0]).not.toHaveProperty("lpPriceUsd");
+    expect(page.positions[0]?.tokens[0]?.name).toBe("");
+    expect(page).not.toHaveProperty("hasMore");
+  });
+
+  it("reads a pool whose extraInfo is null", async () => {
+    const api = apiServing(() =>
+      json({
+        code: 0,
+        data: { list: [{ protocol: "V2", poolAddress: PLACEHOLDER, extraInfo: null }] },
+      }),
+    );
+    const page = await api.listPools(MAINNET, { desc: true, pageNo: 1, pageSize: 1 }, NO_CHECK);
+    expect(page.pools.map((pool) => pool.poolAddress)).toEqual([PLACEHOLDER]);
+  });
+
+  it("still refuses a field of the wrong type", async () => {
+    await expect(
+      positions([{ ...v1Row, tokenAddressList: 5 }]).listPositions(MAINNET, query, NO_CHECK),
+    ).rejects.toMatchObject({
+      code: "provider_error",
+      message: "SunSwap market API returned an unexpected shape",
+    });
+  });
+});
