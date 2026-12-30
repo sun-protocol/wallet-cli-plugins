@@ -9,47 +9,51 @@ export const literal = z
 
 const literalArray = z.array(literal);
 
+// The service sends null for some absent fields; parse null as absent, keeping the field's type.
+const absent = <T extends z.ZodType>(schema: T) =>
+  z.preprocess((value) => (value === null ? undefined : value), schema.optional());
+
 export const metaSchema = z
   .object({
-    pageNo: literal.optional(),
-    pageSize: literal.optional(),
-    returnSize: literal.optional(),
-    sort: z.string().optional(),
-    hasMore: z.boolean().optional(),
+    pageNo: absent(literal),
+    pageSize: absent(literal),
+    returnSize: absent(literal),
+    sort: absent(z.string()),
+    hasMore: absent(z.boolean()),
   })
   .loose();
 
 export const rawPositionSchema = z
   .object({
-    positionType: z.string().optional(),
-    protocol: z.string().optional(),
-    poolAddress: z.string().optional(),
-    userAddress: z.string().optional(),
-    poolFeeRate: literal.optional(),
-    tokenAddressList: z.array(z.string()).optional(),
-    userTokenAmountList: literalArray.optional(),
-    lpBalanceUsd: literal.optional(),
-    lpBalanceAmount: literal.optional(),
-    lpPriceUsd: literal.optional(),
-    nftTokenId: literal.optional(),
-    extraInfo: z.record(z.string(), z.unknown()).optional(),
-    poolShare: literal.optional(),
-    status: z.string().optional(),
-    lpTokenSymbol: z.string().optional(),
-    lpTokenName: z.string().optional(),
-    lastActiveBlockTime: z.string().optional(),
-    tokenNameList: z.array(z.string()).optional(),
-    tokenSymbolList: z.array(z.string()).optional(),
-    tokenDecimalList: literalArray.optional(),
-    tokenLogoList: z.array(z.string()).optional(),
-    tokenPriceUsdList: literalArray.optional(),
+    positionType: absent(z.string()),
+    protocol: absent(z.string()),
+    poolAddress: absent(z.string()),
+    userAddress: absent(z.string()),
+    poolFeeRate: absent(literal),
+    tokenAddressList: absent(z.array(z.string())),
+    userTokenAmountList: absent(literalArray),
+    lpBalanceUsd: absent(literal),
+    lpBalanceAmount: absent(literal),
+    lpPriceUsd: absent(literal),
+    nftTokenId: absent(literal),
+    extraInfo: absent(z.record(z.string(), z.unknown())),
+    poolShare: absent(literal),
+    status: absent(z.string()),
+    lpTokenSymbol: absent(z.string()),
+    lpTokenName: absent(z.string()),
+    lastActiveBlockTime: absent(z.string()),
+    tokenNameList: absent(z.array(z.string())),
+    tokenSymbolList: absent(z.array(z.string())),
+    tokenDecimalList: absent(literalArray),
+    tokenLogoList: absent(z.array(z.string())),
+    tokenPriceUsdList: absent(literalArray),
   })
   .loose();
 
 export const positionsResponseSchema = z
   .object({
     list: z.array(rawPositionSchema).default([]),
-    meta: metaSchema.optional(),
+    meta: absent(metaSchema),
   })
   .loose();
 
@@ -61,48 +65,48 @@ export const pricesResponseSchema = z.record(
   z.string(),
   z
     .object({
-      quote: z
-        .object({
-          USD: z
-            .object({ last_updated: literal.optional(), price: literal.optional() })
-            .loose()
-            .optional(),
-        })
-        .loose()
-        .optional(),
+      quote: absent(
+        z
+          .object({
+            USD: absent(
+              z.object({ last_updated: absent(literal), price: absent(literal) }).loose(),
+            ),
+          })
+          .loose(),
+      ),
     })
     .loose(),
 );
 
 export const rawTokenSchema = z
   .object({
-    protocol: z.string().optional(),
-    tokenAddress: z.string().optional(),
-    tokenName: z.string().optional(),
-    tokenSymbol: z.string().optional(),
-    tokenLogo: z.string().optional(),
-    tokenDecimal: literal.optional(),
-    tokenPriceUsd: literal.optional(),
-    tokenPriceUsd1dRate: literal.optional(),
-    reserveUsd: literal.optional(),
-    reserveUsd1dRate: literal.optional(),
-    volumeUsd1d: literal.optional(),
-    volumeUsd1dRate: literal.optional(),
-    volumeUsd7d: literal.optional(),
-    volumeUsd7dRate: literal.optional(),
-    volumeUsd14d: literal.optional(),
-    transaction1d: literal.optional(),
-    transaction1dRate: literal.optional(),
-    transactionRecentTotal: literal.optional(),
-    relevantPoolAddressList: z.array(z.string()).optional(),
-    relevantProtocolList: z.array(z.string()).optional(),
+    protocol: absent(z.string()),
+    tokenAddress: absent(z.string()),
+    tokenName: absent(z.string()),
+    tokenSymbol: absent(z.string()),
+    tokenLogo: absent(z.string()),
+    tokenDecimal: absent(literal),
+    tokenPriceUsd: absent(literal),
+    tokenPriceUsd1dRate: absent(literal),
+    reserveUsd: absent(literal),
+    reserveUsd1dRate: absent(literal),
+    volumeUsd1d: absent(literal),
+    volumeUsd1dRate: absent(literal),
+    volumeUsd7d: absent(literal),
+    volumeUsd7dRate: absent(literal),
+    volumeUsd14d: absent(literal),
+    transaction1d: absent(literal),
+    transaction1dRate: absent(literal),
+    transactionRecentTotal: absent(literal),
+    relevantPoolAddressList: absent(z.array(z.string())),
+    relevantProtocolList: absent(z.array(z.string())),
   })
   .loose();
 
 export const tokensResponseSchema = z
   .object({
     list: z.array(rawTokenSchema).default([]),
-    meta: metaSchema.optional(),
+    meta: absent(metaSchema),
   })
   .loose();
 
@@ -112,44 +116,44 @@ export type PricesResponse = z.infer<typeof pricesResponseSchema>;
 
 export const rawPoolSchema = z
   .object({
-    protocol: z.string().optional(),
-    poolAddress: z.string().optional(),
-    poolType: z.string().optional(),
-    createBlockTimestamp: literal.optional(),
-    createTxHash: z.string().optional(),
-    feeRate: literal.optional(),
-    protocolFeeRate: literal.optional(),
-    tokenAddressList: z.array(z.string()).optional(),
-    tokenAmountList: literalArray.optional(),
-    tokenAmountVol1dList: literalArray.optional(),
-    tokenNameList: z.array(z.string()).optional(),
-    tokenSymbolList: z.array(z.string()).optional(),
-    tokenDecimalList: literalArray.optional(),
-    tokenLogoList: z.array(z.string()).optional(),
-    tokenPriceUsdList: literalArray.optional(),
-    swapRateList: literalArray.optional(),
-    reserveUsd: literal.optional(),
-    reserveUsd1dRate: literal.optional(),
-    volumeUsd1d: literal.optional(),
-    volumeUsd1dRate: literal.optional(),
-    volumeUsd7d: literal.optional(),
-    volumeUsd7dRate: literal.optional(),
-    volumeUsd14d: literal.optional(),
-    feeUsd1d: literal.optional(),
-    farmApr: literal.optional(),
-    feeApr: literal.optional(),
-    totalApr: literal.optional(),
-    transaction1d: literal.optional(),
-    transaction1dRate: literal.optional(),
-    transactionRecentTotal: literal.optional(),
-    extraInfo: z.record(z.string(), z.unknown()).optional(),
+    protocol: absent(z.string()),
+    poolAddress: absent(z.string()),
+    poolType: absent(z.string()),
+    createBlockTimestamp: absent(literal),
+    createTxHash: absent(z.string()),
+    feeRate: absent(literal),
+    protocolFeeRate: absent(literal),
+    tokenAddressList: absent(z.array(z.string())),
+    tokenAmountList: absent(literalArray),
+    tokenAmountVol1dList: absent(literalArray),
+    tokenNameList: absent(z.array(z.string())),
+    tokenSymbolList: absent(z.array(z.string())),
+    tokenDecimalList: absent(literalArray),
+    tokenLogoList: absent(z.array(z.string())),
+    tokenPriceUsdList: absent(literalArray),
+    swapRateList: absent(literalArray),
+    reserveUsd: absent(literal),
+    reserveUsd1dRate: absent(literal),
+    volumeUsd1d: absent(literal),
+    volumeUsd1dRate: absent(literal),
+    volumeUsd7d: absent(literal),
+    volumeUsd7dRate: absent(literal),
+    volumeUsd14d: absent(literal),
+    feeUsd1d: absent(literal),
+    farmApr: absent(literal),
+    feeApr: absent(literal),
+    totalApr: absent(literal),
+    transaction1d: absent(literal),
+    transaction1dRate: absent(literal),
+    transactionRecentTotal: absent(literal),
+    extraInfo: absent(z.record(z.string(), z.unknown())),
   })
   .loose();
 
 export const poolsResponseSchema = z
   .object({
     list: z.array(rawPoolSchema).default([]),
-    meta: metaSchema.optional(),
+    meta: absent(metaSchema),
   })
   .loose();
 
